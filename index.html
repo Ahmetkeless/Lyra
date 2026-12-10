@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyra · Türkçe konuşan kişisel asistan</title>
+<meta name="description" content="Lyra, Türkçe ve İngilizce konuşan kişisel yapay zekâ asistanı. Samsung ve Android için ücretsiz indir, iPhone'da tarayıcıdan aç.">
+<meta name="theme-color" content="#0e0b1a">
+<meta property="og:title" content="Lyra · Türkçe konuşan kişisel asistan">
+<meta property="og:description" content="Sor, söyle, Lyra halletsin. Samsung için ücretsiz indir, iPhone'da tarayıcıdan aç.">
+<meta property="og:image" content="https://ahmetkeless.github.io/Lyra/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Onest:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top" aria-label="Lyra"><span class="brand-dot" aria-hidden="true"></span>Lyra</a>
+    <nav class="nav" aria-label="Bölümler">
+      <a href="#konus" data-i18n="nav.talk">Konuş</a>
+      <a href="#kisilikler" data-i18n="nav.personas">Kişilikler</a>
+      <a href="#ozellikler" data-i18n="nav.features">Özellikler</a>
+      <a href="#sss" data-i18n="nav.faq">SSS</a>
+    </nav>
+    <div class="bar-end">
+      <button class="lang" type="button" id="lang" aria-label="Language">EN</button>
+      <a class="btn btn-sm" href="#indir" data-i18n="nav.download">İndir</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1. HERO: orb buyuk baslar, kaydirdikca kuculur, yazi yukari cekilir -->
+<section class="scene scene-hero" data-scene="hero" style="--h:180vh">
+  <div class="pin">
+    <canvas class="orb" id="orbHero" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="kicker" data-i18n="hero.kicker">Türkçe konuşan kişisel asistan</p>
+      <h1 class="hero-title"><span data-i18n="hero.t1">Sor.</span> <span data-i18n="hero.t2">Söyle.</span> <span class="accent" data-i18n="hero.t3">Lyra halletsin.</span></h1>
+      <div class="cta">
+        <a class="btn btn-big" id="ctaMain" href="#indir">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
+          <span><b id="ctaMainLabel" data-i18n="cta.android">Samsung için indir</b><small id="ctaMainMeta" data-i18n="cta.free">Ücretsiz · Android</small></span>
+        </a>
+        <a class="btn btn-ghost" id="ctaAlt" href="#iphone" data-i18n="cta.iphone">iPhone'da kullan</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<!-- 2. MANIFESTO: kelimeler kaydirdikca yanar -->
+<section class="scene scene-words" data-scene="words" style="--h:220vh">
+  <div class="pin">
+    <p class="words wrap" id="words" data-i18n="words">Lyra bir uygulama gibi değil, yanında biri gibi çalışır. Ne dediğini anlar, gerekirse internette arar, kısa ve net cevap verir, sonra sesli okur. Türkçe düşünür, İngilizce de konuşur.</p>
+  </div>
+</section>
+
+<!-- 3. KONUS: sabit telefon, mesajlar sirayla gelir -->
+<section class="scene scene-talk" id="konus" data-scene="talk" style="--h:420vh">
+  <div class="pin">
+    <div class="wrap talk-grid">
+      <div class="talk-captions">
+        <div class="cap" data-at="0"><h2 data-i18n="talk.c1.t">Canlı bilgi.</h2><p data-i18n="talk.c1.d">Kur, altın, kripto, hava, haber. Cevabı o an internetten alır, uydurmaz.</p></div>
+        <div class="cap" data-at="1"><h2 data-i18n="talk.c2.t">İşini yapar.</h2><p data-i18n="talk.c2.d">Alarm kurar, hatırlatır, takvime ekler, not alır. Sen sadece söylersin.</p></div>
+        <div class="cap" data-at="2"><h2 data-i18n="talk.c3.t">Arar, yazar.</h2><p data-i18n="talk.c3.d">Kişilerinden birini arar, SMS ya da WhatsApp mesajını hazırlar.</p></div>
+        <div class="cap" data-at="3"><h2 data-i18n="talk.c4.t">Görür.</h2><p data-i18n="talk.c4.d">Kamerayı çevir; faturayı okusun, bitkiyi tanısın, ödevdeki soruyu açıklasın.</p></div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen">
+          <div class="ph-top"><span class="ph-name" id="phName">ATLAS</span><span class="ph-live"></span></div>
+          <canvas class="ph-orb" id="orbPhone"></canvas>
+          <div class="chat" id="chat"></div>
+          <div class="ph-input"><span data-i18n="phone.input">Lyra'ya yaz ya da konuş</span><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<!-- 4. KISILIKLER: kaydirdikca renk ve isim degisir -->
+<section class="scene scene-persona" id="kisilikler" data-scene="persona" style="--h:360vh">
+  <div class="pin">
+    <canvas class="orb orb-persona" id="orbPersona" aria-hidden="true"></canvas>
+    <div class="persona-stack" aria-live="polite">
+      <p class="kicker" data-i18n="p.kicker">Üç kişilik, tek asistan</p>
+      <h2 class="p-name" id="pName">Atlas</h2>
+      <p class="p-trait" id="pTrait"></p>
+      <blockquote class="p-quote" id="pQuote"></blockquote>
+      <div class="persona-tabs" role="tablist" aria-label="Kişilikler">
+        <button role="tab" class="ptab" data-i="0" aria-selected="true">Atlas</button>
+        <button role="tab" class="ptab" data-i="1" aria-selected="false">Lumi</button>
+        <button role="tab" class="ptab" data-i="2" aria-selected="false">Onyx</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. OZELLIKLER: bento -->
+<section class="sec" id="ozellikler">
+  <div class="wrap">
+    <h2 class="big" data-i18n="f.title">Küçük bir telefonda<br>koca bir asistan.</h2>
+    <div class="bento">
+      <article class="tile t-wide reveal">
+        <div class="ticker" aria-hidden="true"><span>USD/TRY</span><span>EUR/TRY</span><span>GR ALTIN</span><span>BTC</span><span>☁ 18°</span><span>USD/TRY</span><span>EUR/TRY</span><span>GR ALTIN</span><span>BTC</span><span>☁ 18°</span></div>
+        <h3 data-i18n="f.live.t">Canlı veriler</h3>
+        <p data-i18n="f.live.d">Döviz, gram altın, kripto, hava durumu ve günün başlıkları. "Dolar kaç?" demen yeter.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.wake.t">"Hey Lyra"</h3>
+        <p data-i18n="f.wake.d">Ekrana dokunmadan uyandır. İstersen iki kez alkışla. (Android)</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.voice.t">Doğal sesler</h3>
+        <p data-i18n="f.voice.d">Gemini, ElevenLabs ya da telefonun kendi sesi. Uzun cevapları da sonuna kadar okur.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.cam.t">Kamera ve fotoğraf</h3>
+        <p data-i18n="f.cam.d">Fotoğraf çek ya da galeriden seç, "Bu ne?" diye sor.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.do.t">Telefon işleri</h3>
+        <p data-i18n="f.do.d">Arama, SMS, WhatsApp, alarm, zamanlayıcı, takvim, YouTube, müzik.</p>
+      </article>
+      <article class="tile t-wide reveal">
+        <div class="swatches" aria-hidden="true"><i style="--c:#35C9E6"></i><i style="--c:#FFB547"></i><i style="--c:#FF5A5F"></i><i style="--c:#3DFFB0"></i><i style="--c:#B48CFF"></i><i style="--c:#FF2BD6"></i><i style="--c:#2BA8FF"></i><i style="--c:#FF8A3D"></i><i style="--c:#FFB8A0"></i><i style="--c:#7C5CFF"></i><i style="--c:#FF5A1F"></i><i style="--c:#00FF66"></i><i style="--c:#E8F6FF"></i><i style="--c:#BFC7D1"></i><i style="--c:#FFC64D"></i></div>
+        <h3 data-i18n="f.theme.t">15 renk teması</h3>
+        <p data-i18n="f.theme.d">Atlas mavisinden Lav turuncusuna. Orb, ekran ve vurgular seçtiğin renge bürünür.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.lang.t">Türkçe ve İngilizce</h3>
+        <p data-i18n="f.lang.d">Ayarlardan tek dokunuşla dil değişir, kişilikler iki dilde de konuşur.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.tab.t">Tablet için hazır</h3>
+        <p data-i18n="f.tab.d">Galaxy Tab gibi geniş ekranlarda iki bölmeli düzen.</p>
+      </article>
+      <article class="tile reveal">
+        <h3 data-i18n="f.upd.t">Kendini günceller</h3>
+        <p data-i18n="f.upd.d">Yeni sürüm çıkınca uygulama haber verir, tek dokunuşla kurar.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. INDIR -->
+<section class="sec sec-dl" id="indir">
+  <div class="wrap">
+    <h2 class="big" data-i18n="dl.title">Hemen başla.</h2>
+    <p class="sub" data-i18n="dl.sub">Hangi cihazı kullanıyorsun? Ona göre anlatalım.</p>
+    <div class="seg" role="tablist" aria-label="Cihaz">
+      <button role="tab" data-plat="samsung" aria-selected="true">Samsung</button>
+      <button role="tab" data-plat="android" aria-selected="false" data-i18n="seg.android">Diğer Android</button>
+      <button role="tab" data-plat="iphone" aria-selected="false">iPhone / iPad</button>
+      <button role="tab" data-plat="pc" aria-selected="false" data-i18n="seg.pc">Bilgisayar</button>
+    </div>
+
+    <div class="plat" data-plat-panel="samsung android" id="android">
+      <div class="plat-main">
+        <a class="btn btn-big btn-block" id="apkBtn" href="https://github.com/Ahmetkeless/Lyra/releases/latest/download/Lyra.apk">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
+          <span><b data-i18n="dl.apk">Lyra.apk'yı indir</b><small id="relMeta" data-i18n="dl.loading">Sürüm bilgisi alınıyor…</small></span>
+        </a>
+        <p class="fine" data-i18n="dl.req">Android 14 ve üstü. Play Store gerekmez. Ücretsiz.</p>
+        <div class="more">
+          <a href="https://github.com/Ahmetkeless/Lyra/releases" rel="noopener" data-i18n="dl.all">Tüm sürümler ve notlar</a>
+          <a href="#notlar" data-i18n="dl.notes">Bu sürümde neler var</a>
+        </div>
+      </div>
+      <ol class="steps" data-only="samsung">
+        <li><b data-i18n="ss1.t">İndir.</b> <span data-i18n="ss1.d">Tuşa bas. İndirme bitince bildirimdeki "Lyra.apk"ya dokun ya da Dosyalarım ▸ İndirilenler'den aç.</span></li>
+        <li><b data-i18n="ss2.t">Bir kez izin ver.</b> <span data-i18n="ss2.d">"Bilinmeyen uygulamaları yükle" ekranı açılır. Tarayıcın için (Samsung Internet ya da Chrome) anahtarı aç, geri dön.</span></li>
+        <li><b data-i18n="ss3.t">Yükle.</b> <span data-i18n="ss3.d">"Yükle"ye bas. Play Protect "uygulama taranmadı" derse "Ayrıntılar ▸ Yine de yükle"yi seç. Mağaza dışındaki her uygulamada bu uyarı çıkar.</span></li>
+        <li><b data-i18n="ss4.t">Aç ve tanış.</b> <span data-i18n="ss4.d">Dilini, adını ve kişiliğini seç. Mikrofon iznini ver. Hepsi bu.</span></li>
+      </ol>
+      <ol class="steps" data-only="android" hidden>
+        <li><b data-i18n="as1.t">İndir.</b> <span data-i18n="as1.d">Tuşa bas, indirme bitince dosyayı aç.</span></li>
+        <li><b data-i18n="as2.t">İzin ver.</b> <span data-i18n="as2.d">Telefon "bu kaynaktan uygulama yüklemeye izin ver" diye sorar. Tarayıcın için izni aç. (Xiaomi, Oppo gibi telefonlarda menü adı biraz farklı olabilir.)</span></li>
+        <li><b data-i18n="as3.t">Yükle ve aç.</b> <span data-i18n="as3.d">Play Protect uyarısında "Yine de yükle". Sonra Lyra'yı aç, kurulum rehberi seni karşılar.</span></li>
+      </ol>
+    </div>
+
+    <div class="plat" data-plat-panel="iphone" id="iphone" hidden>
+      <div class="plat-main">
+        <a class="btn btn-big btn-block" href="app.html">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
+          <span><b data-i18n="ios.open">Lyra'yı Safari'de aç</b><small data-i18n="ios.small">Web uygulaması · kurulum gerekmez</small></span>
+        </a>
+        <p class="fine" data-i18n="ios.req">iOS 16.4 ve üstü önerilir. Safari kullan; Chrome'da ana ekrana eklenmez.</p>
+      </div>
+      <ol class="steps">
+        <li><b data-i18n="is1.t">Safari'de aç.</b> <span data-i18n="is1.d">Bu sayfayı Safari'de aç, yukarıdaki tuşa dokun.</span></li>
+        <li><b data-i18n="is2.t">Paylaş ▸ Ana Ekrana Ekle.</b> <span data-i18n="is2.d">Alttaki kare-ok simgesine dokun, listeyi aşağı kaydır, "Ana Ekrana Ekle" ▸ "Ekle".</span></li>
+        <li><b data-i18n="is3.t">Simgeden aç.</b> <span data-i18n="is3.d">Lyra ana ekranda uygulama gibi durur ve tam ekran açılır. Mikrofon iznine "İzin ver" de.</span></li>
+      </ol>
+      <p class="note" data-i18n="ios.note">iPhone'da Apple izin vermediği için "Hey Lyra" ile uyandırma, alkış ve kendi başına arama yapma yok. Aramayı ve mesajı Lyra hazırlar, son tuşa sen basarsın. Sohbet, ses, canlı bilgi, kamera ve kişilikler aynı.</p>
+    </div>
+
+    <div class="plat" data-plat-panel="pc" id="pc" hidden>
+      <div class="plat-main pc-main">
+        <img class="qr" src="qr.svg" alt="Bu sayfanın QR kodu" width="180" height="180">
+        <div>
+          <p class="pc-say" data-i18n="pc.say">Telefonunun kamerasıyla okut, bu sayfa telefonda açılsın, oradan indir.</p>
+          <a class="btn btn-ghost" href="app.html" data-i18n="pc.open">Ya da bilgisayarda kullan</a>
+        </div>
+      </div>
+      <p class="note" data-i18n="pc.note">Chrome veya Edge'de açınca adres çubuğundaki "yükle" simgesiyle bilgisayarına uygulama olarak kurabilirsin. Mikrofon için izin ister.</p>
+    </div>
+
+    <div class="notes" id="notlar">
+      <h3 data-i18n="notes.title">Bu sürümde neler var</h3>
+      <div id="relNotes" class="rel-notes"><p class="fine" data-i18n="notes.loading">Sürüm notları alınıyor…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. KARSILASTIRMA -->
+<section class="sec">
+  <div class="wrap">
+    <h2 class="big" data-i18n="m.title">Hangi cihazda ne var.</h2>
+    <div class="matrix-wrap reveal">
+      <table class="matrix">
+        <thead><tr><th scope="col"><span class="sr" data-i18n="m.feature">Özellik</span></th><th scope="col">Android</th><th scope="col">iPhone</th><th scope="col" data-i18n="m.pc">Bilgisayar</th></tr></thead>
+        <tbody id="matrix"></tbody>
+      </table>
+    </div>
+    <p class="fine legend"><span class="y">●</span> <span data-i18n="m.yes">tam</span> &nbsp; <span class="h">◐</span> <span data-i18n="m.half">Lyra hazırlar, sen onaylarsın</span> &nbsp; <span class="n">○</span> <span data-i18n="m.no">yok</span></p>
+  </div>
+</section>
+
+<!-- 8. GIZLILIK -->
+<section class="sec">
+  <div class="wrap privacy reveal">
+    <h2 class="big" data-i18n="pv.title">Konuşmaların sende kalır.</h2>
+    <div class="pv-grid">
+      <div><h3 data-i18n="pv.1t">Telefonunda saklanır</h3><p data-i18n="pv.1">Sohbetlerin, notların, kişilerin ve ayarların yalnızca cihazında durur.</p></div>
+      <div><h3 data-i18n="pv.2t">Sunucu kayıt tutmaz</h3><p data-i18n="pv.2">Sorduğun şey cevap için Google Gemini'ye gider. Lyra'nın sunucusu içeriği saklamaz, yalnızca günlük hak sayacı tutar.</p></div>
+      <div><h3 data-i18n="pv.3t">Reklam yok</h3><p data-i18n="pv.3">Hesap açtırmaz, reklam göstermez, verini satmaz.</p></div>
+    </div>
+    <p class="links"><a href="privacy.html" data-i18n="pv.privacy">Gizlilik politikası</a><a href="terms.html" data-i18n="pv.terms">Kullanım şartları</a></p>
+  </div>
+</section>
+
+<!-- 9. SSS -->
+<section class="sec" id="sss">
+  <div class="wrap">
+    <h2 class="big" data-i18n="faq.title">Sık sorulanlar.</h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<!-- 10. ILETISIM -->
+<section class="sec contact" id="iletisim">
+  <div class="wrap contact-in reveal">
+    <div>
+      <h2 class="big" data-i18n="c.title">Geliştiriciye ulaş.</h2>
+      <p class="sub" data-i18n="c.sub">Hata mı buldun, bir fikrin mi var, kod ya da iş birliği hakkında mı konuşmak istiyorsun? Yaz, okuyorum.</p>
+      <p class="fine" data-i18n="c.closed">Lyra'nın kaynak kodu şimdilik kapalı. Kodla ilgili sorular ve iş birliği için de buradan yazabilirsin.</p>
+    </div>
+    <div class="contact-box">
+      <div class="mailrow" id="mailRow" hidden>
+        <span class="mail" id="mail"></span>
+        <button class="btn btn-soft btn-sm" type="button" id="copyMail" data-i18n="c.copy">Kopyala</button>
+      </div>
+      <a class="btn btn-big btn-block" href="https://github.com/Ahmetkeless/Lyra/issues/new" rel="noopener">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+        <span><b data-i18n="c.issue">Mesaj bırak</b><small data-i18n="c.issueSmall">GitHub üzerinden · hata, öneri, iş birliği</small></span>
+      </a>
+      <p class="fine" data-i18n="c.gh">Yazmak için ücretsiz bir GitHub hesabı gerekir. Mesajın herkese açık görünür; kişisel bilgi yazma.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand"><span class="brand-dot" aria-hidden="true"></span>Lyra</span>
+    <span class="fine" id="footVer"></span>
+    <a href="privacy.html" data-i18n="pv.privacy">Gizlilik politikası</a>
+    <a href="terms.html" data-i18n="pv.terms">Kullanım şartları</a>
+    <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
