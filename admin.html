@@ -27,7 +27,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.t3{color:var(--
 <body>
 <main>
   <h1>Lyra Yönetim</h1>
-  <p>Kodlar, hesaplar ve günlük kullanım. Bu sayfa yalnızca yönetim anahtarıyla çalışır; anahtar sadece bu sekmede tutulur.</p>
+  <p>Kodlar her zaman süreli verilir (varsayılan 7 gün). Kendine süresiz Ultra için Hesaplar listesinde kendi hesabının yanındaki <b>Yapımcı yap</b>'a bas. Kodlar, hesaplar ve günlük kullanım. Bu sayfa yalnızca yönetim anahtarıyla çalışır; anahtar sadece bu sekmede tutulur.</p>
 
   <section id="login">
     <h2>Yönetim anahtarı</h2>
@@ -44,7 +44,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.t3{color:var(--
       <h2>Kod üret</h2>
       <div class="row">
         <select id="tier"><option value="1">Pro</option><option value="2">Elit</option><option value="3">Ultra</option></select>
-        <select id="days"><option value="7">7 gün</option><option value="30" selected>30 gün</option><option value="365">1 yıl</option><option value="0">Süresiz</option></select>
+        <select id="days"><option value="7" selected>7 gün</option><option value="30">30 gün</option><option value="365">1 yıl</option></select>
         <input id="count" type="number" min="1" max="50" value="1" style="width:80px" aria-label="Adet">
         <input id="note" placeholder="Not (kime verildi)" style="flex:1;min-width:160px">
         <button onclick="make()">Üret</button>
@@ -89,12 +89,12 @@ async function load() {
     $('stats').innerHTML = Object.entries(s.today).map(([k, v]) => `<div class="stat"><b>${v}</b><span>${lab[k] || k}</span></div>`).join('')
       + `<div class="stat"><b style="font-size:13px">${esc(s.models.orion)}</b><span>Orion modeli</span></div>`;
     const c = (await call('/admin/codes')).codes.sort((a, b) => b.created - a.created);
-    $('codes').innerHTML = c.map(x => `<tr><td><code>${esc(x.code)}</code></td><td class="${x.tier === 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.days ? x.days + ' gün' : 'Süresiz'}</td><td>${esc(x.note)}</td>
+    $('codes').innerHTML = c.map(x => `<tr><td><code>${esc(x.code)}</code></td><td class="${x.tier === 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.days ? x.days + ' gün' : '—'}</td><td>${esc(x.note)}</td>
       <td class="${x.revoked ? 'rev' : x.usedBy ? 'used' : ''}">${x.revoked ? 'İptal' : x.usedBy ? 'Kullanıldı · ' + esc(x.email) : 'Boşta'}</td>
       <td>${x.revoked ? '' : `<button class="bad" onclick="revoke('${esc(x.code)}')">İptal et</button>`}</td></tr>`).join('') || '<tr><td colspan="6">Henüz kod yok.</td></tr>';
     const a = (await call('/admin/accounts')).accounts.sort((p, q) => (q.seen || 0) - (p.seen || 0));
-    $('accs').innerHTML = a.map(x => `<tr><td>${esc(x.email)}</td><td class="${x.tier === 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.tier ? (x.expires ? date(x.expires) : 'Süresiz') : '—'}</td><td>${date(x.seen)}</td>
-      <td><button class="ghost" onclick="signout('${esc(x.sub)}')">Cihazı sıfırla</button> <button class="bad" onclick="downgrade('${esc(x.sub)}')">Paketi kapat</button></td></tr>`).join('') || '<tr><td colspan="5">Henüz hesap yok.</td></tr>';
+    $('accs').innerHTML = a.map(x => `<tr><td>${esc(x.email)}${x.creator ? ' <span class="t3">★ Yapımcı</span>' : ''}</td><td class="${x.tier === 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.tier ? (x.expires ? date(x.expires) : 'Süresiz') : '—'}</td><td>${date(x.seen)}</td>
+      <td>${x.creator ? '' : `<button class="ghost" onclick="creator('${esc(x.sub)}')">Yapımcı yap</button> `}<button class="ghost" onclick="signout('${esc(x.sub)}')">Cihazı sıfırla</button> <button class="bad" onclick="downgrade('${esc(x.sub)}')">Paketi kapat</button></td></tr>`).join('') || '<tr><td colspan="5">Henüz hesap yok.</td></tr>';
   } catch (e) { say('Yüklenemedi: ' + e.message); }
 }
 async function make() {
@@ -107,6 +107,11 @@ async function make() {
 async function revoke(code) {
   if (!document.getElementById('c_' + code)) { const b = event.target; b.textContent = 'Emin misin? Tekrar bas'; b.id = 'c_' + code; return; }
   try { await call('/admin/code/revoke', { code }); say(code + ' iptal edildi. Bağlı hesabın paketi kapandı.'); load(); } catch (e) { say(e.message); }
+}
+async function creator(sub) {
+  const b = event.target;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sadece kendi hesabın için! Tekrar bas'; return; }
+  try { await call('/admin/account/reset', { sub, creator: true }); say('Yapımcı hesabı: süresiz Ultra açıldı.'); load(); } catch (e) { say(e.message); }
 }
 async function signout(sub) {
   try { await call('/admin/account/reset', { sub, signout: true }); say('Cihaz sıfırlandı. Kullanıcı yeni telefonda Google ile giriş yapabilir.'); load(); } catch (e) { say(e.message); }
