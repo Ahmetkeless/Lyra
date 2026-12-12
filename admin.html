@@ -27,7 +27,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.t3{color:var(--
 <body>
 <main>
   <h1>Lyra Yönetim</h1>
-  <p>Kodlar her zaman süreli verilir (varsayılan 7 gün). Kendine süresiz Ultra için Hesaplar listesinde kendi hesabının yanındaki <b>Yapımcı yap</b>'a bas. Kodlar, hesaplar ve günlük kullanım. Bu sayfa yalnızca yönetim anahtarıyla çalışır; anahtar sadece bu sekmede tutulur.</p>
+  <p>Kodlar her zaman süreli verilir (varsayılan 7 gün). Kodlar, hesaplar ve günlük kullanım. Bu sayfa yalnızca yönetim anahtarıyla çalışır; anahtar sadece bu sekmede tutulur.</p>
 
   <section id="login">
     <h2>Yönetim anahtarı</h2>
@@ -54,6 +54,11 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.t3{color:var(--
     <section>
       <h2>Kodlar</h2>
       <div class="tbl"><table><thead><tr><th>Kod</th><th>Paket</th><th>Süre</th><th>Not</th><th>Durum</th><th></th></tr></thead><tbody id="codes"></tbody></table></div>
+    </section>
+    <section>
+      <h2>Satışlar ve aboneler</h2>
+      <p id="payState" style="margin:0 0 10px"></p>
+      <div class="tbl"><table><thead><tr><th>Sipariş</th><th>Paket</th><th>Dönem</th><th>Tutar</th><th>Durum</th><th>Tarih</th></tr></thead><tbody id="sales"></tbody></table></div>
     </section>
     <section>
       <h2>Hesaplar</h2>
@@ -94,7 +99,10 @@ async function load() {
       <td>${x.revoked ? '' : `<button class="bad" onclick="revoke('${esc(x.code)}')">İptal et</button>`}</td></tr>`).join('') || '<tr><td colspan="6">Henüz kod yok.</td></tr>';
     const a = (await call('/admin/accounts')).accounts.sort((p, q) => (q.seen || 0) - (p.seen || 0));
     $('accs').innerHTML = a.map(x => `<tr><td>${esc(x.email)}${x.creator ? ' <span class="t3">★ Yapımcı</span>' : ''}</td><td class="${x.tier === 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.tier ? (x.expires ? date(x.expires) : 'Süresiz') : '—'}</td><td>${date(x.seen)}</td>
-      <td>${x.creator ? '' : `<button class="ghost" onclick="creator('${esc(x.sub)}')">Yapımcı yap</button> `}<button class="ghost" onclick="signout('${esc(x.sub)}')">Cihazı sıfırla</button> <button class="bad" onclick="downgrade('${esc(x.sub)}')">Paketi kapat</button></td></tr>`).join('') || '<tr><td colspan="5">Henüz hesap yok.</td></tr>';
+      <td><button class="ghost" onclick="signout('${esc(x.sub)}')">Cihazı sıfırla</button> <button class="bad" onclick="downgrade('${esc(x.sub)}')">Paketi kapat</button></td></tr>`).join('') || '<tr><td colspan="5">Henüz hesap yok.</td></tr>';
+    const sl = await call('/admin/sales');
+    $('payState').textContent = sl.enabled ? 'Ödemeler açık.' : 'Ödemeler kapalı (altyapı hazır, aracı ve şirket hazır olunca açılacak).';
+    $('sales').innerHTML = sl.orders.sort((p, q) => q.created - p.created).map(o => `<tr><td><code>${esc(o.order)}</code></td><td>${TIERS[o.tier]}</td><td>${o.period === 'year' ? 'Yıllık' : 'Aylık'}</td><td>${o.amount} TL</td><td>${esc(o.status)}</td><td>${date(o.created)}</td></tr>`).join('') || '<tr><td colspan="6">Henüz satış yok.</td></tr>';
   } catch (e) { say('Yüklenemedi: ' + e.message); }
 }
 async function make() {
