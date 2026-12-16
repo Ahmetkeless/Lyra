@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lyra · Türkçe konuşan kişisel asistan</title>
-<meta name="description" content="Lyra, Türkçe ve İngilizce konuşan kişisel yapay zekâ asistanı. Samsung ve Android için ücretsiz indir, iPhone'da tarayıcıdan aç.">
+<meta name="description" content="Lyra, Türkçe ve İngilizce konuşan kişisel yapay zekâ asistanı. Samsung ve Android için indir, Windows'a kur, iPhone'da tarayıcıdan aç.">
 <meta name="theme-color" content="#0e0b1a">
 <meta property="og:title" content="Lyra · Türkçe konuşan kişisel asistan">
 <meta property="og:description" content="Sor, söyle, Lyra halletsin. Samsung için ücretsiz indir, iPhone'da tarayıcıdan aç.">
@@ -25,6 +25,7 @@
       <a href="#konus" data-i18n="nav.talk">Konuş</a>
       <a href="#kisilikler" data-i18n="nav.personas">Kişilikler</a>
       <a href="#ozellikler" data-i18n="nav.features">Özellikler</a>
+      <a href="#paketler" data-i18n="nav.plans">Paketler</a>
       <a href="#sss" data-i18n="nav.faq">SSS</a>
     </nav>
     <div class="bar-end">
@@ -150,6 +151,20 @@
   </div>
 </section>
 
+<!-- 5b. PAKETLER -->
+<section class="sec sec-plans" id="paketler">
+  <div class="wrap">
+    <h2 class="big" data-i18n="pl.title">Sana uyan gücü seç.</h2>
+    <p class="sub" data-i18n="pl.sub">Ücretsiz başla. Daha çok konuşmak, daha derin düşünmek ve bilgisayarını yönetmek istediğinde bir üst pakete geç.</p>
+    <div class="seg pl-seg" role="tablist" aria-label="Dönem">
+      <button role="tab" data-period="month" aria-selected="true" data-i18n="pl.month">Aylık</button>
+      <button role="tab" data-period="year" aria-selected="false" data-i18n="pl.year">Yıllık · 2 ay bedava</button>
+    </div>
+    <div class="plans" id="plans"></div>
+    <p class="fine pl-foot" data-i18n="pl.foot">Satın alma çok yakında açılıyor. Bir kodun varsa uygulamada Paketim ▸ Kodum var bölümüne gir. Fiyatlara KDV dahildir. Yıllık paketler 10 ay fiyatına 12 ay.</p>
+  </div>
+</section>
+
 <!-- 6. INDIR -->
 <section class="sec sec-dl" id="indir">
   <div class="wrap">
@@ -200,18 +215,28 @@
         <li><b data-i18n="is2.t">Paylaş ▸ Ana Ekrana Ekle.</b> <span data-i18n="is2.d">Alttaki kare-ok simgesine dokun, listeyi aşağı kaydır, "Ana Ekrana Ekle" ▸ "Ekle".</span></li>
         <li><b data-i18n="is3.t">Simgeden aç.</b> <span data-i18n="is3.d">Lyra ana ekranda uygulama gibi durur ve tam ekran açılır. Mikrofon iznine "İzin ver" de.</span></li>
       </ol>
-      <p class="note" data-i18n="ios.note">iPhone'da Apple izin vermediği için "Hey Lyra" ile uyandırma, alkış ve kendi başına arama yapma yok. Aramayı ve mesajı Lyra hazırlar, son tuşa sen basarsın. Sohbet, ses, canlı bilgi, kamera ve kişilikler aynı.</p>
+      <p class="note" data-i18n="ios.note">Yeni web sürümü: dört model, düşünme seviyeleri, Google ile giriş, paketler, Kullanım ekranı ve Windows bilgisayarını uzaktan yönetme. Kendini günceller; yeni sürüm gelince haber verir. Apple izin vermediği için iPhone'da "Hey Lyra" ile uyandırma ve kendi başına arama yapma yok.</p>
     </div>
 
     <div class="plat" data-plat-panel="pc" id="pc" hidden>
-      <div class="plat-main pc-main">
-        <img class="qr" src="qr.svg" alt="Bu sayfanın QR kodu" width="180" height="180">
-        <div>
-          <p class="pc-say" data-i18n="pc.say">Telefonunun kamerasıyla okut, bu sayfa telefonda açılsın, oradan indir.</p>
-          <a class="btn btn-ghost" href="app.html" data-i18n="pc.open">Ya da bilgisayarda kullan</a>
+      <div class="plat-main">
+        <a class="btn btn-big btn-block" id="winBtn" href="https://github.com/Ahmetkeless/Lyra/releases/download/masaustu/Lyra-Setup.exe">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
+          <span><b data-i18n="win.dl">Windows için indir</b><small id="winMeta" data-i18n="win.small">Lyra Masaüstü · Windows 10 ve 11</small></span>
+        </a>
+        <p class="fine" data-i18n="win.req">Tam ekran ve pencerede çalışır. Ctrl+Space ile her yerden açılır, telefonundan yönetilebilir.</p>
+        <div class="more">
+          <a href="app.html" data-i18n="win.mac">Mac'te ya da tarayıcıda kullan</a>
+          <a href="#" id="qrToggle" data-i18n="win.qr">Telefona indirmek için QR</a>
         </div>
+        <img class="qr" id="qrImg" src="qr.svg" alt="Bu sayfanın QR kodu" width="160" height="160" hidden>
       </div>
-      <p class="note" data-i18n="pc.note">Chrome veya Edge'de açınca adres çubuğundaki "yükle" simgesiyle bilgisayarına uygulama olarak kurabilirsin. Mikrofon için izin ister.</p>
+      <ol class="steps">
+        <li><b data-i18n="ws1.t">İndir ve aç.</b> <span data-i18n="ws1.d">Tarayıcı "yaygın indirilen bir dosya değil" derse ⋯ ▸ Sakla ▸ Yine de sakla de. Lyra yeni olduğu için bu uyarı çıkar.</span></li>
+        <li><b data-i18n="ws2.t">Kur.</b> <span data-i18n="ws2.d">Mavi Windows penceresi çıkarsa "Ek bilgi ▸ Yine de çalıştır"a bas. Kurulum bir dakika sürmez.</span></li>
+        <li><b data-i18n="ws3.t">Giriş yap.</b> <span data-i18n="ws3.d">Paketim ▸ Google ile giriş yap. Telefonundaki paketin bilgisayarda da açılır.</span></li>
+        <li><b data-i18n="ws4.t">Telefondan yönet.</b> <span data-i18n="ws4.d">Telefondaki Lyra'da Bilgisayarım ekranından ya da "bilgisayarımda Spotify'ı aç" diyerek kontrol et.</span></li>
+      </ol>
     </div>
 
     <div class="notes" id="notlar">
@@ -242,7 +267,7 @@
     <div class="pv-grid">
       <div><h3 data-i18n="pv.1t">Telefonunda saklanır</h3><p data-i18n="pv.1">Sohbetlerin, notların, kişilerin ve ayarların yalnızca cihazında durur.</p></div>
       <div><h3 data-i18n="pv.2t">Sunucu kayıt tutmaz</h3><p data-i18n="pv.2">Sorduğun şey cevap için Google Gemini'ye gider. Lyra'nın sunucusu içeriği saklamaz, yalnızca günlük hak sayacı tutar.</p></div>
-      <div><h3 data-i18n="pv.3t">Reklam yok</h3><p data-i18n="pv.3">Hesap açtırmaz, reklam göstermez, verini satmaz.</p></div>
+      <div><h3 data-i18n="pv.3t">Reklam yok</h3><p data-i18n="pv.3">Ücretsiz kullanım için hesap gerekmez. Paketler için Google ile giriş yeter. Reklam göstermez, verini satmaz.</p></div>
     </div>
     <p class="links"><a href="privacy.html" data-i18n="pv.privacy">Gizlilik politikası</a><a href="terms.html" data-i18n="pv.terms">Kullanım şartları</a></p>
   </div>

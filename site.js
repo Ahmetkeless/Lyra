@@ -12,7 +12,7 @@
 
   // ---------------- dil ----------------
   var EN = {
-    "nav.talk": "Talk", "nav.personas": "Personas", "nav.features": "Features", "nav.faq": "FAQ", "nav.download": "Get it", "nav.contact": "Contact",
+    "nav.talk": "Talk", "nav.personas": "Personas", "nav.features": "Features", "nav.plans": "Plans", "nav.faq": "FAQ", "nav.download": "Get it", "nav.contact": "Contact",
     "hero.kicker": "A personal assistant that speaks Turkish",
     "hero.t1": "Ask.", "hero.t2": "Say it.", "hero.t3": "Lyra handles it.",
     "cta.android": "Download for Samsung", "cta.free": "Free · Android", "cta.iphone": "Use on iPhone",
@@ -50,17 +50,26 @@
     "is1.t": "Open in Safari.", "is1.d": "Open this page in Safari and tap the button above.",
     "is2.t": "Share ▸ Add to Home Screen.", "is2.d": "Tap the square-and-arrow icon, scroll the list, then \"Add to Home Screen\" ▸ \"Add\".",
     "is3.t": "Open from the icon.", "is3.d": "Lyra sits on your home screen like an app and opens full screen. Tap \"Allow\" for the microphone.",
-    "ios.note": "Apple doesn't allow it, so on iPhone there's no \"Hey Lyra\" wake word, no clap and no calling on its own. Lyra prepares the call or message and you tap the last button. Chat, voice, live facts, camera and personas are the same.",
+    "ios.note": "The new web version: four models, thinking levels, Google sign-in, plans, usage and remote control of your Windows computer. It updates itself and tells you when a new version is ready. Apple doesn't allow a \"Hey Lyra\" wake word or calling on its own on iPhone.",
     "pc.say": "Scan with your phone's camera, this page opens on your phone, download from there.",
     "pc.open": "Or use it on this computer",
     "pc.note": "In Chrome or Edge, the install icon in the address bar adds it to your computer as an app. It asks for microphone access.",
     "notes.title": "What's new in this version", "notes.loading": "Fetching release notes…",
     "m.title": "What works where.", "m.feature": "Feature", "m.pc": "Computer",
     "m.yes": "full", "m.half": "Lyra prepares, you confirm", "m.no": "not available",
+    "pl.title": "Pick the power that fits you.", "pl.sub": "Start free. Move up when you want to talk more, think deeper and run your computer.",
+    "pl.month": "Monthly", "pl.year": "Yearly · 2 months free",
+    "pl.foot": "Purchases open very soon. If you have a code, enter it in the app under My plan ▸ I have a code. Prices include VAT. Yearly plans: 12 months for the price of 10.",
+    "win.dl": "Download for Windows", "win.small": "Lyra Desktop · Windows 10 and 11", "win.req": "Works full screen and windowed. Opens anywhere with Ctrl+Space and can be run from your phone.",
+    "win.mac": "Use it on a Mac or in the browser", "win.qr": "QR to get it on your phone",
+    "ws1.t": "Download and open.", "ws1.d": "If the browser says the file isn't commonly downloaded, choose ⋯ ▸ Keep ▸ Keep anyway. Lyra is new, so this warning appears.",
+    "ws2.t": "Install.", "ws2.d": "If a blue Windows box appears, press \"More info ▸ Run anyway\". Setup takes under a minute.",
+    "ws3.t": "Sign in.", "ws3.d": "My plan ▸ Sign in with Google. Your phone plan opens on the computer too.",
+    "ws4.t": "Run it from your phone.", "ws4.d": "Use My computer in the phone app, or just say \"open Spotify on my computer\".",
     "pv.title": "Your conversations stay with you.",
     "pv.1t": "Stored on your phone", "pv.1": "Your chats, notes, contacts and settings stay on your device only.",
     "pv.2t": "The server keeps no logs", "pv.2": "What you ask goes to Google Gemini for the answer. Lyra's server doesn't store it; it only counts your daily allowance.",
-    "pv.3t": "No ads", "pv.3": "No account, no ads, your data isn't sold.",
+    "pv.3t": "No ads", "pv.3": "No account needed for free use; plans just need Google sign-in. No ads, your data isn't sold.",
     "pv.privacy": "Privacy policy", "pv.terms": "Terms of use",
     "faq.title": "Questions.",
     "c.title": "Talk to the developer.",
@@ -110,11 +119,14 @@
       [["SMS ve WhatsApp", "SMS and WhatsApp"], "y", "h", "h"],
       [["Alarm ve zamanlayıcı", "Alarms and timers"], "y", "h", "n"],
       [["\"Hey Lyra\" ve alkışla uyandırma", "\"Hey Lyra\" and clap to wake"], "y", "n", "n"],
+      [["Bilgisayarı uzaktan yönetme", "Running your computer remotely"], "y", "y", "y"],
+      [["Ekranı görme ve sistem raporu", "Seeing the screen and system report"], "h", "h", "y"],
+      [["Google ile giriş ve paketler", "Google sign-in and plans"], "y", "y", "y"],
       [["Kendiliğinden güncelleme", "Automatic updates"], "y", "y", "y"]
     ],
     faq: [
       [["Ücretli mi?", "Does it cost anything?"],
-       ["Hayır. Her gün ücretsiz bir kullanım hakkın var; dolarsa ertesi gün yenilenir. İstersen Ayarlar'a kendi ücretsiz Gemini anahtarını girip sınırsız kullanabilirsin.", "No. You get a free daily allowance that resets the next day. If you like, enter your own free Gemini key in Settings for unlimited use."]],
+       ["Ücretsiz paketle başlarsın; her gün kullanım hakkın yenilenir. Daha çok konuşmak, Nova ve Orion'u açmak ya da bilgisayarını yönetmek için Pro, Elit, Max ve Ultra paketleri var. Satın alma yakında açılıyor.", "You start on the free plan with a daily allowance that resets every day. Pro, Elite, Max and Ultra add more messages, Nova and Orion, and computer control. Purchases open soon."]],
       [["Neden Play Store'da değil?", "Why isn't it on the Play Store?"],
        ["Henüz mağazaya çıkmadı. APK'yı doğrudan geliştiricinin yayınladığı sürümden indiriyorsun. Telefonun \"bilinmeyen kaynak\" ve Play Protect uyarısı verebilir; mağaza dışındaki her uygulamada böyledir.", "It isn't in the store yet. You download the APK straight from the developer's release. Your phone may show \"unknown source\" and Play Protect warnings; every app from outside the store does."]],
       [["Telefonum destekliyor mu?", "Will it run on my phone?"],
@@ -140,7 +152,7 @@
       var v = lang === "en" ? EN[k] : TR[k];
       if (v != null) el.innerHTML = v;
     });
-    buildWords(); buildChat(); buildMatrix(); buildFaq(); setPersona(curP, true); platformCta(); renderRelease();
+    buildWords(); buildChat(); buildMatrix(); buildFaq(); if (typeof buildPlans === 'function') buildPlans(); setPersona(curP, true); platformCta(); renderRelease();
     talkStep = -1; onScroll();
   }
   $("#lang").addEventListener("click", function () { lang = lang === "en" ? "tr" : "en"; store("lyra.lang", lang); applyLang(); });
@@ -273,6 +285,42 @@
     }).join("");
   }
 
+  // ---------------- paketler ----------------
+  var PLANS = [
+    { k: "free", n: ["Ücretsiz", "Free"], m: 0, tag: ["Merakla başla.", "Start curious."],
+      f: [["Otomatik, Flash ve Orta efor", "Auto, Flash and Medium effort"], ["Her gün yenilenen kullanım", "Daily allowance that renews every day"], ["Günde 2 canlı sohbet · 2 cihaz", "2 live chats a day · 2 devices"], ["30 bilgilik hafıza", "30-item memory"]] },
+    { k: "pro", n: ["Pro", "Pro"], m: 149, tag: ["Günlük yol arkadaşın. Daha çok konuş, daha derin düşün.", "Your everyday companion. Talk more, think deeper."],
+      f: [["Yüksek efor (2x): ödev, kod ve uzun yazıda derin düşünme", "High effort (2x): deep thinking for homework, code, long writing"], ["Ücretsizin yaklaşık 3 katı kullanım", "About 3× the free allowance"], ["Günde 3 canlı sohbet · 3 cihaz", "3 live chats a day · 3 devices"], ["60 bilgilik hafıza", "60-item memory"], ["~Yakında: her sabah Lyra Sentry özeti", "~Soon: a Lyra Sentry brief every morning"]] },
+    { k: "elit", n: ["Elit", "Elite"], m: 299, tag: ["Yoğun iş ve analiz için. Lyra bilgisayarına da uzanır.", "For heavy work and analysis. Lyra reaches your computer too."],
+      f: [["Hyper efor (4x): en derin analiz", "Hyper effort (4x): the deepest analysis"], ["Ücretsizin yaklaşık 5 katı kullanım", "About 5× the free allowance"], ["Telefondan bilgisayarına komut ver ya da yaz", "Command or type to your computer from the phone"], ["100 bilgilik hafıza · 4 cihaz", "100-item memory · 4 devices"], ["~Yakında: saatlik Lyra Sentry nöbeti", "~Soon: hourly Lyra Sentry watch"]] },
+    { k: "max", n: ["Max", "Max"], m: 499.99, tag: ["Kuantum gücüyle tanış. En zor soruların cevabı burada.", "Meet quantum power. Answers to your hardest questions."],
+      f: [["Quantum efor (6x): Lyra'nın en güçlü beyni, günde 6", "Quantum effort (6x): Lyra's strongest mind, 6 a day"], ["Ücretsizin yaklaşık 9 katı kullanım", "About 9× the free allowance"], ["Bilgisayar kontrolü: ekran, sistem raporu, uyku, kapatma", "Computer control: screen, system report, sleep, shut down"], ["200 bilgilik hafıza · 4 cihaz", "200-item memory · 4 devices"], ["Altın kimlik: tema, orb ve sinematik açılış", "Gold identity: theme, orb and cinematic intro"]] },
+    { k: "ultra", n: ["Ultra", "Ultra"], m: 699.99, tag: ["Zirve. Sınır tanımayan Lyra, tamamen senin.", "The summit. Lyra without limits, all yours."],
+      f: [["En geniş kullanım: ücretsizin yaklaşık 13 katı", "The biggest allowance: about 13× free"], ["Quantum kullanımın yettiğince, Yüksek efor yarı yarıya", "Quantum as far as your allowance goes, High effort at half cost"], ["Tam bilgisayar kontrolü, telefonundan her şey", "Full computer control, everything from your phone"], ["Yeni özelliklere herkesten önce erişim", "Early access to new features before anyone else"], ["300 bilgilik hafıza · 5 cihaz · obsidyen ve şampanya kimlik", "300-item memory · 5 devices · obsidian and champagne identity"], ["~Yakında: otonom kontrol, Lyra ekranı görüp işi kendisi yapar", "~Soon: autonomous control, Lyra sees the screen and does the job"]] }
+  ];
+  var period = "month";
+  function money(v) {
+    var loc = lang === "en" ? "en-GB" : "tr-TR";
+    return v.toLocaleString(loc, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL";
+  }
+  function buildPlans() {
+    var box = $("#plans"); if (!box) return;
+    var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    box.innerHTML = PLANS.map(function (p) {
+      var price = p.m === 0 ? "0 TL" : money(period === "year" ? Math.round(p.m * 1000) / 100 : p.m);
+      var per = p.m === 0 ? "" : '<span class="per">' + (period === "year" ? t(" / yıl", " / year") : t(" / ay", " / month")) + "</span>";
+      var mo = p.m && period === "year" ? '<p class="pl-mo">' + t("Aylık ", "") + money(Math.round(p.m * 10 / 12 * 100) / 100) + t("'ye denk gelir", " a month") + "</p>" : "";
+      return '<article class="plan plan-' + p.k + ' reveal in">' + (p.k === "ultra" ? '<span class="pl-badge">' + t("Zirve", "Summit") + "</span>" : "") +
+        "<h3>" + t(p.n[0], p.n[1]) + '</h3><p class="pl-price">' + price + per + "</p>" + mo + '<p class="pl-tag">' + esc(t(p.tag[0], p.tag[1])) + "</p><ul>" +
+        p.f.map(function (f) { var x = t(f[0], f[1]); return x.charAt(0) === "~" ? '<li class="soon">' + esc(x.slice(1)) + "</li>" : "<li>" + esc(x) + "</li>"; }).join("") + "</ul></article>";
+    }).join("");
+  }
+  $$(".pl-seg button").forEach(function (b) {
+    b.addEventListener("click", function () { period = b.dataset.period; $$(".pl-seg button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); buildPlans(); });
+  });
+  var qt = $("#qrToggle");
+  if (qt) qt.addEventListener("click", function (e) { e.preventDefault(); var q = $("#qrImg"); q.hidden = !q.hidden; });
+
   // ---------------- cihaz algilama ----------------
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -290,21 +338,24 @@
       meta.textContent = relInfo ? relInfo.short : t("Ücretsiz · APK", "Free · APK");
       alt.href = "#indir"; alt.textContent = t("Kurulum adımları", "Install steps");
     } else {
-      main.href = "#indir"; lab.textContent = t("Telefonuna indir", "Get it on your phone"); meta.textContent = t("Samsung, Android, iPhone", "Samsung, Android, iPhone");
-      alt.href = "app.html"; alt.textContent = t("Bilgisayarda dene", "Try on this computer");
-      main.addEventListener("click", function () { selectPlat("pc"); }, { once: true });
+      var mac = /Mac/.test(ua);
+      main.href = mac ? "app.html" : "https://github.com/" + REPO + "/releases/download/masaustu/Lyra-Setup.exe";
+      lab.textContent = mac ? t("Mac'te aç", "Open on Mac") : t("Windows için indir", "Download for Windows");
+      meta.textContent = mac ? t("Web sürümü · kurulum gerekmez", "Web version · nothing to install") : t("Lyra Masaüstü · Ücretsiz", "Lyra Desktop · Free");
+      alt.href = "#indir"; alt.textContent = t("Telefonuna indir", "Get it on your phone");
+      alt.addEventListener("click", function () { selectPlat("pc"); }, { once: true });
     }
   }
 
   function selectPlat(p) {
-    $$(".seg button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.plat === p)); });
+    $$(".seg:not(.pl-seg) button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.plat === p)); });
     $$("[data-plat-panel]").forEach(function (panel) {
       var show = panel.getAttribute("data-plat-panel").split(" ").indexOf(p) >= 0;
       panel.hidden = !show;
       if (show) $$("[data-only]", panel).forEach(function (o) { o.hidden = o.getAttribute("data-only") !== p; });
     });
   }
-  $$(".seg button").forEach(function (b) { b.addEventListener("click", function () { selectPlat(b.dataset.plat); }); });
+  $$(".seg:not(.pl-seg) button").forEach(function (b) { b.addEventListener("click", function () { selectPlat(b.dataset.plat); }); });
   selectPlat(plat);
   if (location.hash === "#iphone") selectPlat("iphone");
 
