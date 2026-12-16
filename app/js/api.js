@@ -144,9 +144,16 @@ export async function tts(text, voice, turkish = true) {
         const mime = part.inlineData.mimeType || '';
         const rate = parseInt((mime.match(/rate=(\d+)/) || [])[1] || '24000', 10);
         const bin = atob(part.inlineData.data);
-        const pcm = new Int16Array(bin.length >> 1);
-        for (let i = 0; i < pcm.length; i++) pcm[i] = (bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8)) << 16 >> 16;
-        return { pcm, rate };
+        // WAV gelirse yalnızca "data" bölümü okunur; başlık ve sondaki ek bilgiler ses sanılmasın
+        let off = 0, end = bin.length, rt = rate;
+        const u32 = o => (bin.charCodeAt(o) | bin.charCodeAt(o + 1) << 8 | bin.charCodeAt(o + 2) << 16 | bin.charCodeAt(o + 3) << 24) >>> 0;
+        if (bin.slice(0, 4) === 'RIFF' && bin.length > 44) {
+          const r0 = u32(24); if (r0 >= 8000 && r0 <= 48000) rt = r0;
+          for (let i = 12; i + 8 <= bin.length;) { const id = bin.slice(i, i + 4), len = u32(i + 4); if (id === 'data') { off = i + 8; end = Math.min(bin.length, off + len); break; } i += 8 + len; }
+        }
+        const pcm = new Int16Array((end - off) >> 1);
+        for (let i = 0; i < pcm.length; i++) pcm[i] = (bin.charCodeAt(off + i * 2) | (bin.charCodeAt(off + i * 2 + 1) << 8)) << 16 >> 16;
+        return { pcm, rate: rt };
       } catch (e) {
         last = e;
         if (e instanceof HttpError && (e.status === 429 || e.status === 401 || e.status === 403)) throw e;

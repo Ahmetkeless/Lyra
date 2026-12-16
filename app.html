@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Lyra</title>
-<link rel="stylesheet" href="app/style.css?v=1797444111">
+<link rel="stylesheet" href="app/style.css?v=1797460868">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -43,6 +43,10 @@
     <header class="top">
       <button class="icon-btn" id="sideOpen" title="Sohbetler" aria-label="Sohbetler"><svg><use href="#i-side"/></svg></button>
       <div class="pickers">
+        <div class="pick" id="mdlPick">
+          <button class="pill eff-pill mdl-pill" id="mdlBtn" aria-haspopup="true"></button>
+          <div class="menu eff-menu" id="mdlMenu" role="dialog" aria-label="Model"></div>
+        </div>
         <div class="pick" id="effPick">
           <button class="pill eff-pill" id="effBtn" aria-haspopup="true"></button>
           <div class="menu eff-menu" id="effMenu" role="dialog" aria-label="Çalışma eforu"></div>
@@ -55,6 +59,7 @@
         <button class="icon-btn" id="pcBtn" title="Bilgisayar" aria-label="Bilgisayar kontrol merkezi"><svg><use href="#i-monitor"/></svg></button>
         <button class="icon-btn" id="usageBtn" title="Kullanım" aria-label="Kullanım"><svg><use href="#i-gauge"/></svg></button>
         <button class="icon-btn" id="fsBtn" title="Tam ekran (F11)" aria-label="Tam ekran"><svg><use href="#i-expand"/></svg></button>
+        <button class="icon-btn m-only" id="settingsBtn2" title="Ayarlar" aria-label="Ayarlar"><svg><use href="#i-gear"/></svg></button>
       </div>
     </header>
 
@@ -150,6 +155,6 @@
   </defs>
 </svg>
 
-<script type="module" src="app/js/app.js?v=1797444111"></script>
+<script type="module" src="app/js/app.js?v=1797460868"></script>
 </body>
 </html>

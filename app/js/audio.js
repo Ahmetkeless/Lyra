@@ -93,10 +93,38 @@ export const chime = {
 };
 
 // ------------------------------------------------------------ Gemini sesi
-function toBuffer(pcm, rate) {
+// Gemini sesinin sonuna bazen eklenen kısa hışırtı patlamasını keser (Android'deki AudioClean ile aynı)
+function cleanTail(pcm, rate) {
+  const fr = Math.max(1, Math.floor(rate / 100)), n = pcm.length;
+  const frames = Math.min(Math.floor(n / fr), 120);
+  if (frames < 4) return pcm;
+  const st = [];
+  for (let k = 0; k < frames; k++) {
+    const e = n - k * fr, s0 = e - fr;
+    let sq = 0, d = 0;
+    for (let i = s0; i < e; i++) { const v = pcm[i]; sq += v * v; if (i > s0) { const dv = v - pcm[i - 1]; d += dv * dv; } }
+    st.push({ rms: Math.sqrt(sq / fr), hf: sq > 0 ? d / sq : 0 });
+  }
+  let k = 0, noisy = false;
+  while (k < frames && st[k].rms < 300) k++;
+  let j = k, steps = 0;
+  while (j < frames && steps < 60 && !(st[j].rms >= 600 && st[j].hf <= .35)) { if (st[j].rms > 6000 && st[j].hf > .35) noisy = true; j++; steps++; }
+  if (!noisy || j >= frames) return pcm;
+  const end = Math.min(n, n - j * fr + Math.floor(rate / 50));
+  const out = pcm.slice(0, end);
+  const fade = Math.min(out.length, Math.floor(rate / 25));
+  for (let i = 0; i < fade; i++) out[out.length - 1 - i] = out[out.length - 1 - i] * i / fade;
+  return out;
+}
+function toBuffer(pcm0, rate) {
   const c = audioCtx();
+  const pcm = cleanTail(pcm0, rate);
   const f = new Float32Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
+  // yumuşak giriş ve çıkış: tık sesi olmasın
+  const fi = Math.min(f.length >> 2, Math.floor(rate * .008)), fo = Math.min(f.length >> 2, Math.floor(rate * .03));
+  for (let i = 0; i < fi; i++) f[i] *= i / fi;
+  for (let i = 0; i < fo; i++) f[f.length - 1 - i] *= i / fo;
   // baştaki ve sondaki sessizliği kırp
   let a = 0, b = f.length - 1;
   while (a < f.length && Math.abs(f[a]) < .012) a++;

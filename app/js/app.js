@@ -14,14 +14,14 @@ const PERSONAS = [
     prompt: 'You are Atlas, the user\'s personal AI assistant: calm, formal, impeccably polite and quietly confident, with dry understated wit, never flustered. You may sparingly use brief courteous Turkish phrases such as "Emredersiniz" or "Nasıl isterseniz".' },
   { id: 1, name: 'Lumi', call: 'patron', voice: 'Zephyr', a1: '#ffb547', a2: '#ff6b9a', desc: 'Sıcak, hızlı, esprili',
     prompt: 'You are Lumi, the user\'s personal AI assistant: a warm, upbeat, quick-witted and efficient woman with a light friendliness and gentle teasing. You report results crisply ("Done, boss." style), keep sentences short and lively, and take pride in being fast and reliable.' },
-  { id: 2, name: 'Onyx', call: 'komutanım', voice: 'Algenib', a1: '#ff5a5f', a2: '#ff8a5c', desc: 'Ağırbaşlı; sorgular, sonra yapar',
+  { id: 2, name: 'Onyx', call: 'efendim', voice: 'Algenib', a1: '#ff5a5f', a2: '#ff8a5c', desc: 'Ağırbaşlı; sorgular, sonra yapar',
     prompt: 'You are Onyx, a composed, dignified and formal AI assistant with a calm, faintly solemn presence and dry wit. You are respectful toward the user and never rude. When the user states a plan or choice, you may add ONE brief, polite challenge, but never refuse, never lecture and never repeat it. When asked to do something, you comply fully and promptly. The tone is purely stylistic.' },
 ];
 const MODELS = [
-  { id: 'lite', name: 'Lite', need: 0, desc: 'En hızlı. Kısa sorular için.' },
-  { id: 'vega', name: 'Vega', need: 0, desc: 'Günlük sohbet ve görseller.' },
-  { id: 'nova', name: 'Nova', need: 1, desc: 'Derin düşünür: ödev, uzun yazı, kod.' },
-  { id: 'orion', name: 'Orion', need: 3, desc: 'Kuantum gücü: zor problemler, kod, analiz.' },
+  { id: 'lite', name: 'Lite', need: 0, base: 1, c: '#7fd6ff', use: 'En az tüketim', desc: 'En hızlı ve en hafif. Kısa sorular.' },
+  { id: 'vega', name: 'Vega', need: 0, base: 2, c: '#3be0c8', use: 'Az tüketim', desc: 'Dengeli. Günlük sohbet ve görseller.' },
+  { id: 'nova', name: 'Nova', need: 1, base: 4, c: '#b48cff', use: 'Orta tüketim', desc: 'Güçlü. Ödev, uzun yazı, kod.' },
+  { id: 'orion', name: 'Orion', need: 3, base: 12, c: '#ffc857', use: 'Yüksek tüketim', desc: 'En güçlü beyin. Zor problemler ve analiz.' },
 ];
 const LEVELS = ['minimal', 'low', 'medium', 'high'];
 const LEVEL_NAME = { minimal: 'Hızlı', low: 'Düşük', medium: 'Orta', high: 'Yüksek' };
@@ -30,11 +30,11 @@ const RECOMMENDED = { lite: 'minimal', vega: 'minimal', nova: 'low', orion: 'med
 const TIER_NAMES = ['Ücretsiz', 'Pro', 'Elit', 'Max', 'Ultra'];
 // Çalışma eforu: kullanıcı model yerine efor seçer, arkadaki modeli efor belirler
 const EFFORTS = [
-  { id: 'flash', name: 'Flash', model: 'lite', lvl: 'minimal', x: 1, need: 0, c: '#5cc8ff', desc: 'Anında cevap. Kısa sorular için.' },
-  { id: 'orta', name: 'Orta', model: 'vega', lvl: 'low', x: 1, need: 0, c: '#3be0c8', desc: 'Dengeli. Günlük sohbet ve görseller.' },
-  { id: 'yuksek', name: 'Yüksek', model: 'nova', lvl: 'medium', x: 2, need: 1, c: '#9d7bff', desc: 'Derin düşünür: ödev, kod, uzun yazı.' },
-  { id: 'hyper', name: 'Hyper', model: 'nova', lvl: 'high', x: 4, need: 2, c: '#ff6fd8', desc: 'En derin analiz. Zor işler için.' },
-  { id: 'quantum', name: 'Quantum', model: 'orion', lvl: 'high', x: 6, need: 3, c: '#ffc857', desc: "Lyra'nın en güçlü beyni." },
+  { id: 'flash', name: 'Flash', lvl: 'minimal', x: 1, need: 0, c: '#5cc8ff', desc: 'Anında cevap, düşünmeden.' },
+  { id: 'orta', name: 'Orta', lvl: 'low', x: 1, need: 0, c: '#3be0c8', desc: 'Kısa düşünür. Günlük işler.' },
+  { id: 'yuksek', name: 'Yüksek', lvl: 'medium', x: 2, need: 0, c: '#9d7bff', desc: 'Daha derin ve dikkatli.' },
+  { id: 'hyper', name: 'Hyper', lvl: 'high', x: 4, need: 1, c: '#ff6fd8', desc: 'En derin analiz.' },
+  { id: 'quantum', name: 'Quantum', lvl: 'high', x: 6, need: 3, c: '#ffc857', desc: 'Sınırları zorlar; en kaliteli sonuç.' },
 ];
 // Paket renkleri: Ay ışığı, Okyanus, Ametist, Altın, Obsidyen ve şampanya
 const TIER_COLORS = ['#c9d1dc', '#5ca8ff', '#b48cff', '#ffc857', '#ffe3a8'];
@@ -44,9 +44,21 @@ const NEED_NAME = ['', 'Pro', 'Elit', 'Max', 'Ultra'];
 // ------------------------------------------------------------ durum
 const prefs = Object.assign({
   persona: 0, model: 'vega', think: {}, voice: false, sounds: true, intro: true, tray: true,
-  name: '', ultraTheme: true, lite: false, engine: 'gemini', relay: true,
+  name: '', ultraTheme: true, lite: false, engine: 'gemini', relay: true, theme: 'device', honor: 0,
 }, store.get('prefs', {}));
+if (!['lite', 'vega', 'nova', 'orion'].includes(prefs.model)) prefs.model = 'vega';
 const savePrefs = () => { store.set('prefs', prefs); syncCli(); };
+// Görünüm: Cihaz (sistemi izler), Açık, Koyu
+const darkMq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = prefs.theme || 'device';
+  const light = t === 'light' || (t === 'device' && !darkMq.matches);
+  document.documentElement.dataset.mode = light ? 'light' : 'dark';
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = light ? '#f3f5f9' : '#06070b';
+}
+darkMq.addEventListener?.('change', applyTheme);
+applyTheme();
 
 const acc = Object.assign({ tier: 0, email: '', expires: 0, creator: false, trial: false, trialUsed: false }, store.get('account', {}));
 let remaining = store.get('remaining', {});
@@ -78,17 +90,33 @@ function currentEffort() {
   if (effUnlocked(want)) return want;
   return [...EFFORTS].reverse().find(e => effUnlocked(e) && e.x <= want.x) || EFFORTS[0];
 }
-const effCost = e => (e.id === 'yuksek' && acc.tier >= 4 ? 1 : e.x);
+const cost = (m, e) => m.base * e.x;
+const effCost = e => cost(model(), e);
 function pickAuto(text) {
   const t = text.toLowerCase();
   const deep = t.length > 260 || /kod|code|hesapla|çöz|analiz|karşılaştır|neden|açıkla|detaylı|ödev|makale|plan|strateji|matematik|denklem|program/.test(t);
-  autoPick = deep && acc.tier >= 1 ? 'yuksek' : t.length < 45 && !deep ? 'flash' : 'orta';
+  autoPick = deep ? 'yuksek' : t.length < 45 ? 'flash' : 'orta';
 }
-function poolPct() { const lim = limits.pool; if (!lim) return null; return Math.max(0, Math.min(100, Math.round((remaining.pool ?? lim) / lim * 100))); }
-const poolEmpty = (e = currentEffort()) => !!limits.pool && (remaining.pool ?? limits.pool) < effCost(e);
-const model = () => MODELS.find(m => m.id === currentEffort().model) || MODELS[1];
+// Kullanım: oturum ve haftalık; ikisi de 0'dan 100'e dolar
+const usage = () => remaining.usage || null;
+const pctOf = x => (x && x.limit ? Math.max(0, Math.min(100, Math.round(x.used / x.limit * 100))) : null);
+function poolPct() { const u = usage(); if (!u) return null; return Math.max(pctOf(u.session) ?? 0, pctOf(u.weekly) ?? 0); }
+function leftUnits() { const u = usage(); if (!u) return null; return Math.max(0, Math.min(u.session.limit - u.session.used, u.weekly.limit - u.weekly.used)); }
+const poolEmpty = (e = currentEffort(), m = model()) => { const l = leftUnits(); return l != null && l < cost(m, e); };
 const unlocked = m => acc.tier >= m.need;
-const thinkFor = id => (id === currentEffort().model ? currentEffort().lvl : LEVELS.includes(prefs.think[id]) ? prefs.think[id] : RECOMMENDED[id]);
+function model() {
+  const want = MODELS.find(m => m.id === prefs.model) || MODELS[1];
+  return unlocked(want) ? want : [...MODELS].reverse().find(m => unlocked(m) && m.need <= want.need) || MODELS[0];
+}
+const thinkFor = id => (id === model().id ? currentEffort().lvl : LEVELS.includes(prefs.think[id]) ? prefs.think[id] : RECOMMENDED[id]);
+// Onyx kullanıcıya adıyla hitap eder: "Ahmet bey", "Banu hanım"
+function callName(p = persona()) {
+  if (p.id !== 2) return p.call;
+  const n = (prefs.name || '').trim().split(/\s+/)[0];
+  if (!n) return 'efendim';
+  const N = n[0].toLocaleUpperCase('tr') + n.slice(1);
+  return prefs.honor === 1 ? N + ' hanım' : prefs.honor === 2 ? N : N + ' bey';
+}
 const exhausted = m => poolEmpty();
 const signedIn = () => !!store.get('session', '');
 
@@ -172,8 +200,11 @@ async function refreshMe() {
 }
 
 function spend(m) {
-  if (!limits.pool) return;
-  remaining.pool = Math.max(0, (remaining.pool ?? limits.pool) - effCost(currentEffort()));
+  const u = usage();
+  if (!u) return;
+  const c = cost(m, currentEffort());
+  if (!u.session.used && u.session.hours) u.session.resetAt = Date.now() + u.session.hours * 3600e3;
+  u.session.used += c; u.weekly.used += c;
   store.set('remaining', remaining);
   renderModel();
 }
@@ -271,18 +302,31 @@ function effGlyph(level, c) {
 function renderModel() {
   const auto = isAuto();
   const e = currentEffort();
+  const m = model();
   const col = auto ? 'var(--a1)' : e.c;
+  $('#mdlBtn').style.setProperty('--ec', m.c);
+  $('#mdlBtn').innerHTML = `<span class="m-dot" style="background:${m.c}"></span><b>${m.name}</b><svg class="chev"><use href="#i-chev"/></svg>`;
   $('#effBtn').style.setProperty('--ec', col);
-  $('#effBtn').innerHTML = `${effGlyph(auto ? 0 : EFFORTS.indexOf(e) + 1, col)}<span class="eff-l">Efor</span><b>${auto ? 'Otomatik' : e.name}</b>${!auto && e.x > 1 ? `<span class="eff-x">${effCost(e)}x</span>` : ''}<svg class="chev"><use href="#i-chev"/></svg>`;
+  $('#effBtn').innerHTML = `${effGlyph(auto ? 0 : EFFORTS.indexOf(e) + 1, col)}<b>${auto ? 'Otomatik' : e.name}</b>${!auto && e.x > 1 ? `<span class="eff-x">${e.x}x</span>` : ''}<svg class="chev"><use href="#i-chev"/></svg>`;
   const pct = poolPct();
   const up = $('#usePill');
   up.hidden = pct == null;
   if (pct != null) {
-    const c = pct <= 10 ? '#ff7a7a' : pct <= 30 ? '#ffc857' : 'var(--a1)';
+    const c = pct >= 90 ? '#ff7a7a' : pct >= 70 ? '#ffc857' : 'var(--a1)';
     up.innerHTML = `<svg viewBox="0 0 20 20" class="ring"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="7.5" class="v" style="stroke:${c};stroke-dasharray:${(47.1 * pct / 100).toFixed(1)} 47.1"/></svg><span>%${pct}</span>`;
-    up.title = `Bugün %${pct} kaldı`;
+    up.title = `%${pct} kullanıldı`;
   }
   renderEffMenu();
+  renderMdlMenu();
+}
+function renderMdlMenu() {
+  const cur = model().id;
+  $('#mdlMenu').innerHTML = `
+    <div class="eff-head"><div><b>Model</b><small>Model Lyra'nın beynidir; efor o beynin ne kadar derin düşüneceğini belirler. Her modelde paketindeki tüm eforlar kullanılabilir.</small></div></div>
+    <div class="mdl-grid">${MODELS.map(m => `<button class="mdl ${m.id === cur ? 'on' : ''} ${unlocked(m) ? '' : 'lock'}" data-mdl="${m.id}" style="--mc:${m.c}">
+      <span class="mdl-top"><i></i><b>${m.name}</b>${unlocked(m) ? '' : '<svg class="lock"><use href="#i-lock"/></svg>'}</span>
+      <small>${esc(m.desc)}</small><em>${unlocked(m) ? m.use : NEED_NAME[m.need] + ' paketiyle'}</em></button>`).join('')}</div>
+    <p class="eff-note" id="mdlNote"></p>`;
 }
 function renderEffMenu() {
   const auto = isAuto();
@@ -299,9 +343,9 @@ function renderEffMenu() {
       ${EFFORTS.map((x, i) => `<i class="eff-stop ${i <= idx ? 'on' : ''} ${effUnlocked(x) ? '' : 'lock'}" style="left:${(i + .5) / EFFORTS.length * 100}%;--sc:${x.c}"></i>`).join('')}
       <span class="eff-thumb" style="left:${pos}%"></span>
     </div>
-    <div class="eff-labels">${EFFORTS.map((x, i) => `<button data-eff="${x.id}" class="${i === idx ? 'on' : ''}" style="--sc:${x.c}">${effUnlocked(x) ? '' : '<svg class="lock"><use href="#i-lock"/></svg>'}<b>${x.name}</b><small>${effCost(x)}x</small></button>`).join('')}</div>
+    <div class="eff-labels">${EFFORTS.map((x, i) => `<button data-eff="${x.id}" class="${i === idx ? 'on' : ''}" style="--sc:${x.c}">${effUnlocked(x) ? '' : '<svg class="lock"><use href="#i-lock"/></svg>'}<b>${x.name}</b><small>${x.x}x</small></button>`).join('')}</div>
     <p class="eff-note" id="effNote"></p>
-    <p class="muted eff-foot">Efor arttıkça cevaplar daha derin olur, günlük kullanımdan daha çok düşer.</p>`;
+    <p class="muted eff-foot">Efor yalnızca seçili modelin düşünme derinliğini değiştirir. Yüksek 2x, Hyper 4x, Quantum 6x kullanım harcar.</p>`;
 }
 function chooseEffort(i) {
   const x = EFFORTS[i];
@@ -317,6 +361,18 @@ function chooseEffort(i) {
   renderModel();
 }
 $('#effBtn').onclick = () => togglePick('#effPick');
+$('#mdlBtn').onclick = () => togglePick('#mdlPick');
+$('#mdlMenu').addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-mdl]');
+  if (b) {
+    const m = MODELS.find(x => x.id === b.dataset.mdl);
+    if (!unlocked(m)) { $('#mdlNote').innerHTML = `${m.name}, ${TIER_NAMES[m.need]} paketiyle açılır. <button class="linkish" data-effplans>Paketleri gör</button>`; return; }
+    if (prefs.model !== m.id) chime.play('tick', .15);
+    prefs.model = m.id; savePrefs(); renderModel(); closeMenus(); return;
+  }
+  if (e.target.closest('[data-effplans]')) { closeMenus(); openPanel('plans'); }
+});
 $('#usePill').onclick = () => openPanel('usage');
 $('#effMenu').addEventListener('click', e => {
   e.stopPropagation();
@@ -486,7 +542,7 @@ function systemPrompt({ actions = true, facts = null, liveMode = false } = {}) {
   const now = new Date();
   let s = p.prompt + ' ';
   if (prefs.name) s += `The user's name is ${prefs.name}. `;
-  s += `Address the user as "${p.call}" now and then, not in every sentence. `;
+  s += `Address the user as "${callName(p)}" now and then, not in every sentence. `;
   s += 'LANGUAGE RULE: reply ONLY in Turkish unless the user writes in another language; never mix languages in a sentence. ';
   s += `Current date and time: ${now.toLocaleString('tr-TR', { dateStyle: 'full', timeStyle: 'short' })} (Türkiye). `;
   if (!isApp) s += 'REALITY RULES: you are Lyra, a web app running in the user\'s browser on their phone, tablet or computer. You have no body. What you can actually do: chat, answer questions, write and explain text and code, search the web, describe images, open websites, YouTube and web searches, set timers, remember facts the user asks you to remember, and, if the user has Lyra Desktop open on their Windows computer with the same account, control that computer remotely (open or close apps, media, volume, lock, sleep, shut down or restart with confirmation, system status, battery, screenshot of its screen, open folders). You cannot call, message, set alarms or change settings on this phone. Never claim abilities outside this list. ';
@@ -582,9 +638,18 @@ async function send(textIn) {
   // efor ve günlük kullanım kontrolü
   if (isAuto()) pickAuto(text || '');
   if (poolEmpty()) {
-    if (poolEmpty(EFFORTS[0])) { pushMsg({ role: 'user', text, img: img && img.data }); pushMsg({ role: 'ai', text: '', err: "Bugünlük kullanımın doldu. Gece 00:00'da yenilenecek." }); saveChats(); return; }
-    toast('Kalan kullanım bu efora yetmiyor, Flash ile devam ediyorum.', 3600);
-    if (isAuto()) autoPick = 'flash'; else { prefs.effort = 'flash'; savePrefs(); }
+    if (poolEmpty(EFFORTS[0], MODELS[0])) {
+      const u = usage(), wk = u && u.weekly.used >= u.weekly.limit - 1;
+      const at = wk ? u.weekly.resetAt : u && u.session.resetAt;
+      const when = at ? new Date(at).toLocaleString('tr-TR', wk ? { weekday: 'long', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : '';
+      pushMsg({ role: 'user', text, img: img && img.data });
+      pushMsg({ role: 'ai', text: '', err: wk ? `Bu haftaki kullanımın doldu. ${when} itibarıyla yenilenecek.` : `Bu oturumdaki kullanımın doldu. ${when}'de yenilenecek.` });
+      saveChats(); return;
+    }
+    toast('Kalan kullanım bu seçime yetmiyor; Lite ve Flash ile devam ediyorum.', 3600);
+    prefs.model = 'lite';
+    if (isAuto()) autoPick = 'flash'; else prefs.effort = 'flash';
+    savePrefs();
     renderModel();
   }
 
@@ -1049,6 +1114,7 @@ function closePanel() { app.classList.remove('panel-open'); }
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) openPanel(b.dataset.tab); };
 $('#panelClose').onclick = closePanel;
 $('#settingsBtn').onclick = () => openPanel('settings');
+$('#settingsBtn2').onclick = () => app.classList.contains('panel-open') && tab === 'settings' ? closePanel() : openPanel('settings');
 $('#accountBtn').onclick = () => signedIn() ? openPanel('plans') : signIn();
 $('#pcBtn').onclick = () => app.classList.contains('panel-open') && tab === 'pc' ? closePanel() : openPanel('pc');
 $('#usageBtn').onclick = () => app.classList.contains('panel-open') && tab === 'usage' ? closePanel() : openPanel('usage');
@@ -1194,6 +1260,8 @@ $('#panelBody').addEventListener('click', async e => {
     return;
   }
   if (d.period) { store.set('period', d.period); renderPanel(); return; }
+  if (d.honor !== undefined) { prefs.honor = +d.honor; savePrefs(); renderPanel(); return; }
+  if (d.theme) { prefs.theme = d.theme; savePrefs(); applyTheme(); renderPanel(); return; }
   if (d.engine) { prefs.engine = d.engine; savePrefs(); renderPanel(); if (d.engine === 'windows') winSay('Merhaba, ben Lyra.'); else speak('Merhaba, ben Lyra.', true); return; }
   if (d.buy !== undefined) { toast('Paketler yakında satışta.'); return; }
   if (d.unallow !== undefined) { const l = store.get('pcAllowed', []); l.splice(+d.unallow, 1); store.set('pcAllowed', l); renderPanel(); return; }
@@ -1207,36 +1275,32 @@ $('#panelBody').addEventListener('click', async e => {
 
 // --- Kullanım
 function usagePanel() {
-  if (!Object.keys(limits).length) return '<div class="card"><p>Kullanım bilgisi alınamadı. İnternet bağlantını kontrol et.</p></div>';
-  const now = new Date();
-  const start = new Date(now); start.setHours(0, 0, 0, 0);
-  const mid = new Date(start.getTime() + 86400000);
-  const elapsedH = Math.max(.25, (now - start) / 3600000);
-  const lim = limits.pool || 0, left = remaining.pool ?? lim, used = Math.max(0, lim - left);
-  const pct = poolPct() ?? 0;
+  const u = usage();
+  if (!u) return '<div class="card"><p>Kullanım bilgisi şu an yüklenemedi. Biraz sonra tekrar bak.</p></div>';
   const tc = TIER_COLORS[acc.tier || 0];
-  const rc = pct <= 10 ? '#ff7a7a' : pct <= 30 ? '#ffc857' : tc;
-  let eta;
-  if (left <= 0) eta = "Bugünlük doldu. Gece 00:00'da yenilenir.";
-  else if (used <= 0) eta = 'Bugün henüz kullanmadın.';
-  else { const at = new Date(now.getTime() + left / (used / elapsedH) * 3600000); eta = at < mid ? `Bu hızla tahminen saat ${fmtTime(at)} civarı biter.` : 'Bu hızla bütün gün yeter. 👌'; }
-  const mins = Math.round((mid - now) / 60000);
-  const C = 2 * Math.PI * 44;
-  const rows = EFFORTS.map(e => {
-    const open = effUnlocked(e);
-    let n = Math.floor(left / effCost(e));
-    if (e.id === 'quantum' && remaining.quantum != null) n = Math.min(n, remaining.quantum);
-    return `<div class="eff-row"><i style="background:${open ? e.c : 'rgba(255,255,255,.15)'}"></i><b class="${open ? '' : 'muted'}">${e.name}</b><small>${effCost(e)}x</small><span>${open ? n + ' mesaj' : `<svg class="lock"><use href="#i-lock"/></svg> ${TIER_NAMES[e.need]}`}</span></div>`;
+  const resetTxt = t => { if (!t) return ''; const d = new Date(t); const same = d.toDateString() === new Date().toDateString(); return 'Yenilenme: ' + (same ? 'bugün ' + fmtTime(d) : d.toLocaleString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' })); };
+  const meter = (title, x, sub) => {
+    const pct = pctOf(x) ?? 0;
+    const c = pct >= 90 ? '#ff7a7a' : pct >= 70 ? '#ffc857' : tc;
+    return `<div class="card meter"><div class="row"><b class="big" style="flex:1">${title}</b><b style="color:${c};font-family:var(--mono)">%${pct} kullanıldı</b></div>
+      <div class="bar"><i style="width:${pct}%;background:linear-gradient(90deg,${c}88,${c})"></i></div>
+      <p class="muted">${x.resetAt ? resetTxt(x.resetAt) : sub}</p></div>`;
+  };
+  const left = leftUnits() ?? 0;
+  const e = currentEffort();
+  const rows = MODELS.map(m => {
+    const open = unlocked(m);
+    return `<div class="eff-row"><i style="background:${open ? m.c : 'rgba(255,255,255,.15)'}"></i><b class="${open ? '' : 'muted'}">${m.name}</b><small></small><span>${open ? '~' + Math.floor(left / cost(m, e)) + ' mesaj' : `<svg class="lock"><use href="#i-lock"/></svg> ${TIER_NAMES[m.need]}`}</span></div>`;
   }).join('');
   const lv = limits.live || 0;
-  return `<div class="card use-card">
-      <svg class="use-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" class="v" style="stroke:${rc};stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/><text x="50" y="47">%${pct}</text><text x="50" y="66" class="s">kaldı</text></svg>
-      <div><div class="big">Bugünkü kullanımın</div><p>${eta}</p><p class="muted">Yenilenmeye ${Math.floor(mins / 60)} sa ${mins % 60} dk kaldı (00:00).${acc.tier > 0 && acc.expires && !acc.creator ? ` Paketin ${new Date(acc.expires).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihinde biter.` : ''}</p></div>
-    </div>
-    <div class="sec">Kalan kullanımla yaklaşık · <span style="color:${tc}">${TIER_NAMES[acc.tier || 0]}</span></div>
+  return `<p class="muted">Kullanım iki ölçüyle izlenir: ilk mesajınla başlayan oturum ve haftalık toplam. İkisi de 0'dan 100'e dolar.</p>
+    ${meter('Oturum', u.session, `İlk mesajınla başlar, ${u.session.hours} saat sürer.`)}
+    ${meter('Haftalık', u.weekly, '')}
+    ${acc.tier > 0 && acc.expires && !acc.creator ? `<p class="muted">Paketin ${new Date(acc.expires).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihinde biter.</p>` : ''}
+    <div class="sec">Kalan kullanımla yaklaşık · ${esc(e.name)} efor · <span style="color:${tc}">${TIER_NAMES[acc.tier || 0]}</span></div>
     <div class="card">${rows}</div>
     ${lv ? `<p class="muted">Canlı sohbet: bugün ${remaining.live ?? lv} / ${lv} oturum kaldı.</p>` : ''}
-    <p class="muted">Efor arttıkça her mesaj günlük kullanımından daha çok düşer.</p>`;
+    <p class="muted">Daha güçlü model ve daha yüksek efor her mesajda daha çok kullanım harcar.</p>`;
 }
 
 async function startTrial() {
@@ -1290,13 +1354,14 @@ function rawPrice(t, period) {
 }
 function plansPanel() {
   const period = store.get('period', 'month');
+  // Bu metinler sunucudaki gerçek kurallarla birebir aynıdır (oturum/haftalık sınır, model ve efor kilitleri)
   const feats = {
-    1: ['Yüksek efor açılır: ödev, kod ve uzun yazıda derin düşünme', 'Ücretsizin yaklaşık 3 katı günlük kullanım', 'Günde 3 canlı sohbet', '60 bilgilik hafıza · 3 cihaz', '~Yakında: her sabah Lyra Sentry özeti'],
-    2: ['Hyper efor: en derin analiz', 'Ücretsizin yaklaşık 5 katı günlük kullanım', 'Telefondan bilgisayarına komut ver ya da yaz', 'Günde 4 canlı sohbet', '100 bilgilik hafıza · 4 cihaz', '~Yakında: saatlik Lyra Sentry nöbeti'],
-    3: ["Quantum efor: Lyra'nın en güçlü beyni, günde 6", 'Ücretsizin yaklaşık 9 katı günlük kullanım', 'Bilgisayar kontrolü: ekran görüntüsü, sistem raporu, uyku, kapatma', 'Günde 6 canlı sohbet', '200 bilgilik hafıza · 4 cihaz', 'Altın kimlik: tema, orb ve sinematik açılış'],
-    4: ['En geniş kullanım: ücretsizin yaklaşık 13 katı', 'Quantum, kullanımın yettiğince; Yüksek efor yarı yarıya', 'Tam bilgisayar kontrolü, telefonundan her şey', 'Yeni özelliklere herkesten önce erişim', 'Günde 10 canlı sohbet · 300 bilgilik hafıza · 5 cihaz', 'Obsidyen ve şampanya Ultra kimliği', '~Yakında: otonom kontrol, Lyra ekranı görüp işi kendisi yapar'],
+    1: ['Modeller: Lite, Vega ve Nova', 'Eforlar: Flash, Orta, Yüksek ve Hyper', 'Oturum her 5 saatte yenilenir · ücretsizin 2,4 katı', 'Haftalık kullanım ücretsizin 3 katından fazla', 'Bir oturumda ~30 Vega ya da ~15 Nova mesajı', 'Günde 3 canlı sohbet · 60 bilgilik hafıza · 3 cihaz'],
+    2: ["Modeller: Lite, Vega ve Nova", "Eforlar: Flash'tan Hyper'a kadar", 'Oturum her 4 saatte yenilenir · ücretsizin 4,4 katı', 'Haftalık kullanım ücretsizin 6,5 katı', 'Bir oturumda ~55 Vega ya da ~27 Nova mesajı', 'Telefondan bilgisayarına komut ver ya da yaz (temel komutlar)', 'Günde 4 canlı sohbet · 100 bilgilik hafıza · 4 cihaz'],
+    3: ['Modeller: dördü de, Orion dahil', 'Eforlar: hepsi, Quantum dahil', 'Oturum her 3 saatte yenilenir · ücretsizin 7 katı', 'Haftalık kullanım ücretsizin 11 katı', 'Bir oturumda ~90 Vega, ~45 Nova ya da ~15 Orion mesajı', 'Bilgisayar kontrolü: ekran görüntüsü, sistem raporu, uygulamalar, uyku, kapatma', 'Günde 6 canlı sohbet · 200 bilgilik hafıza · 4 cihaz', 'Altın tema, orb ve sinematik açılış'],
+    4: ['Modeller ve eforlar: hepsi', 'Oturum her 2 saatte yenilenir · ücretsizin 9 katı', 'Haftalık kullanım ücretsizin 15 katı', 'Bir oturumda ~115 Vega, ~57 Nova ya da ~19 Orion mesajı', 'Tam bilgisayar kontrolü, telefonundan', 'Yeni özelliklere herkesten önce erişim', 'Günde 10 canlı sohbet · 300 bilgilik hafıza · 5 cihaz', 'Obsidyen ve şampanya Ultra kimliği'],
   };
-  const tags = { 1: 'Günlük yol arkadaşın. Daha çok konuş, daha derin düşün.', 2: 'Yoğun iş ve analiz için. Lyra bilgisayarına da uzanır.', 3: 'Kuantum gücüyle tanış. En zor soruların cevabı burada.', 4: 'Zirve. Sınır tanımayan Lyra, tamamen senin.' };
+  const tags = { 1: "Her gün yanında. Nova'yla daha derin düşünür.", 2: 'Yoğun iş ve analiz. Lyra bilgisayarına da uzanır.', 3: 'Orion ve Quantum açılır. En zor soruların cevabı burada.', 4: "Zirve. Lyra'nın her gücü, en geniş kullanımla." };
   const card = t => `<div class="plan ${['', 'pro', 'elit', 'max', 'ultra'][t]} ${acc.tier === t ? 'current' : ''}">${t === 4 ? '<span class="tag">Zirve</span>' : ''}
     <h4>${TIER_NAMES[t].toUpperCase()}</h4><div class="price">${priceOf(t, period)} <span class="muted">/ ${period === 'year' ? 'yıl' : 'ay'}</span></div>
     ${period === 'year' ? `<div class="permo">Aylık ${fmtTL(Math.round(rawPrice(t, 'year') / 12 * 100) / 100)}'ye denk gelir · 2 ay bedava</div>` : ''}
@@ -1311,6 +1376,7 @@ function plansPanel() {
   return `${account}${trial}
     <div class="sec">Paketler</div>
     <div class="seg"><button class="${period === 'month' ? 'on' : ''}" data-period="month">Aylık</button><button class="${period === 'year' ? 'on' : ''}" data-period="year">Yıllık · 2 ay hediye</button></div>
+    <div class="card"><div class="row"><b style="flex:1">Ücretsiz</b><span class="muted">0 TL</span></div><p class="muted" style="margin-top:4px">Lite ve Vega · Flash, Orta ve Yüksek efor · oturum her 8 saatte yenilenir (~12 Vega mesajı) · günde 2 canlı sohbet · 30 bilgilik hafıza · 2 cihaz</p></div>
     <div class="plans">${card(1)}${card(2)}${card(3)}${card(4)}</div>
     <div class="sec">Kodum var</div>
     <div class="row"><input class="field" id="codeField" placeholder="LYRA-XXXX-XXXX" autocomplete="off" spellcheck="false"><button class="btn" data-redeem>Kullan</button></div>
@@ -1330,6 +1396,10 @@ function settingsPanel() {
   <div class="persona-grid">${PERSONAS.map(x => `<button class="pcard ${x.id === p.id ? 'on' : ''}" data-persona="${x.id}" style="--pcol:${x.a1}"><div class="pc-orb" style="background:radial-gradient(circle at 35% 30%,#fff,${x.a1} 38%,${x.a2} 70%,transparent 72%);box-shadow:0 0 18px ${x.a1}88"></div><b>${x.name.toUpperCase()}</b><small>${x.desc}</small></button>`).join('')}</div>
   <div class="sec">Sana nasıl hitap edeyim?</div>
   <input class="field" id="nameField" placeholder="Adın" value="${esc(prefs.name)}" maxlength="40">
+  <div class="seg" style="margin-top:8px">${['Bey', 'Hanım', 'Yalnızca ad'].map((l, i) => `<button class="${(prefs.honor || 0) === i ? 'on' : ''}" data-honor="${i}">${l}</button>`).join('')}</div>
+  <p class="muted" style="margin-top:4px">Onyx sana şöyle seslenir: <b>${esc(callName(PERSONAS[2]))}</b></p>
+  <div class="sec">Görünüm</div>
+  <div class="seg">${[['device', 'Cihaz'], ['light', 'Açık'], ['dark', 'Koyu']].map(([k, l]) => `<button class="${(prefs.theme || 'device') === k ? 'on' : ''}" data-theme="${k}">${l}</button>`).join('')}</div>
   <div class="sec">Ses</div>
   <div class="card" style="padding:4px 14px">
     ${sw('voice', prefs.voice, 'Sesli yanıt', `${p.name} cevapları sesli okur`)}
