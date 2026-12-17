@@ -449,3 +449,102 @@ export class Live {
     this.cleanup();
   }
 }
+
+// ------------------------------------------------------------ sinematik açılış sesleri
+// Her açılışın kendi ses tasarımı: gerilim yükselişi, derin patlama, parıltı, pad, geçiş sesi. Tamamı sentezlenir.
+function noiseBuf(c, sec) {
+  const b = c.createBuffer(1, Math.floor(c.sampleRate * sec), c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function bus(c, vol) {
+  const g = c.createGain(); g.gain.value = vol;
+  // yankı: kısa gecikmeli geri besleme
+  const dl = c.createDelay(1); dl.delayTime.value = .19;
+  const fb = c.createGain(); fb.gain.value = .32;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  g.connect(c.destination); g.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(c.destination);
+  return g;
+}
+function riser(c, out, t, dur, from = 200, to = 4200, vol = .35) {
+  const n = c.createBufferSource(); n.buffer = noiseBuf(c, dur);
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .92); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(out); n.start(t); n.stop(t + dur);
+}
+function boom(c, out, t, vol = .9, f0 = 90) {
+  const o = c.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.6);
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.2);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + 2.3);
+  const n = c.createBufferSource(); n.buffer = noiseBuf(c, .6);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(120, t + .6);
+  const ng = c.createGain(); ng.gain.setValueAtTime(vol * .5, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .6);
+  n.connect(lp); lp.connect(ng); ng.connect(out); n.start(t);
+}
+function tone(c, out, t, f, dur, vol = .2, type = 'sine', att = .01) {
+  const o = c.createOscillator(); o.type = type; o.frequency.value = f;
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
+}
+function bell(c, out, t, f, vol = .16, dur = 2.4) {
+  // metalik zil: uyumsuz kısmi tonlar
+  [[1, 1], [2.76, .42], [5.4, .22], [8.93, .1]].forEach(([m, a]) => tone(c, out, t, f * m, dur / Math.sqrt(m), vol * a, 'sine', .004));
+}
+function pad(c, out, t, freqs, dur, vol = .08) {
+  for (const f of freqs) for (const d of [-6, 0, 6]) {
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(2200, t + dur * .6);
+    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol / 3, t + dur * .45); g.gain.linearRampToValueAtTime(.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
+  }
+}
+function shimmer(c, out, t, base = 1760, n = 14, span = 1.4, vol = .05) {
+  for (let i = 0; i < n; i++) tone(c, out, t + Math.random() * span, base * (1 + Math.floor(Math.random() * 4) * .25) * (Math.random() < .5 ? 1 : 1.5), .7, vol, 'sine', .005);
+}
+function whoosh(c, out, t, dur = .9, vol = .4, up = true) {
+  const n = c.createBufferSource(); n.buffer = noiseBuf(c, dur);
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(up ? 300 : 5000, t); f.frequency.exponentialRampToValueAtTime(up ? 5000 : 200, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * .5); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(out); n.start(t); n.stop(t + dur);
+}
+export function cine(kind, vol = .55) {
+  try {
+    const c = audioCtx(); const t = c.currentTime + .05; const o = bus(c, vol);
+    const A = [220, 277.18, 329.63, 440]; // La majör
+    if (kind === 'bigbang') {
+      riser(c, o, t, 1.25, 120, 5200, .32);
+      boom(c, o, t + 1.25, 1);
+      pad(c, o, t + 1.2, [110, 164.81, 220, 277.18], 3.2, .09);
+      shimmer(c, o, t + 1.4, 1760, 18, 1.6, .045);
+      bell(c, o, t + 2.1, 880, .12);
+    } else if (kind === 'constellation') {
+      pad(c, o, t, [146.83, 220, 293.66], 4, .06);
+      [0, .28, .52, .74, .94, 1.12].forEach((d, i) => bell(c, o, t + .2 + d, [880, 1108.73, 1318.51, 1760, 1318.51, 2217.46][i], .11, 2));
+      shimmer(c, o, t + 1.6, 2637, 10, 1.2, .035);
+      tone(c, o, t + 1.9, 110, 2.4, .2, 'sine', .2);
+    } else if (kind === 'goldring') {
+      tone(c, o, t, 55, 3.8, .28, 'sine', .6);
+      whoosh(c, o, t + .1, 1.1, .28);
+      bell(c, o, t + 1.15, 1318.51, .2, 3);
+      bell(c, o, t + 1.17, 659.25, .14, 3);
+      boom(c, o, t + 1.15, .55, 70);
+      shimmer(c, o, t + 1.6, 3520, 8, 1, .03);
+    } else if (kind === 'nebula') {
+      pad(c, o, t, [110, 164.81, 220, 329.63, 440], 4.4, .09);
+      A.forEach((f, i) => tone(c, o, t + .9 + i * .06, f * 2, 3, .05, 'triangle', .6));
+      riser(c, o, t + .2, 1.6, 300, 2600, .12);
+      bell(c, o, t + 1.8, 1760, .1, 2.4); shimmer(c, o, t + 1.9, 2093, 12, 1.4, .035);
+    } else if (kind === 'hyperspace') {
+      tone(c, o, t, 40, 2.2, .3, 'sawtooth', .8);
+      riser(c, o, t, 1.6, 80, 7000, .38);
+      whoosh(c, o, t + 1.55, .8, .5, false);
+      boom(c, o, t + 1.7, .85, 80);
+      pad(c, o, t + 1.7, [220, 277.18, 329.63], 2.6, .07);
+      bell(c, o, t + 2.1, 1760, .1);
+    }
+  } catch (e) { /* ses kapalı olabilir */ }
+}
