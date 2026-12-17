@@ -49,7 +49,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.t3{color:var(--
       <h2>Kod üret</h2>
       <div class="row">
         <select id="tier"><option value="1">Pro</option><option value="2">Elit</option><option value="3">Max</option><option value="4">Ultra</option></select>
-        <select id="days"><option value="7" selected>7 gün</option><option value="30">30 gün</option><option value="365">1 yıl</option></select>
+        <select id="days"><option value="7" selected>7 gün</option><option value="14">14 gün</option><option value="30">30 gün</option><option value="365">1 yıl</option><option value="0">Süresiz</option></select>
         <input id="count" type="number" min="1" max="50" value="1" style="width:80px" aria-label="Adet">
         <input id="note" placeholder="Not (kime verildi)" style="flex:1;min-width:160px">
         <button onclick="make()">Üret</button>
@@ -99,13 +99,13 @@ async function load() {
     $('stats').innerHTML = Object.entries(s.today).map(([k, v]) => `<div class="stat"><b>${v}</b><span>${lab[k] || k}</span></div>`).join('')
       + `<div class="stat"><b style="font-size:13px">${esc(s.models.orion)}</b><span>Orion modeli</span></div>`;
     const kur = 43, today = (s.spend || []).find(x => x.day === s.day);
-    $('spendNote').textContent = s.paidKey ? 'Tahmini değerler (1 $ ≈ ' + kur + ' TL). Kesin tutar: aistudio.google.com ▸ Billing. Aylık sınır 250 TL.' : 'Ücretli anahtar tanımlı değil.';
+    $('spendNote').textContent = s.paidKey ? 'Gerçek token kullanımıyla hesaplanır (eski günler tahmini) (1 $ ≈ ' + kur + ' TL). Kesin tutar: aistudio.google.com ▸ Billing. Aylık sınır 250 TL.' : 'Ücretli anahtar tanımlı değil.';
     const w7 = (s.spend || []).filter(x => x.day >= new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)).reduce((a, x) => a + x.usd, 0);
     $('spend').innerHTML = [['Bugün', today ? today.usd : 0], ['Son 7 gün', w7], ['Son 30 gün', s.spend30usd || 0]]
       .map(([k, v]) => `<div class="stat"><b>${(v * kur).toFixed(2)} TL</b><span>${k} · $${(+v).toFixed(2)}</span></div>`).join('')
       + `<div class="stat"><b>${Math.max(0, 250 - (s.spend30usd || 0) * kur).toFixed(0)} TL</b><span>Aylık sınırdan kalan (tahmini)</span></div>`;
     const c = (await call('/admin/codes')).codes.sort((a, b) => b.created - a.created);
-    $('codes').innerHTML = c.map(x => `<tr><td><code>${esc(x.code)}</code></td><td class="${x.tier >= 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.days ? x.days + ' gün' : '—'}</td><td>${esc(x.note)}</td>
+    $('codes').innerHTML = c.map(x => `<tr><td><code>${esc(x.code)}</code></td><td class="${x.tier >= 3 ? 't3' : ''}">${TIERS[x.tier]}</td><td>${x.days ? x.days + ' gün' : 'Süresiz'}</td><td>${esc(x.note)}</td>
       <td class="${x.revoked ? 'rev' : x.usedBy ? 'used' : ''}">${x.revoked ? 'İptal' : x.usedBy ? 'Kullanıldı · ' + esc(x.email) : 'Boşta'}</td>
       <td>${x.revoked ? '' : `<button class="bad" onclick="revoke('${esc(x.code)}')">İptal et</button>`}</td></tr>`).join('') || '<tr><td colspan="6">Henüz kod yok.</td></tr>';
     const a = (await call('/admin/accounts')).accounts.sort((p, q) => (q.seen || 0) - (p.seen || 0));

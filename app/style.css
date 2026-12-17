@@ -617,3 +617,10 @@ textarea#input::placeholder { color: var(--ink3); }
 /* web: sayfa kaymasın (iOS klavyede üst çubuk dışarı itilmesin) */
 .is-web, .is-web body { overflow: hidden; overscroll-behavior: none; }
 .is-web .app { position: fixed; inset: 0; }
+
+/* Telefon ve tablet: cam bulanıklığı pahalı, düz yüzey kullan (akıcılık) */
+@media (pointer: coarse), (max-width: 900px) {
+  .composer, .side, .panel, .menu, .modal, .scrim, .toast { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  :root:not([data-mode="light"]) { --surf: linear-gradient(180deg, #0b0d16, #07080e); --surf2: #10131d; }
+  .thread { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+}

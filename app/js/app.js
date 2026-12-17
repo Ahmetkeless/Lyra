@@ -73,7 +73,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '6.5.0' };
+let appInfo = { version: '6.6.0' };
 let update = null;
 let webUpdate = null;
 

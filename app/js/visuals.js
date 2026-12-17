@@ -1,6 +1,8 @@
 // Gökyüzü, orb ve sinematik geçişler (yalnızca canvas, harici kütüphane yok)
 
-const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+// Telefon ve tabletlerde efektler hafifletilir: daha az yıldız, daha düşük kare hızı ve çözünürlük
+export const MOBILE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+const DPR = () => Math.min(MOBILE ? 1.5 : 2, window.devicePixelRatio || 1);
 const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
@@ -9,12 +11,13 @@ export const look = { a1: '#35c9e6', a2: '#7aa8ff', lite: false };
 // ------------------------------------------------------------ gökyüzü
 export function sky(canvas) {
   const g = canvas.getContext('2d');
-  let w, h, stars = [];
+  let w, h, stars = [], neb = null, nebKey = '';
   const resize = () => {
-    const d = DPR();
+    const d = MOBILE ? 1 : DPR();
     w = canvas.width = innerWidth * d;
     h = canvas.height = innerHeight * d;
-    const n = Math.round(Math.min(220, (innerWidth * innerHeight) / 7000));
+    nebKey = '';
+    const n = Math.round(Math.min(MOBILE ? 90 : 220, (innerWidth * innerHeight) / (MOBILE ? 9000 : 7000)));
     stars = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.1 + .25) * d, p: Math.random() * 6.28, s: .4 + Math.random() * 1.4 }));
   };
   resize();
@@ -22,19 +25,21 @@ export function sky(canvas) {
   let last = 0;
   const draw = t => {
     requestAnimationFrame(draw);
-    if (document.hidden || t - last < 50) return; // ~20 fps yeter
+    if (document.hidden || t - last < (MOBILE ? 110 : 50)) return; // telefonda ~9 fps, masaüstünde ~20 fps
     last = t;
+    // bulutsu bir kez çizilir, renk ya da boyut değişince yenilenir
+    const key = look.a1 + look.a2 + w + 'x' + h;
+    if (key !== nebKey) {
+      nebKey = key;
+      neb = document.createElement('canvas'); neb.width = w; neb.height = h;
+      const ng = neb.getContext('2d');
+      const a1 = rgb(look.a1), a2 = rgb(look.a2);
+      const blob = (x, y, r, c, al) => { const gr = ng.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${al})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); ng.fillStyle = gr; ng.fillRect(0, 0, w, h); };
+      blob(w * .78, h * .1, Math.max(w, h) * .55, a2.join(','), .07);
+      blob(w * .12, h * .95, Math.max(w, h) * .5, a1.join(','), .05);
+    }
     g.clearRect(0, 0, w, h);
-    const a1 = rgb(look.a1), a2 = rgb(look.a2);
-    const neb = (x, y, r, c, al) => {
-      const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, `rgba(${c},${al})`);
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, w, h);
-    };
-    neb(w * .78, h * .1, Math.max(w, h) * .55, a2.join(','), .07);
-    neb(w * .12, h * .95, Math.max(w, h) * .5, a1.join(','), .05);
+    g.drawImage(neb, 0, 0);
     if (look.lite) return;
     for (const s of stars) {
       const tw = .35 + .65 * (.5 + .5 * Math.sin(t / 1000 * s.s + s.p));
@@ -57,7 +62,8 @@ export class Orb {
     this.level = 0;
     this.state = 'idle';
     this.t0 = performance.now();
-    const n = 520;
+    const n = MOBILE ? 340 : 520;
+    this.last = 0;
     this.pts = [];
     const ga = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < n; i++) {
@@ -75,6 +81,8 @@ export class Orb {
     requestAnimationFrame(this.loop);
     const c = this.c;
     if (document.hidden || !c.isConnected || c.offsetParent === null) return;
+    if (MOBILE && t - this.last < 32) return; // telefonda ~30 fps
+    this.last = t;
     const d = DPR();
     const size = Math.round(c.clientWidth * d);
     if (c.width !== size) { c.width = size; c.height = size; }
