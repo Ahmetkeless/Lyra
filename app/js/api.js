@@ -50,6 +50,7 @@ export function session() { return store.get('session', ''); }
 
 // Seçili çalışma eforu (app.js ayarlar): sunucu modeli ve düşünmeyi efordan belirler
 export const effortRef = { id: '' };
+export { req as rawReq };
 export function headers(model, think) {
   const h = { 'Content-Type': 'application/json', 'x-lyra-id': installId() };
   const s = session();

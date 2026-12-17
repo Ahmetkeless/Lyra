@@ -624,3 +624,5 @@ textarea#input::placeholder { color: var(--ink3); }
   :root:not([data-mode="light"]) { --surf: linear-gradient(180deg, #0b0d16, #07080e); --surf2: #10131d; }
   .thread { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
 }
+.agent-card textarea { width: 100%; resize: vertical; }
+.agent-log { margin-top: 10px; font-size: 13px; color: var(--ink2); display: grid; gap: 4px; max-height: 180px; overflow-y: auto; }
