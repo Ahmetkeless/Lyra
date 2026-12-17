@@ -4,6 +4,7 @@ import { md, esc } from './md.js';
 import { chime, Speaker, Live, audioCtx, cine } from './audio.js';
 import { look, sky, Orb, intro, tierShow, personaShow, linkShow, cinematic, CINE } from './visuals.js';
 import { initStudio, openStudio, studioIntent } from './studio.js';
+import { initControl, liveWanted, liveCard, routinesCard, renderRoutines, startScheduler, addRoutine, filesDo, stopWatch } from './control.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -74,7 +75,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.0.0' };
+let appInfo = { version: '7.1.0' };
 let update = null;
 let webUpdate = null;
 
@@ -663,6 +664,10 @@ async function send(textIn) {
 
   { const sm = !img && !txt && studioIntent(text); if (sm) { pushMsg({ role: 'user', text }); pushMsg({ role: 'ai', text: sm === 'deck' ? 'Lyra Studio\'da sunumunu hazırlıyorum.' : sm === 'doc' ? 'Lyra Studio\'da belgeni hazırlıyorum.' : 'Lyra Studio\'da kodluyorum; önizlemesi birazdan hazır.' }); saveChats(); openStudio(sm, text, true); return; } }
   if (!img && !txt && PC_TASK_RX.test(text) && PC_VERB_RX.test(text) && !PC_ASK_RX.test(text) && (acc.tier || 0) >= 3) { await pcTask(text); return; }
+  // dosya işleri ve rutinler her cihazdan bilgisayara gider
+  if (!img && !txt && (FILE_RX.test(text) || ROUTINE_RX.test(text)) && !PC_ASK_RX.test(text) && (acc.tier || 0) >= 3) { await pcTask(text); return; }
+  // bilgisayardaki Lyra'da emir cümleleri ("YouTube'u aç ve … oynat") doğrudan bilgisayar kontrolüne gider
+  if (isApp && !img && !txt && PC_CMD_RX.test(text.trim()) && !PC_ASK_RX.test(text) && (acc.tier || 0) >= 3) { await pcTask(text); return; }
   pushMsg({ role: 'user', text, img: img && img.data, attachText: txt && txt.text });
   chime.play('send', .3);
   await reply({ search: SEARCH_RX.test(text) && !img });
@@ -672,6 +677,9 @@ async function send(textIn) {
 const PC_TASK_RX = /\b(bilgisayar(ım|im|ımda|imde|da|de|ımı|ı|a)?|pc'?(de|mde|yi|ye)?|masaüstünde|ekranımda)\b/i;
 // soru cümleleri sohbete gider ("bilgisayarım neden yavaş açılıyor?")
 const PC_ASK_RX = /\?\s*$|\b(neden|niye|nasıl|hangi|ne kadar|nedir|kaç)\b|\s(mı|mi|mu|mü)(sın|yım|yız)?\b/i;
+const FILE_RX = /(klasör|dosya|pdf|indirilenler|masaüstü|belgeler|fotoğraf|resim|video|excel|word).*(bul|düzenle|topla|ara|listele|göster)\b|düzenlemeyi geri al/i;
+const ROUTINE_RX = /(her (gün|sabah|akşam|gece|hafta|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)|hafta içi|hafta sonu|her saat).*(aç|çal|oynat|yap|başlat|kapat|oku|göster|kontrol et)/i;
+const PC_CMD_RX = /(^|\s)(aç|oynat|çal|başlat|kapat|gönder|tıkla|git|indir|kaydet|yükle|kur|ayarla|kıs|yükselt|durdur|geç|gir|doldur)\s*[.!]*$/i;
 const PC_VERB_RX = /(aç|yaz|ara|tıkla|kapat|gönder|bul|oynat|çal|git|indir|yap|başlat|göster|kaydet|gir|seç|doldur|oku|kontrol et|open|type|search|play|click|write)/i;
 async function pcTask(text) {
   pushMsg({ role: 'user', text });
@@ -1175,7 +1183,7 @@ function renderPanel() {
   if (tab === 'usage') b.innerHTML = usagePanel();
   if (tab === 'plans') b.innerHTML = plansPanel();
   if (tab === 'settings') b.innerHTML = settingsPanel();
-  if (tab === 'pc') loadPcState();
+  if (tab === 'pc') { loadPcState(); renderRoutines(); } else stopWatch();
   if (tab === 'settings') loadSettingsState();
   if (tab === 'plans' && !prices) loadPrices();
   if (tab === 'plans') loadDevices();
@@ -1194,6 +1202,7 @@ const AGENT_SYS = `Sen Lyra'sın: kullanıcının Windows bilgisayarını onun y
 - En kısa yolu seç: uygulama için open_app, site ya da arama için open_url. Başlat menüsünde arama yapma.
 - Küçük ya da yakın duran hedeflerde, ya da bir tıklama işe yaramadıysa list_elements ile pencerenin düğme/kutu listesini al; sonra click_element veya type_into ile kimliğe göre işlem yap. Bu, koordinatla tıklamaktan daha kesindir.
 - Klavye kısayollarını kullan (ör. adres çubuğu için ctrl+l, yeni sekme ctrl+t, kaydet ctrl+s, pencere değiştir alt+tab).
+- Web'de doğrudan adres kullan: bir YouTube kanalının son videosu için open_url ile https://www.youtube.com/@KANAL/videos aç (kanal adını bilmiyorsan YouTube araması yap), listedeki ilk videoya tıkla ve oynadığını gör. Bir videoyu "oynat" denmişse oynamaya başladığını ekranda doğrula.
 - Her adımdan sonra yeni ekrana bak. İşe yaradıysa aynı adımı tekrarlama. İşe yaramadıysa AYNISINI deneme; farklı bir yol seç: list_elements, klavye kısayolu, menü, sayfayı kaydırma, pencereyi öne getirme ya da bekleme.
 - Bilgisayarda birden fazla ekran olabilir. Sana hangi ekranı gördüğün söylenir; aradığın pencere görünmüyorsa switch_screen ile diğer ekrana bak ya da move_window_to_main_screen ile pencereyi ana ekrana al.
 - Şifre, kart numarası, kimlik numarası gibi bilgileri asla yazma. Giriş yapma, ödeme, satın alma, mesaj/e-posta gönderme, silme, yayınlama, ayar değiştirme gibi hassas ya da geri alınamaz bir adımdan önce ask_user ile izin iste.
@@ -1225,7 +1234,7 @@ async function agentAsk(text, yes = 'Devam et') {
   overlayOn('Devam ediliyor…');
   return ok;
 }
-function overlayOn(text) { invoke('overlay', text == null ? { show: true } : { show: true, text: String(text).slice(0, 90) }).catch(() => {}); }
+function overlayOn(text) { if (!agent.running || agent.stop) return; invoke('overlay', text == null ? { show: true } : { show: true, text: String(text).slice(0, 90) }).catch(() => {}); }
 const num = (v, d = 500) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(999, n)) : d; };
 const keyList = v => (Array.isArray(v) ? v : String(v || '').split('+')).map(k => String(k).trim()).filter(Boolean);
 // Kart numarası gibi görünen metinleri asla yazma
@@ -1329,7 +1338,7 @@ async function agentQuick(task) {
   const t = trLow(task).replace(/^(lyra[,\s]+)?(bilgisayar(ım|ımda|da|ı)?|pc'?(de|mde)?)\s+/, '');
   let m;
   if ((m = t.match(/^google['’]?(da|de)\s+(.+?)\s+(ara|arat)$/))) { await pc('url', { url: 'https://www.google.com/search?q=' + encodeURIComponent(m[2]) }); return `Google'da "${m[2]}" aradım.`; }
-  if ((m = t.match(/^youtube['’]?(da|de)\s+(.+?)\s+(aç|çal|oynat|ara)$/))) { await pc('youtube', { query: m[2] }); return `YouTube'da "${m[2]}" açtım.`; }
+  if ((m = t.match(/^youtube['’]?(da|de)\s+(.+?)\s+(aç|çal|oynat|ara)$/)) && !/(kanal|son vide|en yeni|ilk|listesi|abone|yorum)/.test(m[2])) { await pc('youtube', { query: m[2] }); return `YouTube'da "${m[2]}" açtım.`; }
   if ((m = t.match(/^(müziği|şarkıyı|videoyu)\s+(durdur|duraklat|devam ettir|başlat)$/))) { await pc('media', { command: 'play_pause' }); return 'Tamam.'; }
   if (/^(sonraki|bir sonraki)\s+(şarkı|şarkıya geç|parça)/.test(t)) { await pc('media', { command: 'next' }); return 'Sonraki parçaya geçtim.'; }
   if (/^(sesi\s+)?(kapat|sustur)$|^sesi kapat$/.test(t)) { await pc('volume', { mute: true }); return 'Sesi kapattım.'; }
@@ -1348,8 +1357,11 @@ async function agentQuick(task) {
 const ROUTE_SYS = `Windows bilgisayar için verilen komutu sınıflandır ve YALNIZCA JSON döndür.
 {"mode":"do","steps":[...],"say":"kısa Türkçe sonuç"} — komut tamamen şu işlemlerle yapılabiliyorsa:
   {"do":"open_app","name":"Uygulama"} | {"do":"url","url":"https://..."} | {"do":"youtube","query":"..."} (YouTube'da açar/oynatır) | {"do":"music","query":"..."} (şarkı çalar) | {"do":"volume","level":0-100} | {"do":"volume","delta":-20..20} | {"do":"volume","mute":true} | {"do":"media","command":"play_pause|next|previous"} | {"do":"lock"} | {"do":"type","text":"..."} (yalnızca hemen önce açılan Not Defteri, WordPad ya da Word gibi boş bir belgeye yazmak için)
+  Dosya işleri (tek adım): {"do":"files_find","query":"ad parçası ya da boş","types":["pdf"|"resim"|"video"|"muzik"|"belge"|"excel"|"sunum"|"arsiv"|"kurulum"],"days":0,"folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik ya da boş"} | {"do":"files_organize","folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik"} (klasörü türlere göre alt klasörlere düzenler) | {"do":"files_undo"} (son düzenlemeyi geri alır). days yalnızca kullanıcı bir zaman söylediyse ("geçen hafta" → 7, "bugün" → 1), yoksa 0.
+{"mode":"routine","time":"HH:MM","days":[1-7, Pazartesi=1],"task":"zamanı gelince yapılacak iş","name":"kısa ad"} — kullanıcı bir işin her gün/haftanın belli günlerinde/belli saatte TEKRAR yapılmasını istiyorsa (ör. "her sabah 9'da Spotify'ı aç").
 {"mode":"answer","query":"web'de aranacak soru","show":"https://www.google.com/search?q=..."} — komut bir bilgi istiyorsa (hava, kur, haber, maç, bilgi) ve ekranla etkileşim gerekmiyorsa. show: kullanıcı bir siteye/tarayıcıya bakılmasını istediyse göstermek için açılacak adres, yoksa boş.
-{"mode":"agent"} — bir uygulamanın içinde tıklamak, yazmak, form doldurmak, mesaj/e-posta göndermek, dosya düzenlemek gibi ekranı kullanmayı gerektiriyorsa ya da emin değilsen.
+{"mode":"agent"} — bir uygulamanın içinde tıklamak, yazmak, form doldurmak, mesaj/e-posta göndermek, bir belgenin içeriğini düzenlemek gibi ekranı kullanmayı gerektiriyorsa ya da emin değilsen.
+Önemli: "do" yalnızca istek bu işlemlerle TAMAMEN ve AYNEN yerine geliyorsa. Belirli bir kanalın/kişinin videosunu, "son videoyu", "ilk sonucu", belirli bir şarkıyı/listeyi seçip açmak, bir sitenin içinde gezinmek, tıklamak, giriş yapmak, yazı yazmak gerekiyorsa "agent" seç (ör. "YouTube'da X kanalının son videosunu oynat" → agent; "YouTube'da X şarkısını aç" → do youtube).
 Şüphede kalırsan agent seç. Kullanıcının dilini koru.`;
 async function agentRoute(task) {
   const h = headers('lite', 'minimal'); delete h['x-lyra-effort'];
@@ -1369,7 +1381,7 @@ async function agentAnswer(q) {
   const j = await r.json();
   return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
 }
-async function agentFast(task) {
+async function agentFast(task, local) {
   const q = await agentQuick(task);
   if (q) return q;
   const rt = await agentRoute(task).catch(() => null);
@@ -1377,6 +1389,7 @@ async function agentFast(task) {
   if (rt.mode === 'do' && Array.isArray(rt.steps) && rt.steps.length) {
     for (const st of rt.steps.slice(0, 5)) {
       const a = String(st.do || '');
+      if (a.startsWith('files_')) return await filesDo(st, local);
       if (a === 'open_app') await pc('open_app', { name: String(st.name || '').slice(0, 80) });
       else if (a === 'url' && /^https?:\/\/\S+$/i.test(st.url || '')) await pc('url', { url: st.url });
       else if (a === 'youtube') await pc('youtube', { query: String(st.query || '') });
@@ -1389,6 +1402,14 @@ async function agentFast(task) {
       await sleep(150);
     }
     return String(rt.say || 'Tamam, yaptım.');
+  }
+  if (rt.mode === 'routine' && rt.task) {
+    if ((acc.tier || 0) < 3) return 'Rutinler Max ve Ultra paketlerinde.';
+    const days = (Array.isArray(rt.days) && rt.days.length ? rt.days : [1, 2, 3, 4, 5, 6, 7]).map(Number).filter(d => d >= 1 && d <= 7);
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(rt.time) ? rt.time : '09:00';
+    await addRoutine({ name: String(rt.name || '').slice(0, 60), task: String(rt.task).slice(0, 400), time, days });
+    const dt = days.length === 7 ? 'her gün' : days.join() === '1,2,3,4,5' ? 'hafta içi her gün' : days.join() === '6,7' ? 'hafta sonları' : 'seçtiğin günlerde';
+    return `Rutin kuruldu: ${dt} ${time}'da "${rt.task}". Bilgisayarın açıksa zamanında yapacağım.`;
   }
   if (rt.mode === 'answer' && rt.query) {
     if (rt.show && /^https?:\/\/\S+$/i.test(rt.show)) pc('url', { url: rt.show }).catch(() => {});
@@ -1406,13 +1427,14 @@ async function runAgent(task, from = 'Bu bilgisayar') {
   agent.last = task; agent.lastAt = Date.now();
   // 1) basit komutlar ve bilgi soruları: ekran kullanmadan, saniyeler içinde
   try {
-    const q = await agentFast(task);
+    const q = await agentFast(task, local);
     if (q) { agent.log.push(q); renderAgent(); if (!local) invoke('notify', { title: 'Lyra', body: q.slice(0, 160) }).catch(() => {}); postJson('/agent/result', { task, summary: q }).catch(() => {}); return q; }
   } catch (e) { /* ekranı kullanan ajana bırak */ }
   let start;
   try { start = await postJson('/agent/start', {}); } catch (e) { throw new Error(errText(e)); }
   agent.running = true; agent.stop = false; agent.log = []; agent.els = new Map();
   renderAgent();
+  liveWanted(3000);
   const maxSteps = Math.max(start.steps || 15, (acc.tier || 0) >= 4 ? 50 : 25);
   const complex = task.length > 70 || /\s(ve|sonra|ardından|daha sonra)\s/i.test(task);
   let level = 'low';
@@ -1511,8 +1533,10 @@ async function runAgent(task, from = 'Bu bilgisayar') {
     }
   } finally {
     clearInterval(escT);
-    invoke('agent_stop_key', { on: false }).catch(() => {});
     agent.running = false;
+    invoke('overlay', { show: false }).catch(() => {});
+    setTimeout(() => invoke('overlay', { show: false }).catch(() => {}), 800); // yolda kalan istek olursa
+    invoke('agent_stop_key', { on: false }).catch(() => {});
     agent.lastAt = Date.now();
     invoke('overlay', { show: false }).catch(() => {});
     renderAgent();
@@ -1551,7 +1575,8 @@ document.addEventListener('click', async e => {
 });
 
 function pcPanel() {
-  return `${isApp ? agentCard() : ''}
+  return `${isApp ? agentCard() : (acc.tier || 0) >= 3 ? liveCard() : ''}
+  ${routinesCard()}
   <div class="sec">Hızlı kontroller</div>
   <div class="qgrid">
     <button class="qbtn" data-q="media" data-c="previous">${svg('i-prev')}Önceki</button>
@@ -2010,7 +2035,7 @@ function renderAll() {
 }
 
 // ------------------------------------------------------------ telefondan kontrol
-const RELAY_OK = ['open_app', 'close_app', 'url', 'web', 'youtube', 'music', 'folder', 'volume', 'brightness', 'media', 'lock', 'sleep', 'power', 'system_info', 'battery', 'screenshot', 'apps', 'say', 'agent'];
+const RELAY_OK = ['live', 'agent_stop', 'open_app', 'close_app', 'url', 'web', 'youtube', 'music', 'folder', 'volume', 'brightness', 'media', 'lock', 'sleep', 'power', 'system_info', 'battery', 'screenshot', 'apps', 'say', 'agent'];
 const relay = {
   ws: null, timer: null, back: 2000, online: false, greeted: new Set(),
   restart() { this.stop(); this.start(); },
@@ -2057,6 +2082,8 @@ const relay = {
       chime.play('t1', .5);
       linkShow($('#overlay'), from.name || 'Telefon');
     }
+    if (cmd.action === 'live') { liveWanted(60000); return this.reply(o.rid, true, { ok: true }); }
+    if (cmd.action === 'agent_stop') { if (agent.running) { agent.stop = true; agent.halt && agent.halt(); } return this.reply(o.rid, true, { stopped: true }); }
     try {
       let data;
       if (cmd.action === 'screenshot') data = { jpeg: await invoke('screenshot', { hide: false }) };
@@ -2145,6 +2172,9 @@ async function boot() {
   setInterval(refreshMe, 5 * 60 * 1000);
   setInterval(() => { if (!app.classList.contains('chatting')) renderHero(); }, 60 * 1000);
 }
+if (isApp) invoke('overlay', { show: false }).catch(() => {});
+initControl({ pc, runAgent: (t, f) => runAgent(t, f), agent, relay, toast, tier: () => acc.tier || 0, esc: x => esc(String(x ?? '')), remotePc: () => remotePc, remote });
+startScheduler();
 initStudio({ toast, chime, tier: () => acc.tier || 0, spend: m => { try { spend(MODELS.find(x => x.id === m) || MODELS[1]); } catch (e) { /* */ } } });
 boot();
 

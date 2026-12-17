@@ -1,7 +1,7 @@
 // Lyra Studio: yapay zekâyla uygulama/oyun, sunum (PowerPoint + PDF) ve PDF belge üretimi.
 // Sunumlar tek bir tasarım motoruyla çizilir: arka plan katmanı (degrade, ışık, fotoğraf) + düzenlenebilir metinler.
 // Önizleme ve PDF bu motorun tuvaliyle, PowerPoint ise aynı yerleşimle gerçek metin kutularıyla üretilir.
-import { API, isApp, invoke, store, headers, HttpError } from './api.js';
+import { API, isApp, invoke, store, headers, HttpError, postJson } from './api.js';
 
 let ctx = { toast: () => {}, chime: { play() {} }, tier: () => 0, spend: () => {} };
 export function initStudio(c) { ctx = Object.assign(ctx, c); }
@@ -368,10 +368,73 @@ async function toDocPdf(doc) {
   return { bytes: new Uint8Array(pdf.output('arraybuffer')), pages };
 }
 
+// ------------------------------------------------------------------ paylaşım
+/** Sunumu tek dosyalık, geçiş efektli bir web görüntüleyicisine çevirir (slaytlar resim olarak gömülür) */
+async function deckViewer(deck, onProg) {
+  const imgs = [];
+  for (let i = 0; i < deck.slides.length; i++) {
+    onProg && onProg(i);
+    const { canvas } = await renderSlide(deck, i);
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 900;
+    c.getContext('2d').drawImage(canvas, 0, 0, 1600, 900);
+    imgs.push(c.toDataURL('image/jpeg', .84));
+  }
+  const notes = deck.slides.map(s => s.notes || '');
+  const t = esc(deck.title || 'Lyra sunumu');
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title>
+<style>html,body{margin:0;height:100%;background:#050508;color:#eee;font:15px system-ui,sans-serif;overflow:hidden}
+.st{position:fixed;inset:0;display:grid;place-items:center}.st img{position:absolute;max-width:100vw;max-height:100vh;width:auto;height:auto;aspect-ratio:16/9;opacity:0;transform:scale(1.02);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.st img.on{opacity:1;transform:none}.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;background:rgba(15,15,25,.7);backdrop-filter:blur(10px);opacity:.25;transition:opacity .3s}
+.nav:hover{opacity:1}button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 10px}#n{min-width:60px;text-align:center;font-size:13px;opacity:.8}</style></head>
+<body><div class="st">${imgs.map((d, i) => `<img src="${d}" alt="Slayt ${i + 1}"${i ? '' : ' class="on"'}>`).join('')}</div>
+<div class="nav"><button id="p" aria-label="Önceki">‹</button><span id="n">1 / ${imgs.length}</span><button id="x" aria-label="Sonraki">›</button><button id="f" aria-label="Tam ekran">⤢</button></div>
+<script>var I=document.querySelectorAll('.st img'),k=0,N=document.getElementById('n');function go(j){if(j<0||j>=I.length)return;I[k].classList.remove('on');k=j;I[k].classList.add('on');N.textContent=(k+1)+' / '+I.length}
+document.getElementById('p').onclick=function(){go(k-1)};document.getElementById('x').onclick=function(){go(k+1)};document.getElementById('f').onclick=function(){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+document.onkeydown=function(e){if(['ArrowRight',' ','PageDown'].indexOf(e.key)>=0)go(k+1);if(['ArrowLeft','PageUp'].indexOf(e.key)>=0)go(k-1)};
+var sx=0;document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX});document.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(k+(d<0?1:-1))});<\/script></body></html>`;
+}
+async function share(p, btn) {
+  const old = btn.textContent; btn.disabled = true;
+  try {
+    let html;
+    if (p.mode === 'app') { btn.textContent = 'Hazırlanıyor…'; html = p.code; }
+    else html = await deckViewer(p.data, i => { btn.textContent = `Slayt ${i + 1}/${p.data.slides.length}`; });
+    btn.textContent = 'Yükleniyor…';
+    const r = await postJson('/share', { title: p.title || (p.data && p.data.title), kind: p.mode, html });
+    p.shared = r.url; saveProject(p);
+    try { await navigator.clipboard.writeText(r.url); } catch (e) { /* */ }
+    shareModal(r.url);
+  } catch (e) {
+    ctx.toast(e instanceof HttpError && e.status === 401 ? 'Paylaşmak için giriş yap.' : e instanceof HttpError && e.status === 413 ? 'Proje paylaşmak için çok büyük.' : e instanceof HttpError && e.status === 429 ? 'Bugünlük paylaşım hakkın doldu.' : 'Paylaşılamadı: ' + (e.message || e), 4200);
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+function shareModal(url) {
+  const m = document.createElement('div'); m.className = 'st-share';
+  m.innerHTML = `<div class="st-share-box"><div class="st-orb"></div><h3>Paylaşıma hazır</h3><p class="muted">Bağlantıyı alan herkes açabilir. 90 gün geçerli. Bağlantı panoya kopyalandı.</p>
+    <div class="st-link"><input class="field" readonly value="${esc(url)}"><button class="btn" data-sh="copy">Kopyala</button></div>
+    <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn ghost" data-sh="open">Aç</button><button class="btn ghost" data-sh="wa">WhatsApp'ta gönder</button><button class="btn ghost" data-sh="close">Kapat</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = async e => {
+    const a = e.target.dataset.sh;
+    if (e.target === m || a === 'close') m.remove();
+    if (a === 'copy') { try { await navigator.clipboard.writeText(url); ctx.toast('Kopyalandı.'); } catch (er) { m.querySelector('input').select(); } }
+    if (a === 'open') isApp ? invoke('pc_action', { action: 'url', args: { url } }).catch(() => {}) : window.open(url, '_blank');
+    if (a === 'wa') { const w = 'https://wa.me/?text=' + encodeURIComponent('Lyra Studio ile yaptım: ' + url); isApp ? invoke('pc_action', { action: 'url', args: { url: w } }).catch(() => {}) : window.open(w, '_blank'); }
+  };
+}
+
 // ------------------------------------------------------------------ yapay zekâ
 const SYS = {
-  app: `Sen dünya standartlarında bir oyun ve web uygulaması geliştiricisi ve tasarımcısısın. Kullanıcının isteğine göre TEK DOSYALIK, eksiksiz, hatasız çalışan bir HTML uygulaması/oyunu yaz.
-Kurallar: tüm CSS ve JS aynı dosyada; dış kaynak yok (CDN, resim, font yükleme yok; görselleri CSS, SVG ya da canvas ile çiz). Mobil ve masaüstünde çalışsın (dokunma + klavye). Premium, modern, akıcı bir görünüm: özenli renk paleti, yumuşak animasyonlar, ses gerekiyorsa WebAudio ile sentezle. Oyunsa: başlangıç ekranı, skor, en yüksek skor (localStorage, try/catch ile), yeniden başlat, zorluk artışı. Arayüz metinleri Türkçe.
+  app: `Sen dünyanın en iyi oyun ve web uygulaması geliştiricilerinden birisin; aynı zamanda ödüllü bir arayüz tasarımcısısın. Kullanıcının isteğini, ondan beklenenin çok üstünde, profesyonel ve cilalı TEK DOSYALIK bir HTML uygulaması/oyunu olarak yaz.
+Önce kafanda planla: konsept, ekranlar, mekanikler, durum yönetimi, kontroller, görsel kimlik (renk paleti, tipografi), sesler. Sonra eksiksiz kodu yaz.
+Kalite çıtası:
+- Tamamen çalışır ve hatasız; hiçbir yer "yapılacak" diye boş bırakılmaz, sahte/örnek veri yerine gerçek mantık.
+- Tüm CSS ve JS aynı dosyada; dış kaynak YOK (CDN, resim, font dosyası, API yok). Görselleri SVG, CSS ve canvas ile çiz; sesleri WebAudio ile sentezle.
+- Oyunlarda: başlangıç menüsü, nasıl oynanır, akıcı oyun döngüsü (requestAnimationFrame + delta time), artan zorluk/seviyeler, skor ve en yüksek skor (localStorage try/catch), duraklat (P/Esc), oyun sonu ekranı ve yeniden başlat; "oyun hissi" için parçacık efektleri, ekran sarsıntısı, yumuşak geçişler, ses efektleri ve hafif bir müzik/ambiyans (kapatılabilir).
+- Uygulamalarda: gerçekten kullanışlı özellikler, boş/hata durumları, kalıcı veri (localStorage), klavye kısayolları, erişilebilirlik (odak, aria etiketleri).
+- Görünüm: modern ve premium; özenli renk paleti, derinlik (gölge, ışık, cam efekti), mikro animasyonlar, düzgün boşluklar. Mobil ve masaüstüne uyumlu; dokunma + klavye + fare.
+- Kod temiz ve düzenli: modüler fonksiyonlar, anlamlı adlar, kısa yorumlar.
+- Arayüz metinleri Türkçe.
 Yalnızca kodu \`\`\`html ... \`\`\` bloğu içinde döndür, başka açıklama yazma.`,
   deck: `Sen üst düzey bir sunum yazarı ve tasarımcısısın. Kullanıcının isteğine göre profesyonel bir sunumun içeriğini YALNIZCA JSON olarak döndür:
 {"title":"...","theme":"obsidian|aurora|ocean|ember|ivory|arctic","slides":[ ... ]}
@@ -390,12 +453,17 @@ Her slayda "notes" (konuşmacı notu, 1-3 cümle) ekle. Çeşitli düzenler kull
 {"title":"...","subtitle":"...","theme":"ivory|arctic|obsidian|aurora","image":"kapak için İngilizce fotoğraf arama terimi","sections":[{"heading":"...","paragraphs":["..."],"bullets":["..."]}]}
 4-8 bölüm, akıcı ve bilgi dolu paragraflar. Emin olmadığın rakamları uydurma. Metinler kullanıcının dilinde.`,
 };
-async function gen(kind, prompt, prev, onChunk, signal) {
+async function gen(kind, prompt, prev, onChunk, signal, fix) {
   const tier = ctx.tier();
-  const model = tier >= 1 ? 'nova' : 'vega';
-  const h = headers(model, kind === 'app' ? 'medium' : 'low'); delete h['x-lyra-effort'];
+  // kod için en güçlü beyin: Max/Ultra'da Orion, diğerlerinde Nova
+  const model = kind === 'app' ? (tier >= 3 ? 'orion' : tier >= 1 ? 'nova' : 'vega') : (tier >= 1 ? 'nova' : 'vega');
+  const h = headers(model, kind === 'app' ? 'high' : 'low'); delete h['x-lyra-effort'];
   const contents = [];
-  if (prev) {
+  if (fix) {
+    contents.push({ role: 'user', parts: [{ text: prompt }] });
+    contents.push({ role: 'model', parts: [{ text: '```html\n' + fix.code + '\n```' }] });
+    contents.push({ role: 'user', parts: [{ text: 'Bu kod çalıştırıldığında şu hatalar oluştu:\n' + fix.errors.join('\n').slice(0, 3000) + '\nHataların kök nedenini bul ve düzelt; özellikleri ve tasarımı koru. Kodun TAMAMINI yeniden ver.' }] });
+  } else if (prev) {
     contents.push({ role: 'user', parts: [{ text: prev.prompt }] });
     contents.push({ role: 'model', parts: [{ text: kind === 'app' ? '```html\n' + prev.code + '\n```' : JSON.stringify(prev.data) }] });
     contents.push({ role: 'user', parts: [{ text: 'Şunu değiştir/ekle ve ' + (kind === 'app' ? 'kodun TAMAMINI yeniden ver' : 'JSON\'un tamamını yeniden ver') + ': ' + prompt }] });
@@ -435,6 +503,29 @@ async function gen(kind, prompt, prev, onChunk, signal) {
   if (kind === 'deck' && !(data.slides && data.slides.length)) throw new Error('Sunum oluşturulamadı, tekrar dene.');
   if (kind === 'deck' && !THEMES[data.theme]) data.theme = 'obsidian';
   return { data };
+}
+
+// ------------------------------------------------------------------ kod testi
+const PROBE = `<script>(function(){try{window.localStorage.getItem('x')}catch(e){var M={};var S={getItem:function(k){return k in M?M[k]:null},setItem:function(k,v){M[k]=String(v)},removeItem:function(k){delete M[k]},clear:function(){M={}},key:function(i){return Object.keys(M)[i]||null},get length(){return Object.keys(M).length}};try{Object.defineProperty(window,'localStorage',{value:S,configurable:true});Object.defineProperty(window,'sessionStorage',{value:S,configurable:true})}catch(e2){}}})();(function(){function s(m){try{parent.postMessage({lyraProbe:1,err:String(m).slice(0,300)},'*')}catch(e){}}
+window.addEventListener('error',function(e){s((e.message||'Hata')+(e.lineno?' (satır '+e.lineno+')':''))});
+window.addEventListener('unhandledrejection',function(e){s('Promise: '+(e.reason&&e.reason.message||e.reason))});
+var ce=console.error;console.error=function(){s([].slice.call(arguments).join(' '));ce.apply(console,arguments)};})();<\/script>`;
+function withProbe(code) { return /<head[^>]*>/i.test(code) ? code.replace(/<head[^>]*>/i, m => m + PROBE) : PROBE + code; }
+/** Kodu görünmez, korumalı bir çerçevede birkaç saniye çalıştırır; yakalanan hataları döndürür. */
+function probe(code, ms = 3500) {
+  return new Promise(res => {
+    const errs = new Set();
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1024px;height:700px;opacity:0;pointer-events:none';
+    const on = e => { if (e.source === f.contentWindow && e.data && e.data.lyraProbe) errs.add(e.data.err); };
+    window.addEventListener('message', on);
+    f.srcdoc = withProbe(code);
+    document.body.appendChild(f);
+    // ilk etkileşimi taklit et: çoğu oyun bir tuşa/tıklamaya basınca başlar
+    setTimeout(() => { try { f.contentWindow.postMessage({ lyraKick: 1 }, '*'); } catch (e) { /* */ } }, 800);
+    setTimeout(() => { window.removeEventListener('message', on); f.remove(); res([...errs].slice(0, 8)); }, ms);
+  });
 }
 
 // ------------------------------------------------------------------ kaydetme
@@ -514,13 +605,13 @@ function render() {
 }
 function stage() {
   const p = S.cur;
-  if (S.busy) return `<div class="st-busy"><div class="st-spin"></div><h3>${S.mode === 'app' ? 'Kod yazılıyor' : S.mode === 'deck' ? 'Sunum tasarlanıyor' : 'Belge yazılıyor'}</h3><p id="stProg" class="muted">Başlıyor…</p><pre id="stLive"></pre><button class="btn ghost" data-act="cancel">Vazgeç</button></div>`;
+  if (S.busy) return `<div class="st-busy"><div class="st-spin"></div><h3>${S.mode === 'app' ? 'Lyra kodluyor' : S.mode === 'deck' ? 'Sunum tasarlanıyor' : 'Belge yazılıyor'}</h3><p id="stProg" class="muted">Başlıyor…</p><pre id="stLive"></pre><button class="btn ghost" data-act="cancel">Vazgeç</button></div>`;
   if (!p || p.mode !== S.mode) return `<div class="st-empty"><div class="st-hero-orb"></div><h2>${S.mode === 'app' ? 'Hayal et, Lyra kodlasın.' : S.mode === 'deck' ? 'Sahneye hazır sunumlar.' : 'Profesyonel belgeler, saniyeler içinde.'}</h2><p class="muted">${S.mode === 'app' ? 'Oyunlar, araçlar, mini uygulamalar. Önizle, değiştir, kaydet.' : S.mode === 'deck' ? 'Geçiş efektli, fotoğraflı PowerPoint ve PDF. Konuşmacı notlarıyla.' : 'Kapaklı, bölümlü, fotoğraflı A4 PDF raporlar.'}</p></div>`;
-  if (p.mode === 'app') return `<div class="st-bar"><b>${esc(p.title)}</b><span class="grow"></span><button class="btn ghost" data-act="reload">Yeniden başlat</button><button class="btn ghost" data-act="code">Kodu kopyala</button><button class="btn" data-act="save">${isApp ? 'Kaydet ve aç' : 'İndir'}</button></div>
-    <iframe class="st-frame" id="stFrame" sandbox="allow-scripts allow-pointer-lock allow-modals" srcdoc="${esc(p.code)}"></iframe>`;
+  if (p.mode === 'app') return `<div class="st-bar"><b>${esc(p.title)}</b><span class="grow"></span><button class="btn ghost" data-act="reload">Yeniden başlat</button><button class="btn ghost" data-act="code">Kodu kopyala</button><button class="btn ghost" data-act="share">Paylaş</button><button class="btn" data-act="save">${isApp ? 'Kaydet ve aç' : 'İndir'}</button></div>
+    <iframe class="st-frame" id="stFrame" sandbox="allow-scripts allow-pointer-lock allow-modals" srcdoc="${esc(withProbe(p.code))}"></iframe>`;
   if (p.mode === 'deck') return `<div class="st-bar"><b>${esc(p.data.title || p.title)}</b><span class="muted">${p.data.slides.length} slayt · ${esc((THEMES[p.data.theme] || {}).name || '')}</span><span class="grow"></span>
     <select class="field st-theme" id="stTheme">${Object.entries(THEMES).map(([k, v]) => `<option value="${k}" ${p.data.theme === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
-    <button class="btn ghost" data-act="present">Sun</button><button class="btn ghost" data-act="pdf">PDF</button><button class="btn" data-act="pptx">PowerPoint</button></div>
+    <button class="btn ghost" data-act="present">Sun</button><button class="btn ghost" data-act="share">Paylaş</button><button class="btn ghost" data-act="pdf">PDF</button><button class="btn" data-act="pptx">PowerPoint</button></div>
     <div class="st-deck"><button class="st-nav" data-act="prev" aria-label="Önceki">‹</button><div class="st-slide"><canvas id="stCanvas"></canvas></div><button class="st-nav" data-act="next" aria-label="Sonraki">›</button></div>
     <div class="st-notes" id="stNotes"></div>
     <div class="st-thumbs" id="stThumbs">${p.data.slides.map((s, i) => `<button data-slide="${i}" class="${i === S.slide ? 'on' : ''}"><span>${i + 1}</span>${esc(s.title || s.quote || s.layout)}</button>`).join('')}</div>`;
@@ -561,6 +652,17 @@ async function go(edit) {
       const pr = $('#stProg'); if (pr) pr.textContent = `${Math.round(out.length / 1000 * 10) / 10} bin karakter · ${Math.round((Date.now() - t0) / 1000)} sn`;
       const lv = $('#stLive'); if (lv) { lv.textContent = out.slice(-1400); lv.scrollTop = lv.scrollHeight; }
     }, S.ac.signal);
+    if (kind === 'app') {
+      // Lyra kendi kodunu çalıştırır, hata varsa kendisi düzeltir (en fazla 2 tur)
+      for (let round = 1; round <= 2; round++) {
+        const pr = $('#stProg'); if (pr) pr.textContent = round === 1 ? 'Kod test ediliyor…' : 'Düzeltme test ediliyor…';
+        const errs = await probe(r.code);
+        if (!errs.length) break;
+        if (pr) pr.textContent = `${errs.length} hata bulundu, düzeltiliyor…`;
+        const fixed = await gen('app', prev ? prev.prompt + '\n+ ' + prompt : prompt, null, out => { const lv = $('#stLive'); if (lv) { lv.textContent = out.slice(-1400); lv.scrollTop = lv.scrollHeight; } }, S.ac.signal, { code: r.code, errors: errs });
+        r.code = fixed.code;
+      }
+    }
     const title = kind === 'app' ? (r.code.match(/<title>([^<]{1,60})<\/title>/i) || [0, prompt.slice(0, 40)])[1] : (r.data.title || prompt.slice(0, 40));
     S.cur = Object.assign({ id: prev ? prev.id : 'p' + Date.now(), mode: kind, title, prompt: prev ? prev.prompt + '\n+ ' + prompt : prompt, at: Date.now() }, r);
     S.slide = 0;
@@ -586,7 +688,7 @@ async function onClick(e) {
   if (a === 'cancel') { S.ac && S.ac.abort(); return; }
   if (a === 'prev') return showSlide(S.slide - 1, -1);
   if (a === 'next') return showSlide(S.slide + 1, 1);
-  if (a === 'reload' && p) { const f = $('#stFrame'); if (f) f.srcdoc = p.code; return; }
+  if (a === 'reload' && p) { const f = $('#stFrame'); if (f) f.srcdoc = withProbe(p.code); return; }
   if (a === 'code' && p) { try { await navigator.clipboard.writeText(p.code); ctx.toast('Kod kopyalandı.'); } catch (er) { ctx.toast('Kopyalanamadı.'); } return; }
   if (a === 'save' && p) {
     const path = await saveFile(slug(p.title) + '.html', enc(p.code), 'text/html').catch(er => { ctx.toast(er.message || String(er)); return null; });
@@ -613,6 +715,7 @@ async function onClick(e) {
     b.disabled = false; b.textContent = 'PDF oluştur'; return;
   }
   if (a === 'present' && p) return present(p.data);
+  if (a === 'share' && p) return share(p, b);
 }
 document.addEventListener('change', e => {
   if (e.target.id === 'stTheme' && S.cur) { S.cur.data.theme = e.target.value; saveProject(S.cur); render(); }
