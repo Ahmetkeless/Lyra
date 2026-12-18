@@ -18,14 +18,18 @@ async function liveLoop() {
     while ((C.agent.running || Date.now() < live.until) && C.relay && C.relay.online) {
       const t0 = Date.now();
       try {
-        const r = await C.pc('live_shot', {});
+        const r = await C.pc('live_shot', { w: 1600, q: 72 });
         const a = C.agent;
-        if (r && r.jpeg && C.relay.ws) C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: !!a.running, task: a.running ? a.last : '', step: a.running ? (a.log[a.log.length - 1] || 'Başlıyor…') : 'Bilgisayar ekranı' }));
+        // ekran değişmediyse aynı kareyi tekrar gönderme (her 3 sn'de bir yine de gönder: bağlantı canlı kalsın)
+        const same = r && r.jpeg && r.jpeg.length === live.lastLen && r.jpeg.slice(-400) === live.lastTail && Date.now() - live.lastAt < 3000;
+        if (r && r.jpeg) { live.lastLen = r.jpeg.length; live.lastTail = r.jpeg.slice(-400); }
+        if (!same) live.lastAt = Date.now();
+        if (!same && r && r.jpeg && C.relay.ws) C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: !!a.running, task: a.running ? a.last : '', step: a.running ? (a.log[a.log.length - 1] || 'Başlıyor…') : 'Bilgisayar ekranı' }));
       } catch (e) { /* bir kare kaçabilir */ }
-      await sleep(Math.max(250, 900 - (Date.now() - t0)));
+      await sleep(Math.max(120, 330 - (Date.now() - t0))); // ~3 kare/sn
     }
     // son kare: görev bitti bilgisi
-    try { if (C.relay && C.relay.ws) { const r = await C.pc('live_shot', {}); C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: false, step: C.agent.log[C.agent.log.length - 1] || 'Hazır' })); } } catch (e) { /* */ }
+    try { if (C.relay && C.relay.ws) { const r = await C.pc('live_shot', { w: 1600, q: 72 }); C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: false, step: C.agent.log[C.agent.log.length - 1] || 'Hazır' })); } } catch (e) { /* */ }
   } finally { live.on = false; }
 }
 
@@ -44,25 +48,31 @@ async function watch() {
   if (watchT) return stopWatch();
   $('#pcLiveToggle').textContent = 'Kapat';
   let ping = 0;
+  let busyT = false, lastTs = 0;
   const tick = async () => {
     if (!document.getElementById('pcLiveScreen')) return stopWatch();
+    if (busyT) return; busyT = true;
     try {
       if (Date.now() - ping > 25000) { ping = Date.now(); C.remote('live', {}).catch(() => {}); }
       const f = await getJson('/pc/live?to=' + encodeURIComponent(pcx.id));
       const scr = $('#pcLiveScreen'), st = $('#pcLiveStep'), dot = $('#pcLiveDot'), stop = $('#pcLiveStop');
-      if (f.live && f.jpeg) {
+      if (f.live && f.jpeg && f.ts !== lastTs) {
+        lastTs = f.ts;
         let img = scr.querySelector('img');
         if (!img) { scr.innerHTML = '<img alt="Bilgisayar ekranı">'; img = scr.querySelector('img'); }
         img.src = 'data:image/jpeg;base64,' + f.jpeg;
         st.textContent = f.running ? f.step : 'Bilgisayar ekranı';
         dot.classList.toggle('on', !!f.running);
         stop.hidden = !f.running;
-      } else st.textContent = 'Bağlanıyor…';
-    } catch (e) { /* */ }
+      } else if (!f.live) st.textContent = 'Bağlanıyor…';
+    } catch (e) { /* */ } finally { busyT = false; }
   };
-  tick(); watchT = setInterval(tick, 1000);
+  tick(); watchT = setInterval(tick, 330);
 }
 document.addEventListener('click', e => {
+  // görüntüye dokununca tam ekran (iki parmakla yakınlaştırılabilir), tekrar dokununca küçülür
+  const sc = e.target.closest('#pcLiveScreen');
+  if (sc && sc.querySelector('img')) { const on = sc.classList.toggle('full'); try { if (on) sc.requestFullscreen?.(); else if (document.fullscreenElement) document.exitFullscreen?.(); } catch (er) { /* */ } }
   if (e.target.closest('#pcLiveToggle')) watch();
   if (e.target.closest('#pcLiveStop')) C.remote('agent_stop', {}).then(() => C.toast('Durduruldu.')).catch(() => {});
 });

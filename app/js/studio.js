@@ -431,6 +431,7 @@ Kalite çıtası:
 - Tamamen çalışır ve hatasız; hiçbir yer "yapılacak" diye boş bırakılmaz, sahte/örnek veri yerine gerçek mantık.
 - Tüm CSS ve JS aynı dosyada; dış kaynak YOK (CDN, resim, font dosyası, API yok). Görselleri SVG, CSS ve canvas ile çiz; sesleri WebAudio ile sentezle.
 - Oyunlarda: başlangıç menüsü, nasıl oynanır, akıcı oyun döngüsü (requestAnimationFrame + delta time), artan zorluk/seviyeler, skor ve en yüksek skor (localStorage try/catch), duraklat (P/Esc), oyun sonu ekranı ve yeniden başlat; "oyun hissi" için parçacık efektleri, ekran sarsıntısı, yumuşak geçişler, ses efektleri ve hafif bir müzik/ambiyans (kapatılabilir).
+- Telefonda da oynanabilsin: dokunmatik ekranda görünen kontroller (sanal yön tuşları/joystick, büyük aksiyon düğmeleri), ekran boyutuna göre ölçeklenen oyun alanı, çift dokunmada yakınlaşma olmasın.
 - Uygulamalarda: gerçekten kullanışlı özellikler, boş/hata durumları, kalıcı veri (localStorage), klavye kısayolları, erişilebilirlik (odak, aria etiketleri).
 - Görünüm: modern ve premium; özenli renk paleti, derinlik (gölge, ışık, cam efekti), mikro animasyonlar, düzgün boşluklar. Mobil ve masaüstüne uyumlu; dokunma + klavye + fare.
 - Kod temiz ve düzenli: modüler fonksiyonlar, anlamlı adlar, kısa yorumlar.
@@ -456,8 +457,11 @@ Her slayda "notes" (konuşmacı notu, 1-3 cümle) ekle. Çeşitli düzenler kull
 async function gen(kind, prompt, prev, onChunk, signal, fix) {
   const tier = ctx.tier();
   // kod için en güçlü beyin: Max/Ultra'da Orion, diğerlerinde Nova
-  const model = kind === 'app' ? (tier >= 3 ? 'orion' : tier >= 1 ? 'nova' : 'vega') : (tier >= 1 ? 'nova' : 'vega');
-  const h = headers(model, kind === 'app' ? 'high' : 'low'); delete h['x-lyra-effort'];
+  const ef = EFF[effortOk(S.effort) ? S.effort : 'balanced'];
+  const model = S.effort === 'max' && tier >= 3 ? 'orion'
+    : S.effort === 'fast' ? (tier >= 1 && kind !== 'app' ? 'vega' : 'vega')
+    : kind === 'app' ? (tier >= 3 ? 'orion' : tier >= 1 ? 'nova' : 'vega') : (tier >= 1 ? 'nova' : 'vega');
+  const h = headers(model, kind === 'app' ? ef.think : (S.effort === 'fast' ? 'low' : S.effort === 'balanced' ? 'low' : 'high')); delete h['x-lyra-effort'];
   const contents = [];
   if (fix) {
     contents.push({ role: 'user', parts: [{ text: prompt }] });
@@ -503,6 +507,18 @@ async function gen(kind, prompt, prev, onChunk, signal, fix) {
   if (kind === 'deck' && !(data.slides && data.slides.length)) throw new Error('Sunum oluşturulamadı, tekrar dene.');
   if (kind === 'deck' && !THEMES[data.theme]) data.theme = 'obsidian';
   return { data };
+}
+
+// Uygulama/oyun için kısa ama ayrıntılı tasarım planı (Derin ve Maksimum eforda)
+async function planApp(prompt, signal) {
+  const tier = ctx.tier();
+  const h = headers(S.effort === 'max' && tier >= 3 ? 'orion' : 'nova', 'high'); delete h['x-lyra-effort'];
+  const body = { systemInstruction: { parts: [{ text: 'Sen kıdemli bir oyun/uygulama tasarımcısısın. İsteği tek dosyalık HTML olarak yazacak geliştirici için kısa ama ayrıntılı bir tasarım planı çıkar: konsept ve hedef, ekranlar/akış, mekanikler ve kurallar (sayısal değerlerle), zorluk eğrisi, kontroller (klavye + dokunma), görsel kimlik (renk paleti hex, şekiller, efektler), ses tasarımı (WebAudio), "oyun hissi" detayları, veri/durum yapısı, kenar durumları. Maddeler halinde, en fazla 350 kelime, Türkçe. Kod yazma.' }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 3000, temperature: .8 } };
+  const r = await fetch(API + '/gemini/models/gemini-3.8-flash:generateContent', { method: 'POST', headers: h, body: JSON.stringify(body), signal });
+  if (!r.ok) return '';
+  const j = await r.json();
+  return (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim().slice(0, 4000);
 }
 
 // ------------------------------------------------------------------ kod testi
@@ -551,7 +567,15 @@ const enc = s => new TextEncoder().encode(s);
 async function openPath(path) { if (window.LyraAndroid && window.LyraAndroid.open && path) { window.LyraAndroid.open(path); return; } if (isApp && path) await invoke('pc_action', { action: 'open_path', args: { path } }).catch(() => {}); }
 
 // ------------------------------------------------------------------ arayüz
-const S = { mode: 'deck', busy: false, cur: null, slide: 0, ac: null };
+const S = { mode: 'deck', busy: false, cur: null, slide: 0, ac: null, effort: (() => { try { return localStorage.getItem('lyra.studioEffort') || 'balanced'; } catch (e) { return 'balanced'; } })() };
+// Studio çalışma eforu: model, düşünme derinliği, plan aşaması ve kendi kendini test/düzeltme turu sayısı
+const EFF = {
+  fast: { label: 'Hızlı', need: 0, desc: 'Birkaç saniyede taslak', think: 'low', rounds: 1, plan: false },
+  balanced: { label: 'Dengeli', need: 0, desc: 'Kalite ve hız dengesi', think: 'high', rounds: 2, plan: false },
+  deep: { label: 'Derin', need: 1, desc: 'Önce plan, sonra kod; 3 test turu', think: 'high', rounds: 3, plan: true },
+  max: { label: 'Maksimum', need: 3, desc: 'Elysium: en güçlü beyin, en kapsamlı sonuç', think: 'high', rounds: 3, plan: true },
+};
+function effortOk(k) { return ctx.tier() >= EFF[k].need; }
 const MODES = { deck: 'Sunum', app: 'Uygulama ve oyun', doc: 'PDF belge' };
 const HINTS = {
   deck: ['Yapay zekânın geleceği üzerine 10 slaytlık yatırımcı sunumu', 'Güneş enerjisi: lise sınıfı için etkileyici bir sunum', 'Kafemizin açılışı için marka sunumu'],
@@ -598,6 +622,7 @@ function render() {
       <label class="st-label" for="stPrompt">${S.mode === 'app' ? 'Ne yapalım?' : S.mode === 'deck' ? 'Sunum konusu' : 'Belge konusu'}</label>
       <textarea id="stPrompt" class="field" rows="5" maxlength="2000" placeholder="${esc(HINTS[S.mode][0])}"></textarea>
       <div class="st-hints">${HINTS[S.mode].map(h => `<button data-hint="${esc(h)}">${esc(h)}</button>`).join('')}</div>
+      <div class="st-eff" role="radiogroup" aria-label="Çalışma eforu">${Object.entries(EFF).map(([k, e], i) => `<button class="st-effb ${S.effort === k ? 'on' : ''} ${effortOk(k) ? '' : 'locked'}" data-eff="${k}" style="--lv:${i}" title="${esc(e.desc)}"><b>${e.label}</b><small>${effortOk(k) ? esc(e.desc) : (e.need >= 3 ? 'Max ve Ultra' : 'Pro ve üstü')}</small></button>`).join('')}</div>
       <button class="btn st-go" data-act="go" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Hazırlanıyor…' : p && p.mode === S.mode ? 'Yeniden oluştur' : 'Oluştur'}</button>
       ${p && p.mode === S.mode ? `<div class="st-edit"><label class="st-label" for="stEdit">Değişiklik iste</label>
         <div class="row"><input id="stEdit" class="field" maxlength="600" placeholder="${S.mode === 'app' ? 'Ör. rengini mor yap, skor tablosu ekle' : 'Ör. 3. slaydı kısalt, temayı açık yap'}"><button class="btn ghost" data-act="edit" ${S.busy ? 'disabled' : ''}>Uygula</button></div></div>` : ''}
@@ -653,13 +678,21 @@ async function go(edit) {
   const t0 = Date.now();
   try {
     const kind = S.mode;
-    const r = await gen(kind, prompt, prev, out => {
+    const ef = EFF[effortOk(S.effort) ? S.effort : 'balanced'];
+    let full = prompt;
+    // Derin/Maksimum: önce tasarım planı (mekanikler, ekranlar, görsel kimlik), sonra bu plana göre kod
+    if (kind === 'app' && ef.plan && !prev) {
+      const pr = $('#stProg'); if (pr) pr.textContent = 'Plan hazırlanıyor…';
+      const plan = await planApp(prompt, S.ac.signal).catch(e => { if (e.name === 'AbortError') throw e; return ''; });
+      if (plan) { full = prompt + '\n\nUygulanacak tasarım planı (eksiksiz uygula, daha da iyileştirebilirsin):\n' + plan; const lv = $('#stLive'); if (lv) lv.textContent = plan; }
+    }
+    const r = await gen(kind, full, prev, out => {
       const pr = $('#stProg'); if (pr) pr.textContent = `${Math.round(out.length / 1000 * 10) / 10} bin karakter · ${Math.round((Date.now() - t0) / 1000)} sn`;
       const lv = $('#stLive'); if (lv) { lv.textContent = out.slice(-1400); lv.scrollTop = lv.scrollHeight; }
     }, S.ac.signal);
     if (kind === 'app') {
       // Lyra kendi kodunu çalıştırır, hata varsa kendisi düzeltir (en fazla 2 tur)
-      for (let round = 1; round <= 2; round++) {
+      for (let round = 1; round <= ef.rounds; round++) {
         const pr = $('#stProg'); if (pr) pr.textContent = round === 1 ? 'Kod test ediliyor…' : 'Düzeltme test ediliyor…';
         const errs = await probe(r.code);
         if (!errs.length) break;
@@ -683,6 +716,7 @@ async function onClick(e) {
   if (!b) return;
   const p = S.cur;
   if (b.dataset.mode) { S.mode = b.dataset.mode; render(); return; }
+  if (b.dataset.eff) { if (!effortOk(b.dataset.eff)) return ctx.toast(EFF[b.dataset.eff].need >= 3 ? 'Maksimum efor Max ve Ultra paketlerinde.' : 'Derin efor Pro ve üstü paketlerde.'); S.effort = b.dataset.eff; try { localStorage.setItem('lyra.studioEffort', S.effort); } catch (er) { /* */ } ctx.chime.play('send', .25); const keep = ($('#stPrompt') || {}).value; render(); if (keep && $('#stPrompt')) $('#stPrompt').value = keep; return; }
   if (b.dataset.hint) { $('#stPrompt').value = b.dataset.hint; $('#stPrompt').focus(); return; }
   if (b.dataset.open) { S.cur = projects().find(x => x.id === b.dataset.open) || null; S.slide = 0; render(); return; }
   if (b.dataset.slide) { showSlide(+b.dataset.slide, +b.dataset.slide > S.slide ? 1 : -1); return; }

@@ -77,7 +77,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.3.1' };
+let appInfo = { version: '7.3.2' };
 let update = null;
 let webUpdate = null;
 

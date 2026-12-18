@@ -810,3 +810,24 @@ textarea#input::placeholder { color: var(--ink3); }
 /* Android uygulamasının içindeki Studio */
 .embed .app { visibility: hidden; }
 .embed #studio { padding-top: env(safe-area-inset-top, 0px); }
+/* canlı izleme tam ekran */
+.live-screen { cursor: zoom-in; }
+.live-screen.full { position: fixed; inset: 0; z-index: 120; border-radius: 0; aspect-ratio: auto; background: #000; cursor: zoom-out; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); touch-action: pinch-zoom; }
+/* Studio çalışma eforu: dolan enerji çubuğu gibi dört kademe */
+.st-eff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 2px; }
+.st-effb { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 9px 8px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(var(--fgrgb), .03); color: var(--ink); text-align: left; cursor: pointer; transition: all .25s var(--ease); }
+.st-effb b { font-size: 13px; }
+.st-effb small { font-size: 10.5px; color: var(--ink3); line-height: 1.3; }
+.st-effb::before { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(25% + var(--lv) * 25%); background: linear-gradient(90deg, #7fd6ff, #7aa8ff, #b48cff, #ffc857); opacity: .35; transition: opacity .25s; }
+.st-effb.on { border-color: rgba(var(--a1rgb), .7); background: linear-gradient(180deg, rgba(var(--a1rgb), .16), transparent); box-shadow: 0 0 0 1px rgba(var(--a1rgb), .5) inset; }
+.st-effb.on::before { opacity: 1; }
+.st-effb.locked { opacity: .45; }
+@media (max-width: 560px) { .st-eff { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .st-left { max-height: 60vh; gap: 10px; padding: 16px; }
+  .st-left textarea { min-height: 84px; }
+  .st-eff { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .st-effb { padding: 8px 4px; align-items: center; text-align: center; }
+  .st-effb small { display: none; }
+  .st-hints button { padding: 8px 12px; font-size: 13px; }
+}
