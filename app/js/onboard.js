@@ -1,118 +1,173 @@
-// İlk açılış rehberi (web, iPhone, iPad ve bilgisayar) ve iPhone için "Ana Ekrana Ekle" yardımı.
-// Android uygulamasındaki kurulum rehberinin aynı adımları: tanışma, kişilik, giriş, kod, cihaz.
+// İlk kurulum rehberi (bilgisayar, web, iPhone ve iPad): Android uygulamasındakiyle aynı akış.
+// Tam ekran, sinematik geçişli; sağda canlı orb seçilen kişiliğe göre renk değiştirir.
+// Yalnızca ilk kurulumda bir kez açılır (gösterildiği anda işaretlenir; zaten kullanan kişilere hiç çıkmaz).
+import { Orb, look } from './visuals.js';
 
 const ua = navigator.userAgent;
 export const IOS = /iPhone|iPod/.test(ua) || (/iPad|Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 export const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const IN_SAFARI = IOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|Instagram|FBAN|FBAV/.test(ua);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
 function installSteps() {
-  if (!IN_SAFARI) {
-    return `<p>Lyra'yı ana ekrana eklemek için bu sayfayı <b>Safari</b>'de aç. Adresi kopyalayıp Safari'ye yapıştırman yeterli.</p>
-      <button class="btn ghost wide" data-copy-url style="margin-top:6px">Adresi kopyala</button>`;
-  }
-  return `<ol class="ob-steps">
-      <li><span class="ob-ic">${SHARE_ICON}</span><span>Alttaki <b>Paylaş</b> düğmesine dokun</span></li>
-      <li><span class="ob-ic">${PLUS_ICON}</span><span>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seç</span></li>
-      <li><span class="ob-ic ob-orb"></span><span>Sağ üstteki <b>Ekle</b>'ye dokun. Lyra simgesiyle ana ekranda olur, tam ekran açılır.</span></li>
-    </ol>`;
+  if (!IN_SAFARI) return `<p class="obx-sub">Lyra'yı ana ekrana eklemek için bu sayfayı <b>Safari</b>'de aç. Adresi kopyalayıp Safari'ye yapıştırman yeterli.</p><button class="btn ghost wide" data-copy-url>Adresi kopyala</button>`;
+  return `<ol class="obx-steps">
+    <li><span class="obx-ic">${SHARE_ICON}</span><span>Alttaki <b>Paylaş</b> düğmesine dokun</span></li>
+    <li><span class="obx-ic">${PLUS_ICON}</span><span>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seç</span></li>
+    <li><span class="obx-ic obx-mini"></span><span>Sağ üstteki <b>Ekle</b>'ye dokun. Lyra simgesiyle ana ekranda durur, tam ekran açılır.</span></li>
+  </ol>`;
 }
-
 function copyUrl(btn) {
   const u = location.href.split('#')[0];
-  const ok = () => { btn.textContent = 'Kopyalandı ✓'; };
-  try { navigator.clipboard.writeText(u).then(ok, () => prompt('Adres:', u)); } catch (e) { prompt('Adres:', u); }
+  try { navigator.clipboard.writeText(u).then(() => { btn.textContent = 'Kopyalandı ✓'; }, () => prompt('Adres:', u)); } catch (e) { prompt('Adres:', u); }
 }
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } };
 
-/** iPhone/iPad'de Safari'den açıldıysa: ana ekrana ekleme rehberi. */
-export function installHelp(modal) {
-  const m = modal(`<div class="ob">
-    <div class="ob-orb big"></div>
-    <h3>Lyra'yı iPhone'una ekle</h3>
-    <p class="muted">Ana ekrandan açınca gerçek bir uygulama gibi tam ekran çalışır, bildirimleri ve mikrofonu daha düzgün kullanır.</p>
-    ${installSteps()}
-    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-later>Sonra</button><button class="btn" data-ok>Anladım</button></div>
-  </div>`);
-  m.querySelector('[data-copy-url]')?.addEventListener('click', e => copyUrl(e.currentTarget));
-  const close = later => { m.remove(); try { localStorage.setItem('lyra.installAsk', later ? String(Date.now()) : 'done'); } catch (e) { /* */ } };
-  m.querySelector('[data-later]').onclick = () => close(true);
-  m.querySelector('[data-ok]').onclick = () => close(false);
-}
-
-/** Uygun zamanda ana ekrana ekleme rehberini bir kez göster (ertelendiyse 3 gün sonra tekrar). */
-export function maybeInstallHelp(modal) {
+/** iPhone'da Safari'den açıldıysa ana ekrana ekleme hatırlatması (rehberi görmüş, uygulamayı eklememiş kişiler için; 3 günde bir). */
+function maybeInstallHelp(modal) {
   if (!IOS || STANDALONE) return;
-  let v = ''; try { v = localStorage.getItem('lyra.installAsk') || ''; } catch (e) { /* */ }
-  if (v === 'done') return;
-  if (v && Date.now() - Number(v) < 3 * 86400e3) return;
-  setTimeout(() => installHelp(modal), 1800);
+  const v = lsGet('lyra.installAsk') || '';
+  if (v === 'done' || (v && Date.now() - Number(v) < 3 * 86400e3)) return;
+  setTimeout(() => {
+    const m = modal(`<h3>Lyra'yı ana ekrana ekle</h3><p>Ana ekrandan açınca gerçek bir uygulama gibi tam ekran çalışır.</p>${installSteps()}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-l>Sonra</button><button class="btn" data-o>Anladım</button></div>`);
+    m.querySelector('[data-copy-url]')?.addEventListener('click', e => copyUrl(e.currentTarget));
+    m.querySelector('[data-l]').onclick = () => { m.remove(); lsSet('lyra.installAsk', String(Date.now())); };
+    m.querySelector('[data-o]').onclick = () => { m.remove(); lsSet('lyra.installAsk', 'done'); };
+  }, 1800);
 }
 
 /**
- * İlk açılış rehberi. ctx: { modal, prefs, savePrefs, PERSONAS, setPersona, signIn, signedIn, isApp, openPlans, openPc, done }
+ * ctx: { modal, prefs, savePrefs, PERSONAS, pickPersona, setTheme, signIn, signedIn, isApp, hasHistory, chime, restoreLook, done }
  */
 export function onboarding(ctx) {
-  let seen = false; try { seen = !!localStorage.getItem('lyra.onboarded'); } catch (e) { /* */ }
-  if (seen) { if (!ctx.isApp) maybeInstallHelp(ctx.modal); return false; }
-  const steps = ['hello', 'persona', 'signin', 'code'];
-  if (ctx.isApp) steps.push('pc');
+  if (lsGet('lyra.onboarded')) { if (!ctx.isApp) maybeInstallHelp(ctx.modal); return false; }
+  lsSet('lyra.onboarded', '1'); // gösterildiği anda: bir daha açılmaz
+  if (ctx.signedIn() || ctx.hasHistory()) { if (!ctx.isApp) maybeInstallHelp(ctx.modal); return false; } // zaten kullanan kişi
+
+  const steps = ['welcome', 'name', 'persona', 'look'];
+  if (!ctx.signedIn()) steps.push('signin');
+  if (ctx.isApp) steps.push('phone');
   if (IOS && !STANDALONE) steps.push('install');
+  steps.push('wake');
   let i = 0;
-  const m = ctx.modal('<div class="ob" id="obBox"></div>');
-  m.classList.add('ob-modal');
-  const box = m.querySelector('#obBox');
-  const finish = () => {
-    try { localStorage.setItem('lyra.onboarded', '1'); if (IOS && !STANDALONE) localStorage.setItem('lyra.installAsk', String(Date.now())); } catch (e) { /* */ }
-    m.remove(); ctx.done && ctx.done();
+
+  const root = document.createElement('div');
+  root.className = 'obx';
+  root.innerHTML = `<div class="obx-bg"></div>
+    <div class="obx-wrap">
+      <div class="obx-side"><div class="obx-orbwrap"><div class="obx-halo"></div><canvas class="obx-orb" width="520" height="520"></canvas></div><div class="obx-pname"></div></div>
+      <div class="obx-main"><div class="obx-dots"></div><div class="obx-card"></div></div>
+    </div><div class="obx-boom"></div>`;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('in'));
+  const orb = new Orb(root.querySelector('.obx-orb'));
+  const card = root.querySelector('.obx-card');
+  const dotsEl = root.querySelector('.obx-dots');
+  const pname = root.querySelector('.obx-pname');
+
+  // önizleme rengi: paket altın temasından bağımsız, seçilen kişiliğin kendi rengi
+  const preview = id => {
+    const p = ctx.PERSONAS[id] || ctx.PERSONAS[0];
+    look.a1 = p.a1; look.a2 = p.a2;
+    root.style.setProperty('--pa', p.a1); root.style.setProperty('--pb', p.a2);
+    pname.innerHTML = `<b>${esc(p.name)}</b><span>${esc(p.desc)}</span>`;
+    orb.setLevel(0.9); setTimeout(() => orb.setLevel(0), 450);
   };
-  const dots = () => `<div class="ob-dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'past' : ''}"></i>`).join('')}</div>`;
-  const nav = (next = 'Devam', skip = true) => `<div class="row ob-nav">${skip ? '<button class="btn ghost" data-skip>Atla</button>' : ''}<button class="btn" data-next>${next}</button></div>`;
-  const render = () => {
+  preview(ctx.prefs.persona || 0);
+
+  const finish = () => {
+    lsSet('lyra.onboarded', '1');
+    if (IOS && !STANDALONE && !lsGet('lyra.installAsk')) lsSet('lyra.installAsk', String(Date.now()));
+    ctx.restoreLook();
+    root.remove();
+    ctx.done && ctx.done();
+  };
+  const wake = () => {
+    ctx.chime && ctx.chime('wake');
+    root.classList.add('boom');
+    orb.setLevel(1);
+    setTimeout(() => root.classList.add('out'), 700);
+    setTimeout(finish, 1500);
+  };
+  const go = d => {
+    card.classList.add(d > 0 ? 'leave' : 'leave-r');
+    setTimeout(() => { i = Math.max(0, Math.min(steps.length - 1, i + d)); render(d); }, 220);
+  };
+
+  const render = (d = 1) => {
     const s = steps[i];
-    const last = i === steps.length - 1;
+    dotsEl.innerHTML = steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'past' : ''}"></i>`).join('');
+    root.classList.toggle('obx-hero', s === 'welcome' || s === 'wake');
+    const back = i > 0 && s !== 'wake' ? '<button class="btn ghost" data-back>Geri</button>' : '';
+    const nav = (label = 'Devam', extra = '') => `<div class="obx-nav">${back}${extra}<button class="btn obx-go" data-next>${label}</button></div>`;
     let h = '';
-    if (s === 'hello') {
-      h = `<div class="ob-orb big"></div><h3>Lyra'ya hoş geldin</h3>
-        <p class="muted">Seninle konuşan, araştıran, bilgisayarını yöneten kişisel asistanın. Birkaç adımda hazırlayalım.</p>
-        <input class="field" id="obName" placeholder="Sana nasıl hitap edeyim? (adın)" maxlength="40" value="${(ctx.prefs.name || '').replace(/"/g, '&quot;')}">
-        ${nav('Başlayalım', false)}`;
+    if (s === 'welcome') {
+      h = `<div class="obx-title">${'LYRA'.split('').map((c, k) => `<span style="animation-delay:${0.15 + k * 0.18}s">${c}</span>`).join('')}</div>
+        <p class="obx-sub center">Kişisel yapay zekân uyanıyor.</p>
+        <div class="obx-nav center"><button class="btn obx-go" data-next>Başlayalım</button></div>`;
+    } else if (s === 'name') {
+      h = `<h2>Seni tanıyalım</h2><p class="obx-sub">Lyra sana adınla seslensin.</p>
+        <input class="field obx-field" id="obxName" placeholder="Adın" maxlength="40" value="${esc(ctx.prefs.name || '')}">
+        <div class="obx-label">Hitap</div>
+        <div class="seg obx-seg">${['Bey', 'Hanım', 'Yalnızca ad'].map((l, k) => `<button class="${(ctx.prefs.honor || 0) === k ? 'on' : ''}" data-honor="${k}">${l}</button>`).join('')}</div>
+        <p class="obx-note">Adın yalnızca bu cihazda tutulur.</p>${nav()}`;
     } else if (s === 'persona') {
-      h = `<h3>Bir kişilik seç</h3><p class="muted">İstediğin zaman ayarlardan değiştirebilirsin.</p>
-        <div class="ob-personas">${ctx.PERSONAS.map(p => `<button class="ob-p ${ctx.prefs.persona === p.id ? 'on' : ''}" data-p="${p.id}" style="--pa:${p.a1};--pb:${p.a2}"><span class="ob-pd"></span><b>${p.name}</b><small>${p.desc}</small></button>`).join('')}</div>
-        ${nav(last ? 'Bitir' : 'Devam', false)}`;
+      h = `<h2>Kişiliğini seç</h2><p class="obx-sub">Her birinin kendi sesi, rengi ve tavrı var. Sonra Ayarlar'dan değiştirebilirsin.</p>
+        <div class="obx-personas">${ctx.PERSONAS.map(p => `<button class="obx-p ${(ctx.prefs.persona || 0) === p.id ? 'on' : ''}" data-p="${p.id}" style="--qa:${p.a1};--qb:${p.a2}"><span class="obx-pd"></span><span class="obx-pt"><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></span></button>`).join('')}</div>${nav()}`;
+    } else if (s === 'look') {
+      h = `<h2>Görünüm</h2><p class="obx-sub">Lyra'yı kendine göre giydir.</p>
+        <div class="obx-label">Tema</div>
+        <div class="seg obx-seg">${[['device', 'Cihaz'], ['light', 'Açık'], ['dark', 'Koyu']].map(([k, l]) => `<button class="${(ctx.prefs.theme || 'device') === k ? 'on' : ''}" data-theme-ob="${k}">${l}</button>`).join('')}</div>
+        <p class="obx-note">Cihaz seçeneği bilgisayarının ya da telefonunun açık/koyu ayarını izler.</p>${nav()}`;
     } else if (s === 'signin') {
       h = ctx.signedIn()
-        ? `<h3>Giriş yapıldı ✓</h3><p class="muted">Paketin ve kullanım hakların bu cihazda da geçerli.</p>${nav(last ? 'Bitir' : 'Devam', false)}`
-        : `<h3>Google ile giriş yap</h3><p class="muted">Paketin, hakların ve cihazların hesabına bağlanır; telefonda ve bilgisayarda aynı Lyra olur. Şifren Lyra'ya hiç gelmez.</p>
-          <button class="btn wide" data-signin-ob>Google ile giriş yap</button>${nav(last ? 'Bitir' : 'Şimdilik geç', false)}`;
-    } else if (s === 'code') {
-      h = `<h3>Paket kodun var mı?</h3><p class="muted">Sana bir Lyra kodu verildiyse (ör. LYRA-MAX-…) Paketim bölümünden girebilirsin. Kodu kopyalayıp yapıştırmak en kolayı.</p>
-        <button class="btn ghost wide" data-plans>Paketim'i aç</button>${nav(last ? 'Bitir' : 'Devam', false)}`;
-    } else if (s === 'pc') {
-      h = `<h3>Telefonundan bilgisayarına</h3><p class="muted">Aynı Google hesabıyla telefondaki Lyra'ya giriş yaparsan bilgisayarına komut verebilir, ekranını canlı izleyebilirsin. Ayrıntılar Bilgisayar sekmesinde.</p>
-        <button class="btn ghost wide" data-pc>Bilgisayar sekmesini aç</button>${nav(last ? 'Bitir' : 'Devam', false)}`;
+        ? `<h2>Giriş yapıldı ✓</h2><p class="obx-sub">Hakların ve cihazların bu cihazda da geçerli.</p>${nav()}`
+        : `<h2>Hesabına bağlan</h2><p class="obx-sub">Google ile giriş yaparsan telefonda, tablette ve bilgisayarda aynı Lyra olur. Şifren Lyra'ya hiç gelmez.</p>
+          <button class="btn wide obx-google" data-signin-ob>Google ile giriş yap</button>${nav('Şimdilik geç')}`;
+    } else if (s === 'phone') {
+      h = `<h2>Telefonundan bilgisayarına</h2><p class="obx-sub">Telefondaki Lyra'ya aynı Google hesabıyla giriş yap: bilgisayarına uzaktan komut verebilir, ekranını canlı izleyebilirsin.</p>
+        <ul class="obx-list"><li>"Spotify'ı aç", "sesi kıs", "bilgisayarı kilitle"</li><li>"YouTube'da Barış Can kanalının son videosunu aç"</li><li>Canlı izle ile her adımı telefondan gör</li></ul>${nav()}`;
     } else if (s === 'install') {
-      h = `<h3>Ana ekrana ekle</h3><p class="muted">Lyra'yı ana ekrandan açınca gerçek bir uygulama gibi tam ekran çalışır.</p>${installSteps()}${nav('Bitir', false)}`;
+      h = `<h2>Ana ekrana ekle</h2><p class="obx-sub">Lyra'yı ana ekrandan açınca gerçek bir uygulama gibi tam ekran çalışır.</p>${installSteps()}${nav()}`;
+    } else if (s === 'wake') {
+      const n = (ctx.prefs.name || '').trim().split(/\s+/)[0];
+      h = `<div class="obx-title small">${n ? esc(n) + ', hazırız.' : 'Hazırız.'}</div>
+        <p class="obx-sub center">${esc((ctx.PERSONAS[ctx.prefs.persona || 0] || {}).name || 'Lyra')} seni bekliyor.</p>
+        <div class="obx-nav center"><button class="btn obx-go obx-wake" data-wake>Lyra'yı uyandır</button></div>`;
     }
-    box.innerHTML = dots() + h;
-    box.querySelector('[data-next]')?.addEventListener('click', () => {
-      const n = box.querySelector('#obName');
+    card.className = 'obx-card ' + (d >= 0 ? 'enter' : 'enter-r');
+    card.innerHTML = h;
+    void card.offsetWidth; card.classList.add('shown');
+
+    card.querySelector('[data-next]')?.addEventListener('click', () => {
+      const n = card.querySelector('#obxName');
       if (n) { ctx.prefs.name = n.value.trim().slice(0, 40); ctx.savePrefs(); }
-      if (last) finish(); else { i++; render(); }
+      ctx.chime && ctx.chime('tick');
+      go(1);
     });
-    box.querySelector('[data-skip]')?.addEventListener('click', finish);
-    box.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
-      ctx.setPersona(Number(b.dataset.p));
-      box.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b));
+    card.querySelector('[data-back]')?.addEventListener('click', () => go(-1));
+    card.querySelector('[data-wake]')?.addEventListener('click', wake);
+    card.querySelectorAll('[data-honor]').forEach(b => b.addEventListener('click', () => {
+      ctx.prefs.honor = +b.dataset.honor; ctx.savePrefs();
+      card.querySelectorAll('[data-honor]').forEach(x => x.classList.toggle('on', x === b));
     }));
-    box.querySelector('[data-signin-ob]')?.addEventListener('click', () => ctx.signIn(() => render()));
-    box.querySelector('[data-plans]')?.addEventListener('click', () => { finish(); ctx.openPlans(); });
-    box.querySelector('[data-pc]')?.addEventListener('click', () => { finish(); ctx.openPc(); });
-    box.querySelector('[data-copy-url]')?.addEventListener('click', e => copyUrl(e.currentTarget));
-    box.querySelector('#obName')?.addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('[data-next]').click(); });
+    card.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+      const id = Number(b.dataset.p);
+      ctx.pickPersona(id); preview(id);
+      card.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    card.querySelectorAll('[data-theme-ob]').forEach(b => b.addEventListener('click', () => {
+      ctx.setTheme(b.dataset.themeOb);
+      card.querySelectorAll('[data-theme-ob]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    card.querySelector('[data-signin-ob]')?.addEventListener('click', () => ctx.signIn(() => render(0)));
+    card.querySelector('[data-copy-url]')?.addEventListener('click', e => copyUrl(e.currentTarget));
+    const nm = card.querySelector('#obxName');
+    if (nm) { nm.addEventListener('keydown', e => { if (e.key === 'Enter') card.querySelector('[data-next]').click(); }); if (!('ontouchstart' in window)) setTimeout(() => nm.focus(), 300); }
   };
   render();
   return true;

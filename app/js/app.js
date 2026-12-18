@@ -4,6 +4,7 @@ import { md, esc } from './md.js';
 import { chime, Speaker, Live, audioCtx, cine } from './audio.js';
 import { look, sky, Orb, intro, tierShow, personaShow, linkShow, cinematic, CINE } from './visuals.js';
 import { onboarding } from './onboard.js';
+import { initWebAgent, webAgent, ytLatest, ytPlay } from './webagent.js';
 import { initStudio, openStudio, studioIntent } from './studio.js';
 import { initControl, liveWanted, liveCard, routinesCard, renderRoutines, startScheduler, addRoutine, filesDo, stopWatch } from './control.js';
 
@@ -76,7 +77,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.2.0' };
+let appInfo = { version: '7.3.0' };
 let update = null;
 let webUpdate = null;
 
@@ -1366,6 +1367,10 @@ async function agentQuick(task) {
   const t = trLow(task).replace(/^(lyra[,\s]+)?(bilgisayar(ım|ımda|da|ı)?|pc'?(de|mde)?)\s+/, '');
   let m;
   if ((m = t.match(/^google['’]?(da|de)\s+(.+?)\s+(ara|arat)$/))) { await pc('url', { url: 'https://www.google.com/search?q=' + encodeURIComponent(m[2]) }); return `Google'da "${m[2]}" aradım.`; }
+  if (isApp && (m = t.match(/^(?:youtube['’]?(?:da|de)\s+)?(.+?)['’]?(?:nın|nin|nun|nün|ın|in|un|ün)?\s+(?:youtube\s+)?kanal(?:ı|ının|ındaki|ında)\s+(son|en son|en yeni|son yüklediği|en popüler|popüler|en çok izlenen)\s+video(?:su|sunu|yu|yunu)?(?:\s+(?:aç|oynat|izle|başlat|göster))?$/))) {
+    const r = await ytLatest(m[1].trim(), /popüler|çok izlenen/.test(m[2]) ? 'popular' : 'latest').catch(() => null);
+    if (r) return r;
+  }
   if ((m = t.match(/^youtube['’]?(da|de)\s+(.+?)\s+(aç|çal|oynat|ara)$/)) && !/(kanal|son vide|en yeni|ilk|listesi|abone|yorum)/.test(m[2])) { await pc('youtube', { query: m[2] }); return `YouTube'da "${m[2]}" açtım.`; }
   if ((m = t.match(/^(müziği|şarkıyı|videoyu)\s+(durdur|duraklat|devam ettir|başlat)$/))) { await pc('media', { command: 'play_pause' }); return 'Tamam.'; }
   if (/^(sonraki|bir sonraki)\s+(şarkı|şarkıya geç|parça)/.test(t)) { await pc('media', { command: 'next' }); return 'Sonraki parçaya geçtim.'; }
@@ -1392,7 +1397,8 @@ const ROUTE_SYS = `Windows bilgisayar için verilen komutu sınıflandır ve YAL
   Dosya işleri (tek adım): {"do":"files_find","query":"ad parçası ya da boş","types":["pdf"|"resim"|"video"|"muzik"|"belge"|"excel"|"sunum"|"arsiv"|"kurulum"],"days":0,"folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik ya da boş"} | {"do":"files_organize","folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik"} (klasörü türlere göre alt klasörlere düzenler) | {"do":"files_undo"} (son düzenlemeyi geri alır). days yalnızca kullanıcı bir zaman söylediyse ("geçen hafta" → 7, "bugün" → 1), yoksa 0.
 {"mode":"routine","time":"HH:MM","days":[1-7, Pazartesi=1],"task":"zamanı gelince yapılacak iş","name":"kısa ad"} — kullanıcı bir işin her gün/haftanın belli günlerinde/belli saatte TEKRAR yapılmasını istiyorsa (ör. "her sabah 9'da Spotify'ı aç").
 {"mode":"answer","query":"web'de aranacak soru","show":"https://www.google.com/search?q=..."} — komut bir bilgi istiyorsa (hava, kur, haber, maç, bilgi) ve ekranla etkileşim gerekmiyorsa. show: kullanıcı bir siteye/tarayıcıya bakılmasını istediyse göstermek için açılacak adres, yoksa boş.
-{"mode":"agent"} — bir uygulamanın içinde tıklamak, yazmak, form doldurmak, mesaj/e-posta göndermek, bir belgenin içeriğini düzenlemek gibi ekranı kullanmayı gerektiriyorsa ya da emin değilsen.
+{"mode":"web","url":"başlangıç adresi (https://...)","task":"sitede yapılacak iş"} — iş bir web sitesinin İÇİNDE yapılacaksa (sitede gezinmek, arama yapıp sonuca tıklamak, form doldurmak, bir sayfadan bilgi okumak, YouTube/Instagram/Trendyol gibi sitelerde işlem). url mümkün olan en yakın adres olsun (ör. arama sonuç sayfası).
+{"mode":"agent"} — bir masaüstü uygulamasının içinde tıklamak, yazmak, form doldurmak, mesaj/e-posta göndermek, bir belgenin içeriğini düzenlemek gibi ekranı kullanmayı gerektiriyorsa ya da emin değilsen.
 rest: Komutun BİR KISMI bu işlemlerle yapılabiliyor ama kalanı için ekranda tıklamak/yazmak gerekiyorsa, yapılabilen kısmı steps'e koy, kalanını rest alanına kısa bir Türkçe görev olarak yaz (ör. "Edge'i kapat, Claude'u aç ve en üstteki sohbete tıkla" → steps: close_app Edge, open_app Claude; rest: "Claude uygulamasında sol menüdeki en üstteki sohbete tıkla"). Tamamı yapılabiliyorsa rest boş kalsın.
 Önemli: rest boşsa "do" yalnızca istek bu işlemlerle TAMAMEN ve AYNEN yerine geliyorsa. Belirli bir kanalın/kişinin videosunu, "son videoyu", "ilk sonucu", belirli bir şarkıyı/listeyi seçip açmak, bir sitenin içinde gezinmek, tıklamak, giriş yapmak, yazı yazmak gerekiyorsa "agent" seç (ör. "YouTube'da X kanalının son videosunu oynat" → agent; "YouTube'da X şarkısını aç" → do youtube).
 Hiçbir kısmı hızlı işlemle yapılamıyorsa ya da şüphede kalırsan agent seç. Kullanıcının dilini koru.`;
@@ -1452,6 +1458,7 @@ async function agentFast(task, local) {
     const dt = days.length === 7 ? 'her gün' : days.join() === '1,2,3,4,5' ? 'hafta içi her gün' : days.join() === '6,7' ? 'hafta sonları' : 'seçtiğin günlerde';
     return `Rutin kuruldu: ${dt} ${time}'da "${rt.task}". Bilgisayarın açıksa zamanında yapacağım.`;
   }
+  if (rt.mode === 'web' && isApp) return { web: true, url: /^https?:\/\/\S+$/i.test(rt.url || '') ? rt.url : '', task: String(rt.task || task).slice(0, 400) };
   if (rt.mode === 'answer' && rt.query) {
     if (rt.show && /^https?:\/\/\S+$/i.test(rt.show)) pc('url', { url: rt.show }).catch(() => {});
     return (await agentAnswer(rt.query)) || '';
@@ -1488,6 +1495,11 @@ async function runAgent(task, from = 'Bu bilgisayar') {
   invoke('agent_stop_key', { on: true }).catch(() => {});
   const escT = setInterval(() => { if (agent.stop) agent.halt && agent.halt(); pc('agent_esc', {}).then(r => { if (r && r.esc) agent.halt && agent.halt(); }).catch(() => {}); }, 150);
   try {
+   if (handoff && handoff.web) {
+    // web görevi: Lyra tarayıcısında sayfa yapısıyla, ekran fotoğrafsız
+    overlayOn('Görev: ' + task);
+    summary = await Promise.race([webAgent(handoff.task || task, handoff.url), stopP.then(() => 'Görev durduruldu.')]);
+   } else {
     await sleep(300);
     const sc = await pc('agent_screens', {});
     agent.screens = sc.screens || [];
@@ -1508,7 +1520,9 @@ async function runAgent(task, from = 'Bu bilgisayar') {
       if (prev) body.previous_interaction_id = prev;
       if (agent.fast !== false) body.generation_config = { thinking_level: level };
       let j;
-      try { j = await Promise.race([postJson('/agent/step', body), stopP]); }
+      // Google bazen bir adımı çok uzun bekletiyor: 20 sn'de cevap yoksa aynı adımı bir kez yeniden iste
+      const stepCall = () => Promise.race([postJson('/agent/step', body), new Promise((_, rej) => setTimeout(() => rej(new Error('step_timeout')), 20000))]);
+      try { j = await Promise.race([stepCall().catch(e => e && e.message === 'step_timeout' ? stepCall() : Promise.reject(e)), stopP]); }
       catch (e) {
         if (body.generation_config && e instanceof HttpError && e.status === 400) { agent.fast = false; delete body.generation_config; try { j = await postJson('/agent/step', body); } catch (e2) { throw new Error(errText(e2)); } }
         else throw new Error(errText(e));
@@ -1576,6 +1590,9 @@ async function runAgent(task, from = 'Bu bilgisayar') {
       });
       if (step === maxSteps) summary = 'Adım sınırına ulaştım; görev yarım kalmış olabilir.';
     }
+   }
+  } catch (e) {
+    if (!summary) summary = 'Bir sorun çıktı: ' + String(e && e.message || e).slice(0, 120);
   } finally {
     clearInterval(escT);
     agent.running = false;
@@ -2209,8 +2226,13 @@ async function boot() {
     playIntro(prefs.introStyle); introOn = true;
   } else input.focus();
   // ilk açılış rehberi (açılış efektinden sonra)
-  setTimeout(() => onboarding({ modal, prefs, savePrefs, PERSONAS, setPersona, signIn, signedIn, isApp,
-    openPlans: () => openPanel('plans'), openPc: () => openPanel('pc'), done: () => input.focus() }), introOn ? 5200 : 700);
+  setTimeout(() => onboarding({ modal, prefs, savePrefs, PERSONAS, signIn, signedIn, isApp,
+    pickPersona: id => { prefs.persona = id; savePrefs(); applyLook(); chime.play('p' + id, .5); },
+    setTheme: k => { prefs.theme = k; savePrefs(); applyTheme(); },
+    hasHistory: () => chats.length > 0,
+    chime: n => chime.play(n === 'tick' ? 'send' : n, .45),
+    restoreLook: () => { applyLook(); renderAll(); },
+    done: () => input.focus() }), introOn ? 5200 : 700);
   refreshMe();
   relay.start();
   if (!isApp) webPwa();
@@ -2222,6 +2244,26 @@ async function boot() {
   setInterval(() => { if (!app.classList.contains('chatting')) renderHero(); }, 60 * 1000);
 }
 if (isApp) invoke('overlay', { show: false }).catch(() => {});
+// web ajanının yapay zekâ çağrısı: hızlı model, düşük düşünme. Google tarafı bazen bir isteği çok uzun
+// bekletiyor; 12 sn'de cevap gelmezse isteği kesip yeniden dener, sonra hafif modele geçer.
+async function agentGemini(body) {
+  const tries = [['vega', 'gemini-3.8-flash', 12000], ['vega', 'gemini-3.8-flash', 12000], ['lite', 'gemini-3.5-flash-lite', 15000]];
+  let last = '';
+  for (const [lm, model, ms] of tries) {
+    const h = headers(lm, 'low'); delete h['x-lyra-effort'];
+    const ac = new AbortController(); const to = setTimeout(() => ac.abort(), ms);
+    try {
+      const r = await fetch(API + '/gemini/models/' + model + ':generateContent', { method: 'POST', headers: h, body: JSON.stringify(body), signal: ac.signal });
+      if (r.ok) return await r.json();
+      last = String(r.status);
+      if (![429, 500, 503].includes(r.status)) break;
+    } catch (e) { last = 'zaman aşımı'; }
+    finally { clearTimeout(to); }
+    if (agent.stop) break;
+  }
+  throw new Error('Yapay zekâ şu an cevap vermedi (' + last + ').');
+}
+initWebAgent({ pc, gemini: agentGemini, overlay: t => overlayOn(t), ask: q => agentAsk(q), log: t => { agent.log.push(t); renderAgent(); }, stopped: () => !!agent.stop, looksSecret });
 initControl({ pc, runAgent: (t, f) => runAgent(t, f), agent, relay, toast, tier: () => acc.tier || 0, esc: x => esc(String(x ?? '')), remotePc: () => remotePc, remote });
 startScheduler();
 initStudio({ toast, chime, tier: () => acc.tier || 0, spend: m => { try { spend(MODELS.find(x => x.id === m) || MODELS[1]); } catch (e) { /* */ } } });

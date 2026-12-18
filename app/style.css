@@ -736,28 +736,73 @@ textarea#input::placeholder { color: var(--ink3); }
   .side { height: 100%; max-height: 100dvh; }
 }
 
-/* ---------- ilk açılış rehberi ve ana ekrana ekleme ---------- */
-.ob-modal .box { width: min(440px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; }
-.ob h3 { margin: 6px 0 6px; font-size: 21px; text-align: center; }
-.ob > p, .ob .muted { text-align: center; line-height: 1.5; }
-.ob .field { width: 100%; margin: 14px 0 4px; box-sizing: border-box; }
-.ob-nav { justify-content: center; margin-top: 16px; gap: 10px; }
-.ob-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-.ob-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(var(--fgrgb), .18); transition: all .3s var(--ease); }
-.ob-dots i.on { width: 20px; background: var(--a1); }
-.ob-dots i.past { background: rgba(var(--a1rgb), .55); }
-.ob-orb { width: 54px; height: 54px; margin: 4px auto 6px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8 0, var(--a1) 30%, var(--a2) 70%, #0000 72%);
-  box-shadow: 0 0 34px rgba(var(--a1rgb), .55); animation: obPulse 2.6s ease-in-out infinite; }
-.ob-orb.big { width: 64px; height: 64px; }
-@keyframes obPulse { 50% { transform: scale(1.06); box-shadow: 0 0 48px rgba(var(--a1rgb), .75); } }
-.ob-personas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
-.ob-p { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px; border: 1px solid var(--line2);
-  background: rgba(var(--fgrgb), .03); color: var(--ink); cursor: pointer; text-align: center; transition: all .2s var(--ease); }
-.ob-p small { color: var(--ink3); font-size: 11px; line-height: 1.3; }
-.ob-p.on { border-color: var(--pa); background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 22%, transparent), transparent); }
-.ob-pd { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--pa) 45%, var(--pb)); box-shadow: 0 0 16px var(--pa); }
-.ob-steps { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 10px; }
-.ob-steps li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(var(--fgrgb), .04); border: 1px solid var(--line); line-height: 1.4; }
-.ob-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--a1rgb), .14); color: var(--a1); }
-.ob-ic.ob-orb { margin: 0; width: 40px; height: 40px; border-radius: 12px; animation: none; }
+/* ---------- ilk kurulum rehberi (tam ekran, sinematik) ---------- */
+.obx { position: fixed; inset: 0; z-index: 95; --pa: var(--a1); --pb: var(--a2); opacity: 0; transition: opacity .6s var(--ease); }
+.obx.in { opacity: 1; }
+.obx.out { opacity: 0; transition: opacity .8s var(--ease); }
+.obx-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--pa) 22%, transparent), transparent 60%), radial-gradient(ellipse at 20% 90%, color-mix(in srgb, var(--pb) 14%, transparent), transparent 55%), var(--bg); transition: background .8s var(--ease); }
+.obx-wrap { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px; padding: max(28px, env(safe-area-inset-top)) 6vw max(28px, env(safe-area-inset-bottom)); box-sizing: border-box; max-width: 1240px; margin: 0 auto; }
+.obx-side { order: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.obx-main { order: 1; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.obx-orbwrap { position: relative; width: min(42vw, 460px); aspect-ratio: 1; }
+.obx-orb { position: absolute; inset: 0; width: 100%; height: 100%; }
+.obx-halo { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--pa) 45%, transparent), transparent 66%); filter: blur(28px); animation: obxBreath 3.2s ease-in-out infinite; transition: background .6s; }
+@keyframes obxBreath { 50% { transform: scale(1.08); opacity: .85; } }
+.obx-pname { text-align: center; display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.obx-pname b { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: .28em; text-transform: uppercase; color: var(--pa); transition: color .5s; }
+.obx-pname span { color: var(--ink2); font-size: 13.5px; }
+.obx-dots { display: flex; gap: 7px; }
+.obx-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(var(--fgrgb), .16); transition: all .4s var(--ease); }
+.obx-dots i.on { width: 28px; background: var(--pa); box-shadow: 0 0 14px var(--pa); }
+.obx-dots i.past { background: color-mix(in srgb, var(--pa) 60%, transparent); }
+.obx-card { display: flex; flex-direction: column; gap: 12px; max-width: 470px; }
+.obx-card.enter { opacity: 0; transform: translateX(34px) scale(.98); }
+.obx-card.enter-r { opacity: 0; transform: translateX(-34px) scale(.98); }
+.obx-card.shown { opacity: 1; transform: none; transition: opacity .45s var(--ease), transform .55s var(--ease); }
+.obx-card.leave { opacity: 0; transform: translateX(-28px); transition: all .22s ease-in; }
+.obx-card.leave-r { opacity: 0; transform: translateX(28px); transition: all .22s ease-in; }
+.obx-card h2 { font-family: var(--display); margin: 0; font-size: clamp(26px, 3.2vw, 38px); font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+.obx-sub { color: var(--ink2); font-size: 15.5px; line-height: 1.55; margin: 0; }
+.obx-sub.center, .obx-nav.center { text-align: center; justify-content: center; }
+.obx-note { color: var(--ink3); font-size: 12.5px; margin: 0; }
+.obx-label { color: var(--ink2); font-size: 13px; margin-top: 6px; }
+.obx-field { font-size: 17px !important; height: 52px; }
+.obx-seg { margin: 0 !important; align-self: flex-start; }
+.obx-nav { display: flex; gap: 10px; margin-top: 14px; }
+.obx-go { min-width: 150px; height: 46px; font-size: 15px; background: linear-gradient(135deg, var(--pa), var(--pb)) !important; box-shadow: 0 10px 30px color-mix(in srgb, var(--pa) 35%, transparent); transition: background .5s, box-shadow .5s, transform .2s; }
+.obx-go:hover { transform: translateY(-1px); }
+.obx-title { display: flex; justify-content: center; gap: .32em; font-family: var(--display); font-weight: 300; font-size: clamp(54px, 8vw, 96px); letter-spacing: .1em; line-height: 1.1; }
+.obx-title span { opacity: 0; transform: translateY(14px) scale(.9); filter: blur(8px); animation: obxLetter .9s var(--ease) forwards; text-shadow: 0 0 40px color-mix(in srgb, var(--pa) 60%, transparent); }
+.obx-title.small { font-size: clamp(34px, 5vw, 56px); letter-spacing: 0; gap: 0; }
+@keyframes obxLetter { to { opacity: 1; transform: none; filter: none; } }
+.obx.obx-hero .obx-wrap { grid-template-columns: 1fr; justify-items: center; gap: 10px; }
+.obx.obx-hero .obx-side { order: 1; }
+.obx.obx-hero .obx-main { order: 2; align-items: center; }
+.obx.obx-hero .obx-orbwrap { width: min(34vh, 360px); }
+.obx.obx-hero .obx-pname { display: none; }
+.obx-personas { display: flex; flex-direction: column; gap: 10px; }
+.obx-p { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line2); background: rgba(var(--fgrgb), .03); color: var(--ink); cursor: pointer; text-align: left; transition: all .25s var(--ease); }
+.obx-p:hover { border-color: color-mix(in srgb, var(--qa) 50%, transparent); }
+.obx-p.on { border-color: var(--qa); background: linear-gradient(90deg, color-mix(in srgb, var(--qa) 20%, transparent), transparent); box-shadow: 0 0 0 1px var(--qa) inset, 0 10px 30px color-mix(in srgb, var(--qa) 18%, transparent); }
+.obx-pd { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--qa) 45%, var(--qb)); box-shadow: 0 0 18px var(--qa); }
+.obx-pt { display: flex; flex-direction: column; gap: 2px; }
+.obx-pt b { font-size: 16px; letter-spacing: .12em; text-transform: uppercase; }
+.obx-pt small { color: var(--ink2); font-size: 13px; }
+.obx-list { margin: 4px 0 0; padding-left: 18px; color: var(--ink2); line-height: 1.8; }
+.obx-steps { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.obx-steps li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(var(--fgrgb), .04); border: 1px solid var(--line); line-height: 1.4; }
+.obx-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--pa) 16%, transparent); color: var(--pa); }
+.obx-mini { background: radial-gradient(circle at 35% 30%, #fff, var(--pa) 45%, var(--pb)); }
+.obx-boom { position: absolute; left: 50%; top: 40%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; pointer-events: none; opacity: 0; }
+.obx.boom .obx-boom { animation: obxBoom 1.2s var(--ease) forwards; }
+@keyframes obxBoom { 0% { opacity: 1; box-shadow: 0 0 0 0 var(--pa), 0 0 60px 30px #fff; } 100% { opacity: 0; transform: scale(260); box-shadow: 0 0 0 2px var(--pa), 0 0 60px 30px transparent; } }
+@media (max-width: 760px) {
+  .obx-wrap { grid-template-columns: 1fr; align-content: center; gap: 8px; padding: max(20px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); overflow-y: auto; }
+  .obx-side { order: 1; gap: 6px; }
+  .obx-main { order: 2; }
+  .obx-orbwrap { width: min(46vw, 210px); }
+  .obx-pname b { font-size: 17px; }
+  .obx-card h2 { font-size: 26px; }
+  .obx-go { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .obx-title span { animation-duration: .01s; } .obx-halo { animation: none; } }
