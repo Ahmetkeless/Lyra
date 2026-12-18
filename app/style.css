@@ -841,3 +841,12 @@ textarea#input::placeholder { color: var(--ink3); }
   .st-top > :last-child { margin-left: auto; }
 }
 .embed .studio { position: fixed; inset: 0; }
+/* Studio telefonda: tek sütun, yazma alanı üstte ve geniş, boş kahraman alanı yok */
+@media (max-width: 560px) {
+  .st-body { display: flex; flex-direction: column; overflow: auto; }
+  .st-left { max-height: none; flex: none; overflow: visible; }
+  .st-left textarea { min-height: 140px; }
+  .st-stage { flex: none; overflow: visible; padding: 14px 16px; }
+  .st-empty { display: none; }
+  .st-frame { min-height: 72vh; }
+}
