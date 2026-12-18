@@ -909,3 +909,29 @@ textarea#input::placeholder { color: var(--ink3); }
 .menu { transition: opacity .2s ease, transform .34s cubic-bezier(.22, 1.2, .36, 1), filter .25s ease; filter: blur(2px); }
 .pick.open .menu { filter: none; }
 @media (prefers-reduced-motion: reduce) { .menu { transition: opacity .15s; filter: none; } }
+/* Studio sinematik açılış */
+.sti { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; overflow: hidden; background: radial-gradient(900px 600px at 50% 55%, #17120a 0%, #07070c 60%, #030306 100%); cursor: pointer; }
+.sti.out { animation: stiOut .62s cubic-bezier(.6, 0, .2, 1) forwards; }
+@keyframes stiOut { to { opacity: 0; transform: scale(1.06); filter: blur(10px); } }
+.sti-glow { position: absolute; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, rgba(243, 213, 147, .28), rgba(214, 160, 80, .08) 45%, transparent 70%); animation: stiGlow 1.5s ease-out both; }
+@keyframes stiGlow { from { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1.15); opacity: .85; } }
+.sti-dust { position: absolute; inset: 0; }
+.sti-dust i { position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%; background: #f3d593; box-shadow: 0 0 6px #f3d593; opacity: 0; transform: scale(var(--s)); animation: stiDust 1.5s ease-out var(--d) both; }
+@keyframes stiDust { 0% { opacity: 0; translate: 0 10px; } 40% { opacity: .9; } 100% { opacity: 0; translate: 0 -28px; } }
+.sti-mark { position: relative; display: flex; align-items: center; gap: 18px; }
+.sti-orb { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fff 0 6%, #ffe7b0 22%, #e0a64e 55%, #5a3810); box-shadow: 0 0 60px rgba(243, 197, 110, .7); animation: stiOrb 1s cubic-bezier(.2, 1.4, .3, 1) both; }
+@keyframes stiOrb { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.sti-word { display: flex; flex-direction: column; line-height: 1; }
+.sti-word b { font: 700 15px/1 Outfit, sans-serif; letter-spacing: 9px; color: #e8c27a; clip-path: inset(0 100% 0 0); animation: stiWipe .7s cubic-bezier(.6, 0, .2, 1) .25s forwards; }
+.sti-word em { font: 500 54px/1.05 Outfit, sans-serif; font-style: normal; letter-spacing: -.5px; margin-top: 6px;
+  background: linear-gradient(100deg, #8a6a3a 0%, #f7e2b0 30%, #fff 45%, #f3d593 55%, #a07a40 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  clip-path: inset(0 100% 0 0); animation: stiWipe .8s cubic-bezier(.6, 0, .2, 1) .38s forwards, stiShine 1.2s ease-in-out .55s both; }
+@keyframes stiWipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes stiShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sti-line { position: absolute; top: calc(50% + 56px); left: 50%; width: min(360px, 70vw); height: 1px; margin-left: calc(min(360px, 70vw) / -2); background: linear-gradient(90deg, transparent, #e8c27a, transparent); transform: scaleX(0); animation: stiLine .9s cubic-bezier(.6, 0, .2, 1) .55s forwards; }
+@keyframes stiLine { to { transform: scaleX(1); } }
+/* stüdyo perde arkasından hafifçe yaklaşarak gelir */
+.studio.cine.in { animation: stiStage 1.9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes stiStage { 0%, 70% { transform: scale(1.04); filter: blur(6px); } 100% { transform: none; filter: none; } }
+@media (max-width: 560px) { .sti-word em { font-size: 40px; } .sti-orb { width: 44px; height: 44px; } .sti-line { top: calc(50% + 46px); } }
+@media (prefers-reduced-motion: reduce) { .sti { display: none; } .studio.cine.in { animation: none; } }

@@ -601,10 +601,29 @@ export function openStudio(mode, prompt, auto) {
   if (mode && MODES[mode]) S.mode = mode;
   render();
   el.hidden = false;
+  const cine = studioIntro();
+  el.classList.toggle('cine', cine);
   requestAnimationFrame(() => el.classList.add('in'));
   if (prompt) { $('#stPrompt').value = prompt; }
   if (auto && prompt) go();
   else setTimeout(() => $('#stPrompt') && $('#stPrompt').focus(), 60);
+}
+/** Sinematik açılış: altın ışıkla "Lyra Studio" yazısı belirir, ışık süzülür, perde açılır ve stüdyo gelir (~1,5 sn).
+ *  Dokununca ya da bir tuşa basınca hemen geçer; "hareketi azalt" açıksa hiç oynamaz. */
+function studioIntro() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  const old = document.getElementById('stIntro'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'stIntro'; d.className = 'sti'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `<div class="sti-glow"></div><div class="sti-dust">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 61) % 100}%;--d:${(i % 7) * .09}s;--s:${.6 + (i % 4) * .35}"></i>`).join('')}</div>
+    <div class="sti-mark"><span class="sti-orb"></span><div class="sti-word"><b>LYRA</b><em>Studio</em></div></div><div class="sti-line"></div>`;
+  document.body.appendChild(d);
+  let gone = false;
+  const end = () => { if (gone) return; gone = true; d.classList.add('out'); setTimeout(() => d.remove(), 650); removeEventListener('keydown', end, true); };
+  d.addEventListener('pointerdown', end);
+  addEventListener('keydown', end, true);
+  setTimeout(end, 1500);
+  return true;
 }
 function closeStudio() { if (window.LyraAndroid && window.LyraAndroid.close) { window.LyraAndroid.close(); return; } const el = $('#studio'); if (!el) return; el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, 300); if (S.ac) S.ac.abort(); }
 
