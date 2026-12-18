@@ -689,7 +689,8 @@ textarea#input::placeholder { color: var(--ink3); }
 .st-show canvas.leave { opacity: 1; z-index: 1; transition: opacity .9s ease .2s; }
 .st-show-hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, .35); font-size: 12px; z-index: 3; }
 @media (max-width: 860px) { .st-body { grid-template-columns: 1fr; } .st-left { border-right: 0; border-bottom: 1px solid rgba(var(--fgrgb), .07); max-height: 46vh; } .st-modes button { padding: 7px 10px; font-size: 13px; } .st-top { gap: 8px; } }
-.intro-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+.intro-set { border-bottom: 0; padding-bottom: 6px; }
+.intro-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 4px 2px 14px; border-bottom: 1px solid var(--line); }
 .intro-chips .chip { padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--ink2); background: rgba(var(--fgrgb), .045); border: 1px solid rgba(var(--fgrgb), .08); transition: background .2s, color .2s, border-color .2s; }
 .intro-chips .chip:hover { border-color: rgba(232, 194, 122, .45); color: var(--ink); }
 .intro-chips .chip.on { background: linear-gradient(135deg, rgba(243, 213, 147, .95), rgba(214, 160, 80, .95)); color: #17120a; border-color: transparent; }
@@ -891,3 +892,20 @@ textarea#input::placeholder { color: var(--ink3); }
 .eff-stop.on { background: rgba(255, 255, 255, .7); }
 .eff-thumb { width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .eff-fill::after { animation: none; } }
+/* Efor çubuğu hareketi: bırakınca yaylanarak oturur, sürüklerken parmağı birebir izler */
+.eff-fill { transition: width .55s cubic-bezier(.22, 1.25, .36, 1), box-shadow .4s ease, filter .4s ease; }
+.eff-thumb { transition: left .55s cubic-bezier(.22, 1.25, .36, 1), transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .4s ease; will-change: left, transform; }
+.eff-track.drag .eff-fill, .eff-track.drag .eff-thumb, .eff-track.instant .eff-fill, .eff-track.instant .eff-thumb { transition-property: transform, box-shadow, filter; }
+.eff-track.drag .eff-thumb { transform: scale(1.14); }
+.eff-track.drag .eff-fill { filter: brightness(1.12) saturate(1.1); }
+.eff-track:focus-visible { outline: none; }
+.eff-track:focus-visible .eff-thumb { box-shadow: 0 0 0 4px var(--ec) inset, 0 0 0 3px rgba(255, 255, 255, .5), 0 0 28px 6px color-mix(in srgb, var(--ec) 40%, transparent); }
+.eff-stop { transition: background .35s ease, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.eff-stop.on { transform: scaleY(1.15); }
+.eff-labels button b, .eff-labels button small { transition: color .3s ease, font-weight .3s ease; }
+.eff-labels button.on b { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .eff-fill, .eff-thumb, .eff-stop { transition: none !important; } }
+/* Menüler: daha yumuşak açılış (hafif yay), kapanış hızlı ve sessiz */
+.menu { transition: opacity .2s ease, transform .34s cubic-bezier(.22, 1.2, .36, 1), filter .25s ease; filter: blur(2px); }
+.pick.open .menu { filter: none; }
+@media (prefers-reduced-motion: reduce) { .menu { transition: opacity .15s; filter: none; } }

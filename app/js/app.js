@@ -77,7 +77,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.4.0' };
+let appInfo = { version: '7.5.0' };
 let update = null;
 let webUpdate = null;
 
@@ -343,20 +343,44 @@ function renderEffMenu() {
   const auto = isAuto();
   const e = currentEffort();
   const idx = EFFORTS.indexOf(e);
-  const pos = (idx + .5) / EFFORTS.length * 100;
-  const grad = EFFORTS.slice(0, idx + 1).map(x => x.c);
-  $('#effMenu').innerHTML = `
-    <div class="eff-head"><div><b>Çalışma eforu</b><small>${auto ? 'Lyra her mesaja uygun eforu kendisi seçer.' : esc(e.desc)}</small></div>
-      <button class="eff-auto ${auto ? 'on' : ''}" data-effauto>Otomatik</button></div>
-    <div class="eff-track" id="effTrack" style="--ec:${e.c}">
+  const menu = $('#effMenu');
+  // menü zaten kuruluysa yalnızca değişen kısımları güncelle: geçişler yumuşak akar (yeniden çizim zıplatmaz)
+  if (menu.dataset.built === '1' && $('#effTrack')) { effPaint(idx, null); return; }
+  menu.dataset.built = '1';
+  menu.innerHTML = `
+    <div class="eff-head"><div><b>Çalışma eforu</b><small id="effDesc"></small></div>
+      <button class="eff-auto" data-effauto>Otomatik</button></div>
+    <div class="eff-track" id="effTrack" role="slider" tabindex="0" aria-label="Çalışma eforu" aria-valuemin="0" aria-valuemax="${EFFORTS.length - 1}">
       <div class="eff-rail"></div>
-      <div class="eff-fill" style="width:calc(${pos}% - ${50 / EFFORTS.length}%);left:${50 / EFFORTS.length}%;background:linear-gradient(90deg,${grad.length > 1 ? grad.join(',') : grad[0] + ',' + grad[0]})"></div>
-      ${EFFORTS.map((x, i) => `<i class="eff-stop ${i <= idx ? 'on' : ''} ${effUnlocked(x) ? '' : 'lock'}" style="left:${(i + .5) / EFFORTS.length * 100}%;--sc:${x.c}"></i>`).join('')}
-      <span class="eff-thumb" style="left:${pos}%"></span>
+      <div class="eff-fill" id="effFill"></div>
+      ${EFFORTS.map((x, i) => `<i class="eff-stop ${effUnlocked(x) ? '' : 'lock'}" style="left:${(i + .5) / EFFORTS.length * 100}%;--sc:${x.c}"></i>`).join('')}
+      <span class="eff-thumb" id="effThumb"></span>
     </div>
-    <div class="eff-labels">${EFFORTS.map((x, i) => `<button data-eff="${x.id}" class="${i === idx ? 'on' : ''}" style="--sc:${x.c}">${effUnlocked(x) ? '' : '<svg class="lock"><use href="#i-lock"/></svg>'}<b>${x.name}</b><small>${x.x}x</small></button>`).join('')}</div>
+    <div class="eff-labels">${EFFORTS.map(x => `<button data-eff="${x.id}" style="--sc:${x.c}">${effUnlocked(x) ? '' : '<svg class="lock"><use href="#i-lock"/></svg>'}<b>${x.name}</b><small>${x.x}x</small></button>`).join('')}</div>
     <p class="eff-note" id="effNote"></p>
     <p class="muted eff-foot">Efor yalnızca seçili modelin düşünme derinliğini değiştirir. Yüksek 2x, Hyper 4x, Quantum 6x kullanım harcar.</p>`;
+  effPaint(idx, null, true);
+}
+/** Efor çubuğunu yerinde boyar. live: sürüklerken parmağın tam konumu (0-100), null: seçili kademe. */
+function effPaint(idx, live, instant) {
+  const tr = $('#effTrack'); if (!tr) return;
+  const auto = isAuto(), e = EFFORTS[idx] || EFFORTS[0], n = EFFORTS.length;
+  const start = 50 / n, pos = live != null ? Math.max(start, Math.min(100 - start, live)) : (idx + .5) / n * 100;
+  const grad = EFFORTS.slice(0, idx + 1).map(x => x.c);
+  tr.classList.toggle('drag', live != null);
+  tr.classList.toggle('instant', !!instant);
+  tr.style.setProperty('--ec', e.c);
+  tr.setAttribute('aria-valuenow', idx); tr.setAttribute('aria-valuetext', e.name);
+  const f = $('#effFill');
+  f.style.left = start + '%';
+  f.style.width = `calc(${pos}% - ${start}%)`;
+  f.style.background = `linear-gradient(90deg,${grad.length > 1 ? grad.join(',') : grad[0] + ',' + grad[0]})`;
+  $('#effThumb').style.left = pos + '%';
+  tr.querySelectorAll('.eff-stop').forEach((s, i) => s.classList.toggle('on', i <= idx));
+  document.querySelectorAll('#effMenu .eff-labels [data-eff]').forEach((b, i) => b.classList.toggle('on', i === idx));
+  const d = $('#effDesc'); if (d) d.textContent = auto ? 'Lyra her mesaja uygun eforu kendisi seçer.' : e.desc;
+  const a = document.querySelector('#effMenu [data-effauto]'); if (a) a.classList.toggle('on', auto);
+  if (instant) requestAnimationFrame(() => requestAnimationFrame(() => tr.classList.remove('instant')));
 }
 function chooseEffort(i) {
   const x = EFFORTS[i];
@@ -393,11 +417,37 @@ $('#effMenu').addEventListener('click', e => {
   if (e.target.closest('[data-effplans]')) { closeMenus(); openPanel('plans'); }
 });
 (() => {
-  let drag = false;
-  const at = ev => { const t = $('#effTrack'); if (!t) return; const r = t.getBoundingClientRect(); chooseEffort(Math.max(0, Math.min(EFFORTS.length - 1, Math.floor((ev.clientX - r.left) / r.width * EFFORTS.length)))); };
-  $('#effMenu').addEventListener('pointerdown', ev => { if (ev.target.closest('#effTrack')) { drag = true; at(ev); ev.target.setPointerCapture?.(ev.pointerId); } });
-  $('#effMenu').addEventListener('pointermove', ev => { if (drag) at(ev); });
-  addEventListener('pointerup', () => { drag = false; });
+  // Sürükleme: başparmak parmağı akıcı izler, kademe geçerken hafif tık; bırakınca yaylanarak en yakın kademeye oturur
+  let drag = false, lastI = -1;
+  const pct = ev => { const t = $('#effTrack'); const r = t.getBoundingClientRect(); return Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)); };
+  const nearest = p => Math.max(0, Math.min(EFFORTS.length - 1, Math.floor(p / 100 * EFFORTS.length)));
+  const move = ev => {
+    if (!$('#effTrack')) return;
+    const p = pct(ev), i = nearest(p);
+    // kilitli kademeye sürüklenemez: en yüksek açık kademede durur
+    let ok = i; while (ok > 0 && !effUnlocked(EFFORTS[ok])) ok--;
+    const live = ok === i ? p : (ok + .5) / EFFORTS.length * 100;
+    if (ok !== lastI) { lastI = ok; if (lastI >= 0) chime.play('tick', .08); }
+    effPaint(ok, live);
+  };
+  $('#effMenu').addEventListener('pointerdown', ev => {
+    if (!ev.target.closest('#effTrack')) return;
+    drag = true; lastI = EFFORTS.indexOf(currentEffort()); ev.target.setPointerCapture?.(ev.pointerId); move(ev);
+  });
+  $('#effMenu').addEventListener('pointermove', ev => { if (drag) move(ev); });
+  addEventListener('pointerup', ev => {
+    if (!drag) return; drag = false;
+    const t = $('#effTrack'); if (!t) return;
+    const i = nearest(pct(ev));
+    if (!effUnlocked(EFFORTS[i])) { effPaint(EFFORTS.indexOf(currentEffort()), null); chooseEffort(i); return; }
+    chooseEffort(i);
+    effPaint(EFFORTS.indexOf(currentEffort()), null);
+  });
+  // klavye: sol/sağ ok
+  $('#effMenu').addEventListener('keydown', ev => {
+    if (!ev.target.closest('#effTrack') || !/Arrow(Left|Right)/.test(ev.key)) return;
+    ev.preventDefault(); chooseEffort(EFFORTS.indexOf(currentEffort()) + (ev.key === 'ArrowRight' ? 1 : -1));
+  });
 })();
 
 function renderAccount() {

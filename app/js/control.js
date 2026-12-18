@@ -16,23 +16,34 @@ export function liveWanted(ms = 45000) { live.until = Math.max(live.until, Date.
 async function liveLoop() {
   if (!isApp || live.on) return;
   live.on = true;
+  const shot = fast => C.pc('live_shot', fast ? { w: 1280, q: 68, fast: true } : { w: 1600, q: 72 }).catch(() => null);
+  const send = r => {
+    const a = C.agent;
+    // ekran değişmediyse aynı kareyi tekrar gönderme (yine de ara ara gönder: bağlantı canlı kalsın)
+    const same = r && r.jpeg && r.jpeg.length === live.lastLen && r.jpeg.slice(-400) === live.lastTail && Date.now() - live.lastAt < (live.viewers > 0 ? 1000 : 3000);
+    if (r && r.jpeg) { live.lastLen = r.jpeg.length; live.lastTail = r.jpeg.slice(-400); }
+    if (same || !r || !r.jpeg || !C.relay.ws) return;
+    live.lastAt = Date.now();
+    try { C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: !!a.running, task: a.running ? a.last : '', step: a.running ? (a.log[a.log.length - 1] || 'Başlıyor…') : 'Bilgisayar ekranı' })); } catch (e) { /* bir kare kaçabilir */ }
+  };
   try {
+    let inflight = null; // akıcı modda bir kare gönderilirken sıradaki yakalanır (boru hattı)
     while ((C.agent.running || live.viewers > 0 || Date.now() < live.until) && C.relay && C.relay.online) {
       const t0 = Date.now();
-      try {
-        const fast = live.viewers > 0;
-        const r = await C.pc('live_shot', fast ? { w: 1280, q: 62 } : { w: 1600, q: 72 });
-        const a = C.agent;
-        // ekran değişmediyse aynı kareyi tekrar gönderme (her 3 sn'de bir yine de gönder: bağlantı canlı kalsın)
-        const same = r && r.jpeg && r.jpeg.length === live.lastLen && r.jpeg.slice(-400) === live.lastTail && Date.now() - live.lastAt < (fast ? 1000 : 3000);
-        if (r && r.jpeg) { live.lastLen = r.jpeg.length; live.lastTail = r.jpeg.slice(-400); }
-        if (!same) live.lastAt = Date.now();
-        if (!same && r && r.jpeg && C.relay.ws) C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: !!a.running, task: a.running ? a.last : '', step: a.running ? (a.log[a.log.length - 1] || 'Başlıyor…') : 'Bilgisayar ekranı' }));
-      } catch (e) { /* bir kare kaçabilir */ }
-      await sleep(live.viewers > 0 ? Math.max(4, 33 - (Date.now() - t0)) : Math.max(120, 330 - (Date.now() - t0))); // izleyen varsa ~30, yoksa ~3 kare/sn
+      if (live.viewers > 0) {
+        const cur = inflight || shot(true);
+        inflight = shot(true);
+        send(await cur);
+        await sleep(Math.max(0, 30 - (Date.now() - t0)));
+      } else {
+        if (inflight) { send(await inflight); inflight = null; }
+        send(await shot(false));
+        await sleep(Math.max(120, 330 - (Date.now() - t0))); // izleyen yoksa ~3 kare/sn
+      }
     }
+    if (inflight) await inflight;
     // son kare: görev bitti bilgisi
-    try { if (C.relay && C.relay.ws) { const r = await C.pc('live_shot', { w: 1600, q: 72 }); C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: false, step: C.agent.log[C.agent.log.length - 1] || 'Hazır' })); } } catch (e) { /* */ }
+    try { if (C.relay && C.relay.ws) { const r = await shot(false); if (r) C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: false, step: C.agent.log[C.agent.log.length - 1] || 'Hazır' })); } } catch (e) { /* */ }
   } finally { live.on = false; }
 }
 
