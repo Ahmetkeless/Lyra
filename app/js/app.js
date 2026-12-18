@@ -3,6 +3,7 @@ import { API, SITE, isApp, invoke, store, installId, HttpError, getJson, postJso
 import { md, esc } from './md.js';
 import { chime, Speaker, Live, audioCtx, cine } from './audio.js';
 import { look, sky, Orb, intro, tierShow, personaShow, linkShow, cinematic, CINE } from './visuals.js';
+import { onboarding } from './onboard.js';
 import { initStudio, openStudio, studioIntent } from './studio.js';
 import { initControl, liveWanted, liveCard, routinesCard, renderRoutines, startScheduler, addRoutine, filesDo, stopWatch } from './control.js';
 
@@ -21,9 +22,9 @@ const PERSONAS = [
 ];
 const MODELS = [
   { id: 'lite', name: 'Lite', need: 0, base: 1, c: '#7fd6ff', use: 'En az tüketim', desc: 'En hızlı ve en hafif. Kısa sorular.' },
-  { id: 'vega', name: 'Vega', need: 0, base: 2, c: '#3be0c8', use: 'Az tüketim', desc: 'Dengeli. Günlük sohbet ve görseller.' },
-  { id: 'nova', name: 'Nova', need: 1, base: 4, c: '#b48cff', use: 'Orta tüketim', desc: 'Güçlü. Ödev, uzun yazı, kod.' },
-  { id: 'orion', name: 'Orion', need: 3, base: 12, c: '#ffc857', use: 'Yüksek tüketim', desc: 'En güçlü beyin. Zor problemler ve analiz.' },
+  { id: 'vega', name: 'Nova', need: 0, base: 2, c: '#3be0c8', use: 'Az tüketim', desc: 'Dengeli. Günlük sohbet ve görseller.' },
+  { id: 'nova', name: 'Orion', need: 1, base: 4, c: '#b48cff', use: 'Orta tüketim', desc: 'Güçlü. Ödev, uzun yazı, kod.' },
+  { id: 'orion', name: 'Elysium', need: 3, base: 12, c: '#ffc857', use: 'Yüksek tüketim', desc: 'En güçlü beyin. Zor problemler ve analiz.' },
 ];
 const LEVELS = ['minimal', 'low', 'medium', 'high'];
 const LEVEL_NAME = { minimal: 'Hızlı', low: 'Düşük', medium: 'Orta', high: 'Yüksek' };
@@ -75,7 +76,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.1.0' };
+let appInfo = { version: '7.2.0' };
 let update = null;
 let webUpdate = null;
 
@@ -824,6 +825,8 @@ function setBusy(on) {
   autosize();
 }
 
+// Cihazın kendi sesinin adı (ayarlarda görünür)
+function devVoice() { if (isApp) return 'Windows'; const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? 'iPad' : /Mac/.test(u) ? 'Mac' : /Android/.test(u) ? 'Telefon' : 'Cihaz'; }
 // Ses sırası: Gemini sesi → Windows sesi (en son seçenek)
 function winSay(text) {
   try {
@@ -833,7 +836,7 @@ function winSay(text) {
     const u = new SpeechSynthesisUtterance(String(text).replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, ''));
     u.lang = 'tr-TR';
     const v = synth.getVoices().filter(x => /^tr/i.test(x.lang));
-    if (!v.length) { if (!winSay.warned) { winSay.warned = true; toast('Ses şu an kullanılamıyor. Bu bilgisayarda Türkçe Windows sesi yok.', 4500); } return; }
+    if (!v.length) { if (!winSay.warned) { winSay.warned = true; toast(`Ses şu an kullanılamıyor. Bu cihazda Türkçe ${devVoice()} sesi yok.`, 4500); } return; }
     u.voice = v.find(x => /natural|online|neural/i.test(x.name)) || v[0];
     u.onstart = () => { orb.state = 'speaking'; orb.setLevel(.5); };
     u.onend = () => { orb.state = 'idle'; orb.setLevel(0); };
@@ -959,6 +962,8 @@ async function execAction(a, i) {
       case 'open_app': { const r = await pc('open_app', a); return done('i-check', `${r.opened} açıldı.`); }
       case 'close_app': { const r = await pc('close_app', a); return done('i-check', `${r.closed} kapatıldı.`); }
       case 'url': case 'web': case 'youtube':
+        // telefonda/iPhone'da bilgi sorusu: arama kartı yerine doğrudan cevap ver
+        if (!isApp && a.action === 'web') { current.msgs.splice(i, 1); renderThread(); return reply({ search: true, actions: false }); }
         if (!isApp) {
           const href = WEB_LOCAL[a.action](a);
           let opened = null;
@@ -1199,7 +1204,7 @@ const agent = { running: false, stop: false, log: [], last: '', lastAt: 0, fast:
 const AGENT_SYS = `Sen Lyra'sın: kullanıcının Windows bilgisayarını onun yerine, hızlı ve hatasız kullanan bir asistan.
 Çalışma şeklin:
 - Her intent alanını çok kısa ve Türkçe yaz ("Chrome açılıyor", "Arama yazılıyor"); kullanıcı bunları ekranda canlı görüyor.
-- En kısa yolu seç: uygulama için open_app, site ya da arama için open_url. Başlat menüsünde arama yapma.
+- En kısa yolu seç: uygulama açmak için open_app, kapatmak için close_app, site ya da arama için open_url. Bunlar ekrana bakmadan anında çalışır; Başlat menüsünde arama yapma, pencerenin X düğmesine tıklama.
 - Küçük ya da yakın duran hedeflerde, ya da bir tıklama işe yaramadıysa list_elements ile pencerenin düğme/kutu listesini al; sonra click_element veya type_into ile kimliğe göre işlem yap. Bu, koordinatla tıklamaktan daha kesindir.
 - Klavye kısayollarını kullan (ör. adres çubuğu için ctrl+l, yeni sekme ctrl+t, kaydet ctrl+s, pencere değiştir alt+tab).
 - Web'de doğrudan adres kullan: bir YouTube kanalının son videosu için open_url ile https://www.youtube.com/@KANAL/videos aç (kanal adını bilmiyorsan YouTube araması yap), listedeki ilk videoya tıkla ve oynadığını gör. Bir videoyu "oynat" denmişse oynamaya başladığını ekranda doğrula.
@@ -1214,6 +1219,7 @@ const fn_ = (name, description, props, req) => ({ type: 'function', name, descri
 const AGENT_TOOLS = [
   { type: 'computer_use', environment: 'desktop', enable_prompt_injection_detection: true },
   fn_('open_app', 'Windows\'ta bir uygulamayı adıyla açar ya da öne getirir (ör. Chrome, Spotify, WhatsApp, Not Defteri, Word, Excel, Hesap Makinesi).', { name: { type: 'string' } }),
+  fn_('close_app', 'Bir uygulamayı adıyla nazikçe kapatır (pencerelerine kapat der; tarayıcı oturumunu kaydeder, belgeler kaydetmeyi sorar). Ekrana bakmadan, anında çalışır.', { name: { type: 'string' } }),
   fn_('open_url', 'Bir web adresini varsayılan tarayıcıda açar. Google araması için https://www.google.com/search?q=... kullanılabilir.', { url: { type: 'string' } }),
   fn_('list_elements', 'Etkin penceredeki tıklanabilir öğeleri (düğme, kutu, bağlantı, menü) kimlik numaralarıyla listeler.', {}, []),
   fn_('click_element', 'list_elements ile alınan kimliğe göre öğeye tıklar.', { id: { type: 'integer' }, double: { type: 'boolean' }, right: { type: 'boolean' } }, ['id']),
@@ -1295,6 +1301,11 @@ async function agentDo(name, g) {
       if (r && r.error) return { error: r.error + ' — open_url ya da başka bir ad dene' };
       await sleep(1200); break;
     }
+    case 'close_app': {
+      const r = await pc('close_app_soft', { name: String(g.name || '').slice(0, 80) }).catch(e => ({ error: String(e.message || e) }));
+      if (r && r.error) return { error: r.error };
+      await sleep(600); return { ok: true, closed: r.closed };
+    }
     case 'list_elements': {
       const r = await pc('agent_elements', {});
       const items = (r && r.items) || [];
@@ -1334,6 +1345,23 @@ const agentShot = () => invoke('pc_action', { action: 'agent_shot', args: {} });
 
 // Yapay zekâya hiç sormadan anında yapılabilen basit komutlar
 const trLow = t => t.toLocaleLowerCase('tr').replace(/[.!]+$/, '').trim();
+// Bileşik komutu ("X'i kapat, Y'yi aç ve Z'ye tıkla") yapay zekâya sormadan böler: baştaki hızlı
+// parçaları (aç/kapat, ses, medya) hemen yapar, kalanı ekranı kullanan ajana devreder.
+async function agentSplit(task) {
+  const t = trLow(task).replace(/^(lyra[,\s]+)?(bilgisayar(ım|ımda|da|ı)?|pc'?(de|mde)?)\s+/, '');
+  const parts = t.split(/\s*(?:,|;|\bve\b|\bsonra\b|\bardından\b|\bdaha sonra\b)\s+/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const done = []; let i = 0, opened = false;
+  for (; i < parts.length; i++) {
+    const r = await agentQuick(parts[i]);
+    if (!r) break;
+    done.push(r); if (/açıldı/.test(r)) opened = true;
+  }
+  if (!done.length) return null;
+  if (i >= parts.length) return done.join(' ');
+  if (opened) await sleep(1500);
+  return { rest: parts.slice(i).join(' ve '), done: done.join(' ') };
+}
 async function agentQuick(task) {
   const t = trLow(task).replace(/^(lyra[,\s]+)?(bilgisayar(ım|ımda|da|ı)?|pc'?(de|mde)?)\s+/, '');
   let m;
@@ -1345,7 +1373,11 @@ async function agentQuick(task) {
   if ((m = t.match(/^sesi\s+(%|yüzde\s*)?(\d{1,3})\s*(yap|ayarla)?$/))) { await pc('volume', { level: Math.min(100, +m[2]) }); return `Sesi %${Math.min(100, +m[2])} yaptım.`; }
   if (/^sesi\s+(kıs|azalt)/.test(t)) { await pc('volume', { delta: -15 }); return 'Sesi kıstım.'; }
   if (/^sesi\s+(aç|arttır|artır|yükselt)/.test(t)) { await pc('volume', { delta: 15 }); return 'Sesi açtım.'; }
-  if ((m = t.match(/^(.{2,40}?)['’]?(yı|yi|yu|yü|ı|i|u|ü|nı|ni|nu|nü)?\s+(uygulamasını\s+)?(aç|başlat|çalıştır)$/)) && !/\s(ve|sonra)\s/.test(m[1])) {
+  if ((m = t.match(/^(.{2,40}?)['’]?(yı|yi|yu|yü|ı|i|u|ü|nı|ni|nu|nü)?\s+(uygulamasını\s+)?kapat$/)) && !/\s(ve|sonra)\s|,/.test(m[1]) && m[1].split(/\s+/).length <= 3 && !/(menü|sohbet|sekme|dosya|klasör|mesaj|video|kanal|sayfa|buton|düğme)/.test(m[1]) && !/^(bilgisayar|pc|ekran|ses|müzik|şarkı|video|sekme|pencere|lyra|wi-?fi|bluetooth|ışık)/.test(m[1])) {
+    const r = await pc('close_app_soft', { name: m[1] }).catch(() => null);
+    if (r && r.closed) return `${r.closed} kapatıldı.`;
+  }
+  if ((m = t.match(/^(.{2,40}?)['’]?(yı|yi|yu|yü|ı|i|u|ü|nı|ni|nu|nü)?\s+(uygulamasını\s+)?(aç|başlat|çalıştır)$/)) && !/\s(ve|sonra)\s|,/.test(m[1]) && m[1].split(/\s+/).length <= 3 && !/(menü|sohbet|sekme|dosya|klasör|mesaj|video|kanal|sayfa|buton|düğme)/.test(m[1])) {
     const r = await pc('open_app', { name: m[1] }).catch(() => null);
     if (r && r.opened) return `${r.opened} açıldı.`;
   }
@@ -1355,14 +1387,15 @@ async function agentQuick(task) {
 // Hızlı yönlendirici: çoğu komut ekrana bakmadan, 1-2 saniyede yapılır.
 // do = doğrudan işlemler, answer = bilgi sorusu (web aramasıyla cevaplanır), agent = ekranı kullanmak gerekir
 const ROUTE_SYS = `Windows bilgisayar için verilen komutu sınıflandır ve YALNIZCA JSON döndür.
-{"mode":"do","steps":[...],"say":"kısa Türkçe sonuç"} — komut tamamen şu işlemlerle yapılabiliyorsa:
-  {"do":"open_app","name":"Uygulama"} | {"do":"url","url":"https://..."} | {"do":"youtube","query":"..."} (YouTube'da açar/oynatır) | {"do":"music","query":"..."} (şarkı çalar) | {"do":"volume","level":0-100} | {"do":"volume","delta":-20..20} | {"do":"volume","mute":true} | {"do":"media","command":"play_pause|next|previous"} | {"do":"lock"} | {"do":"type","text":"..."} (yalnızca hemen önce açılan Not Defteri, WordPad ya da Word gibi boş bir belgeye yazmak için)
+{"mode":"do","steps":[...],"say":"kısa Türkçe sonuç","rest":""} — komut şu işlemlerle yapılabiliyorsa:
+  {"do":"open_app","name":"Uygulama"} | {"do":"close_app","name":"Uygulama"} (uygulamayı kapatır) | {"do":"url","url":"https://..."} | {"do":"youtube","query":"..."} (YouTube'da açar/oynatır) | {"do":"music","query":"..."} (şarkı çalar) | {"do":"volume","level":0-100} | {"do":"volume","delta":-20..20} | {"do":"volume","mute":true} | {"do":"media","command":"play_pause|next|previous"} | {"do":"lock"} | {"do":"type","text":"..."} (yalnızca hemen önce açılan Not Defteri, WordPad ya da Word gibi boş bir belgeye yazmak için)
   Dosya işleri (tek adım): {"do":"files_find","query":"ad parçası ya da boş","types":["pdf"|"resim"|"video"|"muzik"|"belge"|"excel"|"sunum"|"arsiv"|"kurulum"],"days":0,"folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik ya da boş"} | {"do":"files_organize","folder":"indirilenler|masaustu|belgeler|resimler|videolar|muzik"} (klasörü türlere göre alt klasörlere düzenler) | {"do":"files_undo"} (son düzenlemeyi geri alır). days yalnızca kullanıcı bir zaman söylediyse ("geçen hafta" → 7, "bugün" → 1), yoksa 0.
 {"mode":"routine","time":"HH:MM","days":[1-7, Pazartesi=1],"task":"zamanı gelince yapılacak iş","name":"kısa ad"} — kullanıcı bir işin her gün/haftanın belli günlerinde/belli saatte TEKRAR yapılmasını istiyorsa (ör. "her sabah 9'da Spotify'ı aç").
 {"mode":"answer","query":"web'de aranacak soru","show":"https://www.google.com/search?q=..."} — komut bir bilgi istiyorsa (hava, kur, haber, maç, bilgi) ve ekranla etkileşim gerekmiyorsa. show: kullanıcı bir siteye/tarayıcıya bakılmasını istediyse göstermek için açılacak adres, yoksa boş.
 {"mode":"agent"} — bir uygulamanın içinde tıklamak, yazmak, form doldurmak, mesaj/e-posta göndermek, bir belgenin içeriğini düzenlemek gibi ekranı kullanmayı gerektiriyorsa ya da emin değilsen.
-Önemli: "do" yalnızca istek bu işlemlerle TAMAMEN ve AYNEN yerine geliyorsa. Belirli bir kanalın/kişinin videosunu, "son videoyu", "ilk sonucu", belirli bir şarkıyı/listeyi seçip açmak, bir sitenin içinde gezinmek, tıklamak, giriş yapmak, yazı yazmak gerekiyorsa "agent" seç (ör. "YouTube'da X kanalının son videosunu oynat" → agent; "YouTube'da X şarkısını aç" → do youtube).
-Şüphede kalırsan agent seç. Kullanıcının dilini koru.`;
+rest: Komutun BİR KISMI bu işlemlerle yapılabiliyor ama kalanı için ekranda tıklamak/yazmak gerekiyorsa, yapılabilen kısmı steps'e koy, kalanını rest alanına kısa bir Türkçe görev olarak yaz (ör. "Edge'i kapat, Claude'u aç ve en üstteki sohbete tıkla" → steps: close_app Edge, open_app Claude; rest: "Claude uygulamasında sol menüdeki en üstteki sohbete tıkla"). Tamamı yapılabiliyorsa rest boş kalsın.
+Önemli: rest boşsa "do" yalnızca istek bu işlemlerle TAMAMEN ve AYNEN yerine geliyorsa. Belirli bir kanalın/kişinin videosunu, "son videoyu", "ilk sonucu", belirli bir şarkıyı/listeyi seçip açmak, bir sitenin içinde gezinmek, tıklamak, giriş yapmak, yazı yazmak gerekiyorsa "agent" seç (ör. "YouTube'da X kanalının son videosunu oynat" → agent; "YouTube'da X şarkısını aç" → do youtube).
+Hiçbir kısmı hızlı işlemle yapılamıyorsa ya da şüphede kalırsan agent seç. Kullanıcının dilini koru.`;
 async function agentRoute(task) {
   const h = headers('lite', 'minimal'); delete h['x-lyra-effort'];
   const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 4000);
@@ -1384,13 +1417,19 @@ async function agentAnswer(q) {
 async function agentFast(task, local) {
   const q = await agentQuick(task);
   if (q) return q;
+  const sp = await agentSplit(task).catch(() => null);
+  if (sp) return sp;
   const rt = await agentRoute(task).catch(() => null);
+  if (rt && rt.mode === 'agent' && Array.isArray(rt.steps) && rt.steps.length && rt.rest) rt.mode = 'do'; // hızlı kısım + ekranlı kalan
   if (!rt || rt.mode === 'agent') return '';
   if (rt.mode === 'do' && Array.isArray(rt.steps) && rt.steps.length) {
-    for (const st of rt.steps.slice(0, 5)) {
+    let opened = false;
+    const rest = String(rt.rest || '').trim().slice(0, 400);
+    for (const st of rt.steps.slice(0, 6)) {
       const a = String(st.do || '');
       if (a.startsWith('files_')) return await filesDo(st, local);
-      if (a === 'open_app') await pc('open_app', { name: String(st.name || '').slice(0, 80) });
+      if (a === 'open_app') { await pc('open_app', { name: String(st.name || '').slice(0, 80) }); opened = true; }
+      else if (a === 'close_app') await pc('close_app_soft', { name: String(st.name || '').slice(0, 80) }).catch(() => null);
       else if (a === 'url' && /^https?:\/\/\S+$/i.test(st.url || '')) await pc('url', { url: st.url });
       else if (a === 'youtube') await pc('youtube', { query: String(st.query || '') });
       else if (a === 'music') await pc('music', { query: String(st.query || '') });
@@ -1401,6 +1440,8 @@ async function agentFast(task, local) {
       else return ''; // bilinmeyen işlem: ekranı kullanan ajana bırak
       await sleep(150);
     }
+    // kalan kısım ekranı gerektiriyor: hızlı adımlar bitti, ajan yalnızca kalanını yapar
+    if (rest) { if (opened) await sleep(1500); return { rest, done: rt.steps.map(x => x.do + (x.name ? ' ' + x.name : '')).join(', ') }; }
     return String(rt.say || 'Tamam, yaptım.');
   }
   if (rt.mode === 'routine' && rt.task) {
@@ -1426,9 +1467,11 @@ async function runAgent(task, from = 'Bu bilgisayar') {
   if (agent.last === task && Date.now() - agent.lastAt < 30e3) return 'Bu görev az önce yapıldı.';
   agent.last = task; agent.lastAt = Date.now();
   // 1) basit komutlar ve bilgi soruları: ekran kullanmadan, saniyeler içinde
+  let handoff = null;
   try {
     const q = await agentFast(task, local);
-    if (q) { agent.log.push(q); renderAgent(); if (!local) invoke('notify', { title: 'Lyra', body: q.slice(0, 160) }).catch(() => {}); postJson('/agent/result', { task, summary: q }).catch(() => {}); return q; }
+    if (q && typeof q === 'object') handoff = q;
+    else if (q) { agent.log.push(q); renderAgent(); if (!local) invoke('notify', { title: 'Lyra', body: q.slice(0, 160) }).catch(() => {}); postJson('/agent/result', { task, summary: q }).catch(() => {}); return q; }
   } catch (e) { /* ekranı kullanan ajana bırak */ }
   let start;
   try { start = await postJson('/agent/start', {}); } catch (e) { throw new Error(errText(e)); }
@@ -1453,7 +1496,9 @@ async function runAgent(task, from = 'Bu bilgisayar') {
     let shot = await agentShot();
     lastPng = shot.png;
     let input = [
-      { type: 'text', text: `Görev (${from}): ${task}\n${screensText()} Etkin pencere: ${shot.title || '-'}` },
+      { type: 'text', text: handoff
+        ? `Görev (${from}): ${task}\nŞu adımlar zaten yapıldı: ${handoff.done}. Sen YALNIZCA kalan kısmı yap: ${handoff.rest}\n${screensText()} Etkin pencere: ${shot.title || '-'}`
+        : `Görev (${from}): ${task}\n${screensText()} Etkin pencere: ${shot.title || '-'}` },
       { type: 'image', data: shot.png, mime_type: 'image/png' },
     ];
     for (let step = 1; step <= maxSteps && !summary; step++) {
@@ -1798,12 +1843,12 @@ function plansPanel() {
   const period = store.get('period', 'month');
   // Bu metinler sunucudaki gerçek kurallarla birebir aynıdır (oturum/haftalık sınır, model ve efor kilitleri)
   const feats = {
-    1: ['Modeller: Lite, Vega ve Nova', 'Eforlar: Flash, Orta, Yüksek ve Hyper', 'Oturum her 5 saatte yenilenir · ücretsizin 2,4 katı', 'Haftalık kullanım ücretsizin 3 katından fazla', 'Bir oturumda ~30 Vega ya da ~15 Nova mesajı', 'Günde 3 canlı sohbet · 60 bilgilik hafıza · 3 cihaz'],
-    2: ["Modeller: Lite, Vega ve Nova", "Eforlar: Flash'tan Hyper'a kadar", 'Oturum her 4 saatte yenilenir · ücretsizin 4,4 katı', 'Haftalık kullanım ücretsizin 6,5 katı', 'Bir oturumda ~55 Vega ya da ~27 Nova mesajı', 'Telefondan bilgisayarına komut ver ya da yaz (temel komutlar)', 'Günde 4 canlı sohbet · 100 bilgilik hafıza · 4 cihaz'],
-    3: ['Modeller: dördü de, Orion dahil', 'Eforlar: hepsi, Quantum dahil', 'Oturum her 3 saatte yenilenir · ücretsizin 7 katı', 'Haftalık kullanım ücretsizin 11 katı', 'Bir oturumda ~90 Vega, ~45 Nova ya da ~15 Orion mesajı', 'Bilgisayar kontrolü: ekran görüntüsü, sistem raporu, uygulamalar, uyku, kapatma', 'Günde 6 canlı sohbet · 200 bilgilik hafıza · 4 cihaz', 'Altın tema, orb ve sinematik açılış'],
-    4: ['Modeller ve eforlar: hepsi', 'Oturum her 2 saatte yenilenir · ücretsizin 9 katı', 'Haftalık kullanım ücretsizin 15 katı', 'Bir oturumda ~115 Vega, ~57 Nova ya da ~19 Orion mesajı', 'Tam bilgisayar kontrolü, telefonundan', 'Yeni özelliklere herkesten önce erişim', 'Günde 10 canlı sohbet · 300 bilgilik hafıza · 5 cihaz', 'Obsidyen ve şampanya Ultra kimliği'],
+    1: ['Modeller: Lite, Nova ve Orion', 'Eforlar: Flash, Orta, Yüksek ve Hyper', 'Oturum her 5 saatte yenilenir · ücretsizin 2,4 katı', 'Haftalık kullanım ücretsizin 3 katından fazla', 'Bir oturumda ~30 Nova ya da ~15 Orion mesajı', 'Günde 3 canlı sohbet · 60 bilgilik hafıza · 3 cihaz'],
+    2: ["Modeller: Lite, Nova ve Orion", "Eforlar: Flash'tan Hyper'a kadar", 'Oturum her 4 saatte yenilenir · ücretsizin 4,4 katı', 'Haftalık kullanım ücretsizin 6,5 katı', 'Bir oturumda ~55 Nova ya da ~27 Orion mesajı', 'Telefondan bilgisayarına komut ver ya da yaz (temel komutlar)', 'Günde 4 canlı sohbet · 100 bilgilik hafıza · 4 cihaz'],
+    3: ['Modeller: dördü de, Elysium dahil', 'Eforlar: hepsi, Quantum dahil', 'Oturum her 3 saatte yenilenir · ücretsizin 7 katı', 'Haftalık kullanım ücretsizin 11 katı', 'Bir oturumda ~90 Nova, ~45 Orion ya da ~15 Elysium mesajı', 'Bilgisayar kontrolü: ekran görüntüsü, sistem raporu, uygulamalar, uyku, kapatma', 'Günde 6 canlı sohbet · 200 bilgilik hafıza · 4 cihaz', 'Altın tema, orb ve sinematik açılış'],
+    4: ['Modeller ve eforlar: hepsi', 'Oturum her 2 saatte yenilenir · ücretsizin 9 katı', 'Haftalık kullanım ücretsizin 15 katı', 'Bir oturumda ~115 Nova, ~57 Orion ya da ~19 Elysium mesajı', 'Tam bilgisayar kontrolü, telefonundan', 'Yeni özelliklere herkesten önce erişim', 'Günde 10 canlı sohbet · 300 bilgilik hafıza · 5 cihaz', 'Obsidyen ve şampanya Ultra kimliği'],
   };
-  const tags = { 1: "Her gün yanında. Nova'yla daha derin düşünür.", 2: 'Yoğun iş ve analiz. Lyra bilgisayarına da uzanır.', 3: 'Orion ve Quantum açılır. En zor soruların cevabı burada.', 4: "Zirve. Lyra'nın her gücü, en geniş kullanımla." };
+  const tags = { 1: "Her gün yanında. Orion'la daha derin düşünür.", 2: 'Yoğun iş ve analiz. Lyra bilgisayarına da uzanır.', 3: 'Elysium ve Quantum açılır. En zor soruların cevabı burada.', 4: "Zirve. Lyra'nın her gücü, en geniş kullanımla." };
   const card = t => `<div class="plan ${['', 'pro', 'elit', 'max', 'ultra'][t]} ${acc.tier === t ? 'current' : ''}">${t === 4 ? '<span class="tag">Zirve</span>' : ''}
     <h4>${TIER_NAMES[t].toUpperCase()}</h4><div class="price">${priceOf(t, period)} <span class="muted">/ ${period === 'year' ? 'yıl' : 'ay'}</span></div>
     ${period === 'year' ? `<div class="permo">Aylık ${fmtTL(Math.round(rawPrice(t, 'year') / 12 * 100) / 100)}'ye denk gelir · 2 ay bedava</div>` : ''}
@@ -1814,11 +1859,11 @@ function plansPanel() {
     ? `<div class="card"><div class="row"><span class="avatar">${esc((acc.email || 'L')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(acc.email)}</b><div class="muted">${acc.creator ? '★ Yapımcı · ' : ''}${TIER_NAMES[acc.tier]}${acc.trial ? ' (deneme)' : ''}${acc.tier > 0 && acc.expires && !acc.creator ? ' · ' + Math.max(0, Math.ceil((acc.expires - Date.now()) / 86400000)) + ' gün kaldı' : acc.tier > 0 ? ' · süresiz' : ''}</div></div></div></div>`
     : `<div class="card"><h4>Google ile giriş yap</h4><p style="margin-bottom:12px">Paketini bu bilgisayarda kullanmak için giriş yap. Telefonundaki oturumun açık kalır.</p><button class="btn wide" data-signin>Google ile giriş yap</button></div>`;
   const trial = acc.tier === 0 && !acc.trialUsed
-    ? `<div class="card" style="border-color:rgba(var(--a1rgb),.4)"><h4>3 gün ücretsiz Pro</h4><p style="margin-bottom:12px">Nova'yı ve yüksek hakları 3 gün dene. Her hesapta bir kez.${signedIn() ? '' : ' Önce Google ile giriş yapman istenecek.'}</p><button class="btn wide" data-trial>3 gün ücretsiz dene</button></div>` : '';
+    ? `<div class="card" style="border-color:rgba(var(--a1rgb),.4)"><h4>3 gün ücretsiz Pro</h4><p style="margin-bottom:12px">Orion'u ve yüksek hakları 3 gün dene. Her hesapta bir kez.${signedIn() ? '' : ' Önce Google ile giriş yapman istenecek.'}</p><button class="btn wide" data-trial>3 gün ücretsiz dene</button></div>` : '';
   return `${account}${trial}
     <div class="sec">Paketler</div>
     <div class="seg"><button class="${period === 'month' ? 'on' : ''}" data-period="month">Aylık</button><button class="${period === 'year' ? 'on' : ''}" data-period="year">Yıllık · 2 ay hediye</button></div>
-    <div class="card"><div class="row"><b style="flex:1">Ücretsiz</b><span class="muted">0 TL</span></div><p class="muted" style="margin-top:4px">Lite ve Vega · Flash, Orta ve Yüksek efor · oturum her 8 saatte yenilenir (~12 Vega mesajı) · günde 2 canlı sohbet · 30 bilgilik hafıza · 2 cihaz</p></div>
+    <div class="card"><div class="row"><b style="flex:1">Ücretsiz</b><span class="muted">0 TL</span></div><p class="muted" style="margin-top:4px">Lite ve Nova · Flash, Orta ve Yüksek efor · oturum her 8 saatte yenilenir (~12 Nova mesajı) · günde 2 canlı sohbet · 30 bilgilik hafıza · 2 cihaz</p></div>
     <div class="plans">${card(1)}${card(2)}${card(3)}${card(4)}</div>
     <div class="sec">Kodum var</div>
     <div class="row"><input class="field" id="codeField" placeholder="LYRA-XXXX-XXXX" autocomplete="off" spellcheck="false"><button class="btn" data-redeem>Kullan</button></div>
@@ -1853,8 +1898,8 @@ function settingsPanel() {
   <div class="sec">Ses</div>
   <div class="card" style="padding:4px 14px">
     ${sw('voice', prefs.voice, 'Sesli yanıt', `${p.name} cevapları sesli okur`)}
-    <div class="set"><div class="t"><b>Ses</b><small>Gemini sesi doğal ve akıcıdır; Windows sesi yedektir</small></div>
-      <div class="seg" style="margin:0"><button class="${prefs.engine !== 'windows' ? 'on' : ''}" data-engine="gemini">Gemini</button><button class="${prefs.engine === 'windows' ? 'on' : ''}" data-engine="windows">Windows</button></div></div>
+    <div class="set"><div class="t"><b>Ses</b><small>Gemini sesi doğal ve akıcıdır; ${devVoice()} sesi yedektir</small></div>
+      <div class="seg" style="margin:0"><button class="${prefs.engine !== 'windows' ? 'on' : ''}" data-engine="gemini">Gemini</button><button class="${prefs.engine === 'windows' ? 'on' : ''}" data-engine="windows">${devVoice()}</button></div></div>
     ${sw('sounds', prefs.sounds, 'Arayüz sesleri', 'Lyra tınıları')}
   </div>
   <div class="sec">${isApp ? 'Pencere' : 'Görünüm'}</div>
@@ -2158,10 +2203,14 @@ async function boot() {
   renderThread();
   autosize();
   if (isApp) invoke('ui_ready').catch(() => {});
+  let introOn = false;
   if (prefs.intro && !sessionStorage.getItem('lyra.introShown')) {
     sessionStorage.setItem('lyra.introShown', '1');
-    playIntro(prefs.introStyle);
+    playIntro(prefs.introStyle); introOn = true;
   } else input.focus();
+  // ilk açılış rehberi (açılış efektinden sonra)
+  setTimeout(() => onboarding({ modal, prefs, savePrefs, PERSONAS, setPersona, signIn, signedIn, isApp,
+    openPlans: () => openPanel('plans'), openPc: () => openPanel('pc'), done: () => input.focus() }), introOn ? 5200 : 700);
   refreshMe();
   relay.start();
   if (!isApp) webPwa();

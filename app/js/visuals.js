@@ -230,7 +230,7 @@ export function intro(el, done) {
 }
 
 const TIERS = {
-  1: { name: 'PRO', sub: 'Nova açıldı', c1: '#7aa8ff', c2: '#2be0ff', ms: 2800 },
+  1: { name: 'PRO', sub: 'Orion açıldı', c1: '#7aa8ff', c2: '#2be0ff', ms: 2800 },
   2: { name: 'ELİT', sub: 'Hyper düşünme ve bilgisayar kontrolü açıldı', c1: '#b48cff', c2: '#ff6fd8', ms: 3000 },
   3: { name: 'MAX', sub: 'Kuantum gücü açıldı', c1: '#ffc857', c2: '#ffe9b0', ms: 4200 },
   4: { name: 'ULTRA', sub: 'Zirvedesin. Lyra tamamen senin.', c1: '#ffd98a', c2: '#7fe7ff', c3: '#b48cff', ms: 5000 },
