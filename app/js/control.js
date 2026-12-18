@@ -1,6 +1,6 @@
 // Lyra kontrol merkezi: canlı izleme, rutinler ve dosya asistanı.
 // Bilgisayardaki Lyra ekran karelerini telefona/web'e yollar, rutinleri zamanında çalıştırır.
-import { isApp, invoke, getJson, postJson } from './api.js';
+import { isApp, invoke, getJson, postJson, API, installId, session } from './api.js';
 
 let C = { pc: async () => ({}), runAgent: async () => '', agent: {}, relay: null, toast: () => {}, tier: () => 0, esc: s => s, remotePc: () => null, remote: async () => ({}) };
 export function initControl(c) { C = Object.assign(C, c); }
@@ -8,25 +8,28 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ------------------------------------------------------------------ canlı yayın (bilgisayar tarafı)
-const live = { until: 0, on: false };
+const live = { until: 0, on: false, viewers: 0 };
+/** Sunucu: kac kisi WebSocket ile izliyor. Izleyen varsa ~30 kare/sn akisa gecer. */
+export function setViewers(n) { live.viewers = Math.max(0, n | 0); if (live.viewers) liveWanted(15000); }
 /** Telefon "izle" dedi ya da ajan çalışıyor: saniyede bir küçük kare gönder */
 export function liveWanted(ms = 45000) { live.until = Math.max(live.until, Date.now() + ms); liveLoop(); }
 async function liveLoop() {
   if (!isApp || live.on) return;
   live.on = true;
   try {
-    while ((C.agent.running || Date.now() < live.until) && C.relay && C.relay.online) {
+    while ((C.agent.running || live.viewers > 0 || Date.now() < live.until) && C.relay && C.relay.online) {
       const t0 = Date.now();
       try {
-        const r = await C.pc('live_shot', { w: 1600, q: 72 });
+        const fast = live.viewers > 0;
+        const r = await C.pc('live_shot', fast ? { w: 1280, q: 62 } : { w: 1600, q: 72 });
         const a = C.agent;
         // ekran değişmediyse aynı kareyi tekrar gönderme (her 3 sn'de bir yine de gönder: bağlantı canlı kalsın)
-        const same = r && r.jpeg && r.jpeg.length === live.lastLen && r.jpeg.slice(-400) === live.lastTail && Date.now() - live.lastAt < 3000;
+        const same = r && r.jpeg && r.jpeg.length === live.lastLen && r.jpeg.slice(-400) === live.lastTail && Date.now() - live.lastAt < (fast ? 1000 : 3000);
         if (r && r.jpeg) { live.lastLen = r.jpeg.length; live.lastTail = r.jpeg.slice(-400); }
         if (!same) live.lastAt = Date.now();
         if (!same && r && r.jpeg && C.relay.ws) C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: !!a.running, task: a.running ? a.last : '', step: a.running ? (a.log[a.log.length - 1] || 'Başlıyor…') : 'Bilgisayar ekranı' }));
       } catch (e) { /* bir kare kaçabilir */ }
-      await sleep(Math.max(120, 330 - (Date.now() - t0))); // ~3 kare/sn
+      await sleep(live.viewers > 0 ? Math.max(4, 33 - (Date.now() - t0)) : Math.max(120, 330 - (Date.now() - t0))); // izleyen varsa ~30, yoksa ~3 kare/sn
     }
     // son kare: görev bitti bilgisi
     try { if (C.relay && C.relay.ws) { const r = await C.pc('live_shot', { w: 1600, q: 72 }); C.relay.ws.send(JSON.stringify({ type: 'frame', jpeg: r.jpeg, running: false, step: C.agent.log[C.agent.log.length - 1] || 'Hazır' })); } } catch (e) { /* */ }
@@ -41,12 +44,42 @@ export function liveCard() {
   <div class="live-bar"><span class="live-dot" id="pcLiveDot"></span><span id="pcLiveStep" class="muted">Kapalı</span><span class="grow"></span>
   <button class="btn ghost" id="pcLiveToggle">İzle</button><button class="btn danger" id="pcLiveStop" hidden>Durdur</button></div></div>`;
 }
-export function stopWatch() { clearInterval(watchT); watchT = null; const b = $('#pcLiveToggle'); if (b) b.textContent = 'İzle'; }
+let watchWs = null;
+export function stopWatch() { clearInterval(watchT); watchT = null; if (watchWs) { try { watchWs.close(); } catch (e) { /* */ } watchWs = null; } const b = $('#pcLiveToggle'); if (b) b.textContent = 'İzle'; }
+function showFrame(f) {
+  const scr = $('#pcLiveScreen'), st = $('#pcLiveStep'), dot = $('#pcLiveDot'), stop = $('#pcLiveStop');
+  if (!scr) return stopWatch();
+  let img = scr.querySelector('img');
+  if (!img) { scr.innerHTML = '<img alt="Bilgisayar ekranı">'; img = scr.querySelector('img'); }
+  img.src = 'data:image/jpeg;base64,' + f.jpeg;
+  st.textContent = f.running ? f.step : 'Bilgisayar ekranı';
+  dot.classList.toggle('on', !!f.running);
+  stop.hidden = !f.running;
+}
+/** Akıcı izleme: WebSocket ile ~30 kare/sn. Açılamazsa eski yönteme (saniyede ~3 kare) düşer. */
+function watchWsStart(pcx, fallback) {
+  let ws, got = false;
+  try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/pc/live/ws?to=' + encodeURIComponent(pcx.id) + '&i=' + encodeURIComponent(installId()) + '&s=' + encodeURIComponent(session())); }
+  catch (e) { return fallback(); }
+  watchWs = ws;
+  let pending = null, raf = 0;
+  ws.onmessage = ev => {
+    let o; try { o = JSON.parse(ev.data); } catch (e) { return; }
+    if (o.type !== 'frame' || !o.jpeg) return;
+    got = true; pending = o;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (pending) showFrame(pending); pending = null; });
+  };
+  ws.onclose = () => { if (watchWs === ws) { watchWs = null; if (watchT !== null || !got) fallback(); } };
+  const t = setTimeout(() => { if (!got && watchWs === ws) { try { ws.close(); } catch (e) { /* */ } } }, 6000);
+  ws.onopen = () => { const st = $('#pcLiveStep'); if (st) st.textContent = 'Bağlanıyor…'; };
+  ws.addEventListener('message', () => clearTimeout(t), { once: true });
+}
 async function watch() {
   const pcx = C.remotePc();
   if (!pcx) return C.toast('Çevrimiçi bilgisayar yok.');
   if (watchT) return stopWatch();
   $('#pcLiveToggle').textContent = 'Kapat';
+  if (!watch.noWs) { watchT = -1; watchWsStart(pcx, () => { if (watchT === null) return; watch.noWs = true; watchT = null; watch(); }); return; }
   let ping = 0;
   let busyT = false, lastTs = 0;
   const tick = async () => {

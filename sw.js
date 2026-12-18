@@ -1,5 +1,5 @@
 // Lyra web: her şey önce internetten alınır (her zaman en yeni sürüm), internet yoksa kayıtlı kopya açılır.
-const V = 'lyra-web-1797623006';
+const V = 'lyra-web-1797623958';
 const CORE = ['app.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

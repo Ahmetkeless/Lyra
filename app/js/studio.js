@@ -614,7 +614,7 @@ function render() {
   el.innerHTML = `
   <div class="st-top">
     <div class="st-brand"><span class="st-orb"></span><b>Lyra</b> Studio</div>
-    <div class="st-modes">${Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}" class="${S.mode === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="st-modes">${Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}" class="${S.mode === k ? 'on' : ''}">${v}</button>`).join('')}${isApp ? '<button data-code="1" title="Proje klasöründe kod yazar, çalıştırır, düzeltir">Kod</button>' : ''}</div>
     <button class="icon-btn" data-act="close" aria-label="Kapat"><svg><use href="#i-x"/></svg></button>
   </div>
   <div class="st-body">
@@ -715,6 +715,7 @@ async function onClick(e) {
   const b = e.target.closest('button, [data-slide]');
   if (!b) return;
   const p = S.cur;
+  if (b.dataset.code) { closeStudio(); import('./codeagent.js').then(m => { m.initCode(ctx); m.openCode(); }); return; }
   if (b.dataset.mode) { S.mode = b.dataset.mode; render(); return; }
   if (b.dataset.eff) { if (!effortOk(b.dataset.eff)) return ctx.toast(EFF[b.dataset.eff].need >= 3 ? 'Maksimum efor Max ve Ultra paketlerinde.' : 'Derin efor Pro ve üstü paketlerde.'); S.effort = b.dataset.eff; try { localStorage.setItem('lyra.studioEffort', S.effort); } catch (er) { /* */ } ctx.chime.play('send', .25); const keep = ($('#stPrompt') || {}).value; render(); if (keep && $('#stPrompt')) $('#stPrompt').value = keep; return; }
   if (b.dataset.hint) { $('#stPrompt').value = b.dataset.hint; $('#stPrompt').focus(); return; }
