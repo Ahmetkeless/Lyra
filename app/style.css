@@ -831,3 +831,13 @@ textarea#input::placeholder { color: var(--ink3); }
   .st-effb small { display: none; }
   .st-hints button { padding: 8px 12px; font-size: 13px; }
 }
+/* Studio dar ekran: üst çubuk tek satır, modlar ekrana sığsın */
+@media (max-width: 560px) {
+  .st-top { gap: 8px; padding: 10px 12px; flex-wrap: wrap; }
+  .st-brand { font-size: 16px; }
+  .st-brand b { display: none; }
+  .st-modes { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .st-modes button { flex: 1; padding: 8px 6px; font-size: 13px; white-space: nowrap; }
+  .st-top > :last-child { margin-left: auto; }
+}
+.embed .studio { position: fixed; inset: 0; }
