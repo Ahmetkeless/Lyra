@@ -531,6 +531,11 @@ function probe(code, ms = 3500) {
 // ------------------------------------------------------------------ kaydetme
 const slug = s => (String(s || 'Lyra').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, ' ').slice(0, 50) || 'Lyra');
 async function saveFile(name, bytes, mime) {
+  if (window.LyraAndroid && window.LyraAndroid.saveFile) {
+    let bin = ''; const CH = 0x8000;
+    for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return window.LyraAndroid.saveFile(name, btoa(bin), mime || 'application/octet-stream') || '';
+  }
   if (isApp) {
     let bin = ''; const CH = 0x8000;
     for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
@@ -543,7 +548,7 @@ async function saveFile(name, bytes, mime) {
   return '';
 }
 const enc = s => new TextEncoder().encode(s);
-async function openPath(path) { if (isApp && path) await invoke('pc_action', { action: 'open_path', args: { path } }).catch(() => {}); }
+async function openPath(path) { if (window.LyraAndroid && window.LyraAndroid.open && path) { window.LyraAndroid.open(path); return; } if (isApp && path) await invoke('pc_action', { action: 'open_path', args: { path } }).catch(() => {}); }
 
 // ------------------------------------------------------------------ arayüz
 const S = { mode: 'deck', busy: false, cur: null, slide: 0, ac: null };
@@ -577,7 +582,7 @@ export function openStudio(mode, prompt, auto) {
   if (auto && prompt) go();
   else setTimeout(() => $('#stPrompt') && $('#stPrompt').focus(), 60);
 }
-function closeStudio() { const el = $('#studio'); if (!el) return; el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, 300); if (S.ac) S.ac.abort(); }
+function closeStudio() { if (window.LyraAndroid && window.LyraAndroid.close) { window.LyraAndroid.close(); return; } const el = $('#studio'); if (!el) return; el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, 300); if (S.ac) S.ac.abort(); }
 
 function render() {
   const el = $('#studio');

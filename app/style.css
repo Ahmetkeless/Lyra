@@ -806,3 +806,7 @@ textarea#input::placeholder { color: var(--ink3); }
   .obx-go { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .obx-title span { animation-duration: .01s; } .obx-halo { animation: none; } }
+
+/* Android uygulamasının içindeki Studio */
+.embed .app { visibility: hidden; }
+.embed #studio { padding-top: env(safe-area-inset-top, 0px); }

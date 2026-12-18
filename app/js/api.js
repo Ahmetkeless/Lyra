@@ -9,6 +9,19 @@ export function invoke(cmd, args = {}) {
   return T.core.invoke(cmd, args);
 }
 
+// Android uygulamasının içindeki Studio: hesap bilgisi adresin # kısmıyla gelir (sunucuya gitmez), saklanıp adresten silinir
+(() => {
+  try {
+    const m = location.hash.match(/lyra-auth=([A-Za-z0-9-]{16,64})\.([A-Za-z0-9_\-.~%]+)/);
+    if (m) {
+      localStorage.setItem('lyra.id', JSON.stringify(m[1]));
+      localStorage.setItem('lyra.session', JSON.stringify(decodeURIComponent(m[2])));
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch (e) { /* */ }
+})();
+export const EMBED = new URLSearchParams(location.search).get('embed') || '';
+
 export const store = {
   get(k, d) {
     try { const v = localStorage.getItem('lyra.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }

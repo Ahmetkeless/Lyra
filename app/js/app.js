@@ -1,5 +1,5 @@
 // Lyra Masaüstü — arayüz ve sohbet
-import { API, SITE, isApp, invoke, store, installId, HttpError, getJson, postJson, stream, session, effortRef, headers } from './api.js';
+import { API, SITE, isApp, invoke, store, installId, HttpError, getJson, postJson, stream, session, effortRef, headers, EMBED } from './api.js';
 import { md, esc } from './md.js';
 import { chime, Speaker, Live, audioCtx, cine } from './audio.js';
 import { look, sky, Orb, intro, tierShow, personaShow, linkShow, cinematic, CINE } from './visuals.js';
@@ -77,7 +77,7 @@ let aborter = null;
 let attach = [];         // {kind:'img', data, url} | {kind:'text', text}
 let live = null;
 let tab = 'pc';
-let appInfo = { version: '7.3.0' };
+let appInfo = { version: '7.3.1' };
 let update = null;
 let webUpdate = null;
 
@@ -1368,7 +1368,8 @@ async function agentQuick(task) {
   let m;
   if ((m = t.match(/^google['’]?(da|de)\s+(.+?)\s+(ara|arat)$/))) { await pc('url', { url: 'https://www.google.com/search?q=' + encodeURIComponent(m[2]) }); return `Google'da "${m[2]}" aradım.`; }
   if (isApp && (m = t.match(/^(?:youtube['’]?(?:da|de)\s+)?(.+?)['’]?(?:nın|nin|nun|nün|ın|in|un|ün)?\s+(?:youtube\s+)?kanal(?:ı|ının|ındaki|ında)\s+(son|en son|en yeni|son yüklediği|en popüler|popüler|en çok izlenen)\s+video(?:su|sunu|yu|yunu)?(?:\s+(?:aç|oynat|izle|başlat|göster))?$/))) {
-    const r = await ytLatest(m[1].trim(), /popüler|çok izlenen/.test(m[2]) ? 'popular' : 'latest').catch(() => null);
+    let r = null;
+    try { r = await ytLatest(m[1].trim(), /popüler|çok izlenen/.test(m[2]) ? 'popular' : 'latest'); } catch (e) { /* ajana bırak */ } finally { frameOff(); }
     if (r) return r;
   }
   if ((m = t.match(/^youtube['’]?(da|de)\s+(.+?)\s+(aç|çal|oynat|ara)$/)) && !/(kanal|son vide|en yeni|ilk|listesi|abone|yorum)/.test(m[2])) { await pc('youtube', { query: m[2] }); return `YouTube'da "${m[2]}" açtım.`; }
@@ -1919,6 +1920,9 @@ function settingsPanel() {
       <div class="seg" style="margin:0"><button class="${prefs.engine !== 'windows' ? 'on' : ''}" data-engine="gemini">Gemini</button><button class="${prefs.engine === 'windows' ? 'on' : ''}" data-engine="windows">${devVoice()}</button></div></div>
     ${sw('sounds', prefs.sounds, 'Arayüz sesleri', 'Lyra tınıları')}
   </div>
+  ${isApp ? `<div class="sec">Lyra tarayıcısı</div>
+  <div class="card"><p class="muted" style="margin-bottom:10px">Lyra web görevlerini kendi tarayıcı penceresinde yapar. Sitelere orada bir kez giriş yaparsan oturum kalıcı olur.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" data-lbrowse="https://accounts.google.com/">Google hesabına giriş yap</button><button class="btn ghost" data-lbrowse="https://www.youtube.com/">YouTube</button><button class="btn ghost" data-lbrowse="https://www.instagram.com/">Instagram</button><button class="btn ghost" data-lbrowse="https://web.whatsapp.com/">WhatsApp Web</button></div></div>` : ''}
   <div class="sec">${isApp ? 'Pencere' : 'Görünüm'}</div>
   <div class="card" style="padding:4px 14px">
     ${isApp ? sw('autostart', false, 'Windows açılınca başlat', 'Saatin yanında sessizce hazır bekler') : ''}
@@ -2220,6 +2224,7 @@ async function boot() {
   renderThread();
   autosize();
   if (isApp) invoke('ui_ready').catch(() => {});
+  if (EMBED === 'studio') { const q = new URLSearchParams(location.search); document.documentElement.classList.add('embed'); refreshMe(); openStudio(q.get('mode') || undefined, q.get('q') || undefined, !!q.get('q')); return; }
   let introOn = false;
   if (prefs.intro && !sessionStorage.getItem('lyra.introShown')) {
     sessionStorage.setItem('lyra.introShown', '1');
@@ -2246,6 +2251,10 @@ async function boot() {
 if (isApp) invoke('overlay', { show: false }).catch(() => {});
 // web ajanının yapay zekâ çağrısı: hızlı model, düşük düşünme. Google tarafı bazen bir isteği çok uzun
 // bekletiyor; 12 sn'de cevap gelmezse isteği kesip yeniden dener, sonra hafif modele geçer.
+document.addEventListener('click', e => { const b = e.target.closest('[data-lbrowse]'); if (b) pc('web_open', { url: b.dataset.lbrowse }).catch(err => toast(errText(err))); });
+// kontrol çerçevesi: hazır becerilerde (YouTube gibi) de görünsün
+const frameOn = t => invoke('overlay', { show: true, text: String(t || '').slice(0, 90) }).catch(() => {});
+const frameOff = () => { invoke('overlay', { show: false }).catch(() => {}); setTimeout(() => invoke('overlay', { show: false }).catch(() => {}), 800); };
 async function agentGemini(body) {
   const tries = [['vega', 'gemini-3.8-flash', 12000], ['vega', 'gemini-3.8-flash', 12000], ['lite', 'gemini-3.5-flash-lite', 15000]];
   let last = '';
@@ -2263,7 +2272,7 @@ async function agentGemini(body) {
   }
   throw new Error('Yapay zekâ şu an cevap vermedi (' + last + ').');
 }
-initWebAgent({ pc, gemini: agentGemini, overlay: t => overlayOn(t), ask: q => agentAsk(q), log: t => { agent.log.push(t); renderAgent(); }, stopped: () => !!agent.stop, looksSecret });
+initWebAgent({ pc, gemini: agentGemini, overlay: t => (agent.running ? overlayOn(t) : frameOn(t)), ask: q => agentAsk(q), log: t => { agent.log.push(t); renderAgent(); }, stopped: () => !!agent.stop, looksSecret });
 initControl({ pc, runAgent: (t, f) => runAgent(t, f), agent, relay, toast, tier: () => acc.tier || 0, esc: x => esc(String(x ?? '')), remotePc: () => remotePc, remote });
 startScheduler();
 initStudio({ toast, chime, tier: () => acc.tier || 0, spend: m => { try { spend(MODELS.find(x => x.id === m) || MODELS[1]); } catch (e) { /* */ } } });
