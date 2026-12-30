@@ -1,320 +1,523 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lyra · Türkçe konuşan kişisel asistan</title>
-<meta name="description" content="Lyra, Türkçe ve İngilizce konuşan kişisel yapay zekâ asistanı. Samsung ve Android için indir, Windows'a kur, iPhone'da tarayıcıdan aç.">
-<meta name="theme-color" content="#0e0b1a">
+<meta name="description" content="Lyra, Türkçe konuşan kişisel yapay zekâ asistanı. Android ve Windows'a indir, iPhone'da tarayıcıdan aç.">
+<meta name="theme-color" content="#08070b">
+<link rel="canonical" href="https://ahmetkeless.github.io/Lyra/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://ahmetkeless.github.io/Lyra/">
 <meta property="og:title" content="Lyra · Türkçe konuşan kişisel asistan">
-<meta property="og:description" content="Sor, söyle, Lyra halletsin. Samsung için ücretsiz indir, iPhone'da tarayıcıdan aç.">
+<meta property="og:description" content="Sor, söyle, Lyra halletsin. Android, Windows ve tarayıcıda.">
 <meta property="og:image" content="https://ahmetkeless.github.io/Lyra/icon-512.png">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Onest:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="preload" href="app/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(app/fonts/manrope-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(app/fonts/manrope-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(app/fonts/outfit-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(app/fonts/outfit-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Lyra: gece gökyüzü, tek ışık kaynağı küre. --a sahneyle değişir. Kaydırma iki sahneyi sürer: küre ve ekranın telefona inmesi. */
+@property --s1{syntax:'<color>';inherits:true;initial-value:#28416e}@property --s2{syntax:'<color>';inherits:true;initial-value:#e0a07a}@property --sc{syntax:'<color>';inherits:true;initial-value:#ffdf9e}@property --p{syntax:'<color>';inherits:true;initial-value:#2ba8ff}@property --q{syntax:'<color>';inherits:true;initial-value:#2bffd9}
+@property --a{syntax:'<color>';inherits:true;initial-value:#ecc062}
+:root{color-scheme:dark;--a:#ecc062;--bg:#08070b;--up:#121017;--line:#2b2731;--ink:#f6f2ea;--soft:#b9b3bd;transition:--a .7s ease}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Manrope,sans-serif;font-weight:500;line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(38px,6.4vw,76px)}h3{font-size:clamp(23px,2.4vw,30px);line-height:1.15}p{margin:0}
+.band{padding:clamp(84px,12vw,168px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.lead{color:var(--soft);font-size:clamp(18px,1.9vw,22px);line-height:1.5;max-width:56ch;margin-top:20px}
+.mid{text-align:center}.mid .lead{margin-inline:auto}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:26px;background:var(--a);color:#15100a;font-weight:700;text-decoration:none;border:0}
+.btn.q{background:#08070b99;color:var(--ink);box-shadow:inset 0 0 0 1px #6a6273}
+.btn:hover{filter:brightness(1.1)}
+.pill{display:flex;flex-wrap:wrap;gap:8px}.pill button{min-height:46px;padding:0 20px;border-radius:23px;border:1px solid #443d4c;background:none;font-size:16px}
+.pill [aria-pressed=true]{background:var(--ink);color:#121017;border-color:var(--ink);font-weight:600}
+.note{color:#a29ba8;font-size:14px;margin-top:22px}.pk{color:var(--a);font-size:15px;font-weight:600;margin-top:12px}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+@supports(animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.band h2,.band .lead{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+.tiles article,.facts>div,.prom>div,#plans article{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+.rail .v>svg{animation:pop linear both;animation-timeline:view(inline)}}}
+@keyframes rise{from{opacity:.3;transform:translateY(60px) scale(.94)}}@keyframes lift{from{opacity:.4;transform:translateY(70px) scale(.93)}}@keyframes pop{0%{transform:scale(.72) rotate(5deg)}45%,60%{transform:none}100%{transform:scale(.8) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-<header class="bar" id="bar">
-  <div class="wrap bar-in">
-    <a class="brand" href="#top" aria-label="Lyra"><span class="brand-dot" aria-hidden="true"></span>Lyra</a>
-    <nav class="nav" aria-label="Bölümler">
-      <a href="#konus" data-i18n="nav.talk">Konuş</a>
-      <a href="#kisilikler" data-i18n="nav.personas">Kişilikler</a>
-      <a href="#ozellikler" data-i18n="nav.features">Özellikler</a>
-      <a href="#paketler" data-i18n="nav.plans">Paketler</a>
-      <a href="#sss" data-i18n="nav.faq">SSS</a>
-    </nav>
-    <div class="bar-end">
-      <button class="lang" type="button" id="lang" aria-label="Language">EN</button>
-      <a class="btn btn-sm" href="#indir" data-i18n="nav.download">İndir</a>
-    </div>
-  </div>
-</header>
+<style>
+.nav{position:sticky;top:0;z-index:9;background:#08070be6;border-bottom:1px solid #ffffff14;padding:0 max(5vw,16px)}
+.nav .in{display:flex;align-items:center;gap:26px;height:58px}
+.nav b{font:500 22px Outfit,sans-serif;margin-right:auto}
+.nav a{text-decoration:none;color:var(--soft);font-size:15px;padding:12px 0}.nav a:hover{color:var(--ink)}
+.nav .get{color:#15100a;background:var(--a);font-weight:700;padding:7px 18px;border-radius:20px}.nav .get:hover{color:#15100a}
+@media(max-width:820px){.nav a:not(.get){display:none}}
+</style>
+<header class="nav"><div class="in"><b>Lyra</b><a href="#konus">Konuş</a><a href="#bilgisayar">Bilgisayarım</a><a href="#studio">Studio</a><a href="#komutlar">Komutlar</a><a href="#veriler">Verilerin</a><a href="#paketler">Paketler</a><a class="get" href="#indir">İndir</a></div></header>
 
-<main id="top">
+<style>
+.stage{position:relative;overflow:clip}
+.skyw{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.skyw canvas{position:absolute;inset:0;width:100%;height:100%}
+.skyw::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,#08070bd0 70%,#08070b)}
+.hero h1 span{display:block;animation:in 1.1s .15s cubic-bezier(.2,.8,.2,1) both}.hero h1 span+span{animation-delay:.32s}.hero p,.hero .acts{animation:in 1s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(46px) scale(.96)}}
+.pan{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 max(5vw,16px) clamp(40px,8vh,84px)}
+.hero{margin-top:-100vh;margin-top:-100svh}
+.hero h1{font-size:clamp(48px,min(9.4vw,13.4vh),124px);line-height:.95}
+.hero p{text-shadow:0 0 14px #08070b,0 0 28px #08070b;max-width:44ch;margin:22px 0 28px;color:#ddd7df;font-size:clamp(18px,1.8vw,21px)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.per h2{font-size:clamp(76px,min(17vw,20vh),200px);line-height:.9}
+.per h3{margin-top:14px;font-weight:400;color:#ddd7df}
+.per p,.per h3{text-shadow:0 0 14px #08070b,0 0 30px #08070b}.per p{max-width:44ch;margin-top:20px;font-size:clamp(18px,1.9vw,22px);line-height:1.45}
+</style>
+<div class="stage" id="stage"><div class="skyw" id="skyw" aria-hidden="true"><canvas id="gl"></canvas><canvas id="sky"></canvas></div>
+<section class="pan hero"><h1><span>Sor. Söyle.</span><span>Lyra halletsin.</span></h1><p>Türkçe konuşan kişisel asistanın. Telefonunda cevap verir, işini yapar, bilgisayarını yönetir.</p><div class="acts"><a class="btn" id="main" href="#indir">Lyra'yı indir</a><a class="btn q" href="#konus">Nasıl konuşuyor?</a></div></section>
+<section class="pan per"><h2>Dinler</h2><h3>Cümleyi sen kur, gerisini o anlar.</h3><p>"Yarın yedide uyandır, öğleden sonra dişçiye gideceğimi de hatırlat."</p></section>
+<section class="pan per"><h2>Görür</h2><h3>Kamerayı çevirmen yeter.</h3><p>"Bu faturanın son ödeme günü ne zaman?"</p></section>
+<section class="pan per"><h2>Yapar</h2><h3>Telefonunda da, masandaki bilgisayarda da.</h3><p>"Bilgisayarda Spotify'ı aç, sesi yüzde otuza indir."</p></section>
+</div>
 
-<!-- 1. HERO: orb buyuk baslar, kaydirdikca kuculur, yazi yukari cekilir -->
-<section class="scene scene-hero" data-scene="hero" style="--h:180vh">
-  <div class="pin">
-    <canvas class="orb" id="orbHero" aria-hidden="true"></canvas>
-    <div class="hero-copy">
-      <p class="kicker" data-i18n="hero.kicker">Türkçe konuşan kişisel asistan</p>
-      <h1 class="hero-title"><span data-i18n="hero.t1">Sor.</span> <span data-i18n="hero.t2">Söyle.</span> <span class="accent" data-i18n="hero.t3">Lyra halletsin.</span></h1>
-      <div class="cta">
-        <a class="btn btn-big" id="ctaMain" href="#indir">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
-          <span><b id="ctaMainLabel" data-i18n="cta.android">Samsung için indir</b><small id="ctaMainMeta" data-i18n="cta.free">Ücretsiz · Android</small></span>
-        </a>
-        <a class="btn btn-ghost" id="ctaAlt" href="#iphone" data-i18n="cta.iphone">iPhone'da kullan</a>
-      </div>
-    </div>
-    <div class="scroll-hint" aria-hidden="true"><span></span></div>
-  </div>
-</section>
+<style>
+.say p{font:500 clamp(30px,5vw,60px)/1.18 Outfit,sans-serif;letter-spacing:-.02em;max-width:21em;margin:auto;color:#7d7685}
+.say span{transition:color .35s}.say .on{color:var(--ink)}
+</style>
+<section class="band say"><p id="say">Lyra bir uygulama gibi değil, yanında biri gibi çalışır. Ne dediğini anlar. Gerekirse internete bakar. Kısa ve net cevap verir. Sonra işi yapar: alarmı kurar, mesajı hazırlar, sunumu çizer, masandaki bilgisayarı açar.</p></section>
 
-<!-- 2. MANIFESTO: kelimeler kaydirdikca yanar -->
-<section class="scene scene-words" data-scene="words" style="--h:220vh">
-  <div class="pin">
-    <p class="words wrap" id="words" data-i18n="words">Lyra bir uygulama gibi değil, yanında biri gibi çalışır. Ne dediğini anlar, gerekirse internette arar, kısa ve net cevap verir, sonra sesli okur. Türkçe düşünür, İngilizce de konuşur.</p>
-  </div>
-</section>
+<style>
+.talk{background:radial-gradient(60% 55% at 82% 62%,color-mix(in srgb,var(--a) 24%,transparent),transparent),var(--up)}
+.talk .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(32px,7vw,100px);align-items:center;margin-top:48px}
+.asks{display:grid;margin-top:26px;border-top:1px solid var(--line)}
+.asks button{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:17px 0;font:400 clamp(19px,2.2vw,25px)/1.3 Outfit,sans-serif;color:var(--soft)}
+.asks button:hover,.asks [aria-pressed=true]{color:var(--ink)}.asks [aria-pressed=true]{box-shadow:inset 0 -2px var(--a)}
+.phone{box-shadow:0 50px 110px -30px color-mix(in srgb,var(--a) 45%,transparent);background:radial-gradient(90% 40% at 50% 0,color-mix(in srgb,var(--a) 20%,#050407),#050407);border:9px solid #2a2530;border-radius:46px;padding:22px 18px 18px;height:500px;display:flex;flex-direction:column}
+.phone header{display:flex;justify-content:space-between;font:500 17px Outfit,sans-serif;padding:0 6px 14px}
+.phone header i{width:12px;height:12px;border-radius:50%;background:var(--a);align-self:center}
+#chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding-bottom:16px;overflow:hidden}
+#chat p{max-width:88%;padding:12px 16px;border-radius:20px;line-height:1.45;font-size:16px;flex:none}
+#chat .new{animation:up .45s both}#chat .new.ly{animation-delay:.35s}
+#chat .me{align-self:flex-end;background:#2a2531}#chat .ly{padding-left:4px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.box{border:1px solid #38323f;border-radius:26px;padding:12px 18px;color:#a29ba8;font-size:15px}
+@media(max-width:820px){.talk .g{grid-template-columns:minmax(0,1fr)}.phone{width:100%;max-width:400px;margin:auto}}
+</style>
+<section class="band talk" id="konus"><div class="in"><h2>Arkadaşına söyler gibi söyle.</h2><p class="lead">Ezberlenecek komut yok. Bir cümleye dokun, cevabı telefonda gör.</p>
+<div class="g"><div><div class="asks" id="asks"></div><p class="note">Örnek konuşmalar. Gerçek cevaplar o anki bilgiye göre değişir.</p></div>
+<div class="phone" aria-live="polite"><header><span>Lyra</span><i></i></header><div id="chat"></div><div class="box">Lyra'ya yaz ya da konuş</div></div></div></div></section>
 
-<!-- 3. KONUS: sabit telefon, mesajlar sirayla gelir -->
-<section class="scene scene-talk" id="konus" data-scene="talk" style="--h:420vh">
-  <div class="pin">
-    <div class="wrap talk-grid">
-      <div class="talk-captions">
-        <div class="cap" data-at="0"><h2 data-i18n="talk.c1.t">Canlı bilgi.</h2><p data-i18n="talk.c1.d">Kur, altın, kripto, hava, haber. Cevabı o an internetten alır, uydurmaz.</p></div>
-        <div class="cap" data-at="1"><h2 data-i18n="talk.c2.t">İşini yapar.</h2><p data-i18n="talk.c2.d">Alarm kurar, hatırlatır, takvime ekler, not alır. Sen sadece söylersin.</p></div>
-        <div class="cap" data-at="2"><h2 data-i18n="talk.c3.t">Arar, yazar.</h2><p data-i18n="talk.c3.d">Kişilerinden birini arar, SMS ya da WhatsApp mesajını hazırlar.</p></div>
-        <div class="cap" data-at="3"><h2 data-i18n="talk.c4.t">Görür.</h2><p data-i18n="talk.c4.d">Kamerayı çevir; faturayı okusun, bitkiyi tanısın, ödevdeki soruyu açıklasın.</p></div>
-      </div>
-      <div class="phone" aria-hidden="true">
-        <div class="phone-screen">
-          <div class="ph-top"><span class="ph-name" id="phName">ATLAS</span><span class="ph-live"></span></div>
-          <canvas class="ph-orb" id="orbPhone"></canvas>
-          <div class="chat" id="chat"></div>
-          <div class="ph-input"><span data-i18n="phone.input">Lyra'ya yaz ya da konuş</span><i></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  </div>
-</section>
+<style>
+.pc{height:290vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;--k:0}
+.pin h2{position:absolute;left:16px;right:16px;top:clamp(84px,12vh,130px);text-align:center;z-index:2}
+.pin h2.b{opacity:var(--b,0)}.pin h2.a{opacity:var(--t,1)}
+.scr{width:min(90vw,110vh,1240px);aspect-ratio:16/9;position:relative;margin-top:17vh;transform:perspective(1500px) rotateX(calc(var(--r,0)*1deg)) rotateZ(calc(var(--r,0)*-.16deg)) scale(var(--s,1))}
+.halo{position:absolute;inset:-38% -30%;background:radial-gradient(closest-side,#6a5bd0a0,#b0567052 45%,transparent)}
+.shine{position:absolute;inset:0;overflow:hidden;border-radius:1.6%}.shine::after{content:'';position:absolute;top:-20%;bottom:-20%;width:34%;left:calc(var(--z,0)*190% - 50%);background:linear-gradient(90deg,transparent,#ffffff3d,transparent);transform:skewX(-18deg)}
+.scr svg{position:absolute;inset:0;width:100%;height:100%;border-radius:1.6%}
+.lap,.hand{position:absolute;pointer-events:none}
+.lap{inset:-1.6%;border-radius:2.2%;background:#2d2834;opacity:var(--t,1)}
+.lap::after{content:'';position:absolute;left:-7%;right:-7%;top:100%;height:4.5%;background:#3b3543;border-radius:0 0 40% 40%/0 0 100% 100%}
+.hand{inset:-5% -9%;border-radius:9%/16%;background:#050407;border:clamp(4px,.7vw,9px) solid #4a4353;opacity:var(--b,0)}
+.cap{position:absolute;bottom:clamp(30px,7vh,70px);left:16px;right:16px;text-align:center;color:#d6d0d8;opacity:var(--b,0);font-size:clamp(17px,1.8vw,21px);max-width:46ch;margin:auto}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 40px}
+.facts p:not(.pk){color:var(--soft);margin-top:10px;font-size:16px}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media (prefers-reduced-motion:reduce){.pc{height:auto}}
+</style>
+<section id="bilgisayar"><div class="pc" id="pc"><div class="pin" id="pin"><h2 class="a">Masandaki ekran.</h2><h2 class="b" aria-hidden="true">Artık cebinde.</h2>
+<div class="scr"><div class="halo"></div><div class="lap"></div><div class="hand"></div><svg viewBox="0 0 960 540" role="img" aria-label="Windows masaüstü: açık bir belge, müzik çalar ve Lyra"><defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#223a63"/><stop offset=".55" stop-color="#3c3566"/><stop offset="1" stop-color="#8a4f5e"/></linearGradient></defs><rect width="960" height="540" fill="url(#w)"/><path d="M0 400q180-120 380-40t580-90v270H0z" fill="#1b2343" opacity=".75"/><path d="M0 470q260-110 520-30t440-40v140H0z" fill="#121833" opacity=".9"/>
+<rect x="70" y="58" width="470" height="350" rx="12" fill="#f4f5f9"/><path d="M70 70a12 12 0 0 1 12-12h446a12 12 0 0 1 12 12v26H70z" fill="#dde1ec"/><text x="90" y="83" font-size="14" font-family="Manrope,sans-serif" fill="#3b4256">Tarih ödevi</text><text x="104" y="146" font-size="27" font-weight="700" font-family="Manrope,sans-serif" fill="#1b2030">İpek Yolu</text><path d="M104 176h390M104 200h368M104 224h396M104 248h300" stroke="#b3bbcd" stroke-width="8" stroke-linecap="round"/><rect x="104" y="280" width="180" height="96" rx="8" fill="#d9b36c"/><path d="M104 352q50-50 90-20t90-26v62a8 8 0 0 1-8 8H112a8 8 0 0 1-8-8z" fill="#a5713c"/><path d="M310 292h170M310 316h184M310 340h140" stroke="#b3bbcd" stroke-width="8" stroke-linecap="round"/>
+<rect x="590" y="58" width="300" height="180" rx="12" fill="#15131c"/><rect x="612" y="82" width="92" height="92" rx="8" fill="#d46a6a"/><circle cx="658" cy="128" r="26" fill="#f2c98a"/><path d="M724 104h130M724 128h84" stroke="#f0ecf4" stroke-width="9" stroke-linecap="round"/><path d="M612 204h256" stroke="#484253" stroke-width="6" stroke-linecap="round"/><path d="M612 204h110" style="stroke:var(--a)" stroke-width="6" stroke-linecap="round"/>
+<rect x="590" y="262" width="300" height="146" rx="12" fill="#0b090f"/><circle cx="632" cy="304" r="17" style="fill:var(--a)"/><circle cx="632" cy="304" r="7" fill="#fff"/><text x="662" y="310" font-size="18" font-weight="600" font-family="Manrope,sans-serif" fill="#fff">Lyra</text><text x="614" y="352" font-size="17" font-family="Manrope,sans-serif" fill="#d8d2dc">Spotify açıldı.</text><text x="614" y="380" font-size="17" font-family="Manrope,sans-serif" fill="#d8d2dc">Ses yüzde 30'a indi.</text>
+<rect y="500" width="960" height="40" fill="#0d0f1c" opacity=".9"/><g fill="#5f6b94"><rect x="400" y="509" width="22" height="22" rx="5"/><rect x="434" y="509" width="22" height="22" rx="5"/><rect x="502" y="509" width="22" height="22" rx="5"/><rect x="536" y="509" width="22" height="22" rx="5"/></g><circle cx="479" cy="520" r="11" style="fill:var(--a)"/><text x="900" y="525" font-size="14" font-family="Manrope,sans-serif" fill="#fff" text-anchor="middle">20:15</text></svg><div class="shine"></div></div>
+<p class="cap">Lyra bilgisayarının ekranını telefonuna canlı getirir. Tam ekrana al, uzaktan izle.</p></div></div>
+<div class="band" style="padding-top:40px"><div class="in"><div class="facts">
+<div><h3>Söyle, yapsın</h3><p>Uygulama açar, müziği değiştirir, sesi ve parlaklığı ayarlar, bilgisayarı kilitler.</p><p class="pk">Elit ve üstü</p></div>
+<div><h3>Canlı izle</h3><p>Ekran, sistem raporu, uyku ve kapatma. Hepsi telefondan.</p><p class="pk">Max ve Ultra</p></div>
+<div><h3>Görevi ona bırak</h3><p>Fareyi ve klavyeyi kullanıp birkaç adımlı işi bitirir. Ne yaptığını ekranda görür, istediğin an durdurursun.</p><p class="pk">Max ve Ultra</p></div>
+<div><h3>Lyra Aero</h3><p>Hangi pencerede olursan ol Ctrl, Alt ve boşluk tuşlarına bas, konuş. Aero düğmelere basar, yazar, sekmeler arasında gezer. Esc ile durur.</p><p class="pk">Max ve Ultra</p></div>
+<div><h3>Rutin kur</h3><p>Tekrarlanan işi saatine ve gününe bağla. Bilgisayarın açıksa Lyra zamanı gelince başlar.</p><p class="pk">Max ve Ultra</p></div>
+<div><h3>Uykudan uyandır</h3><p>Aynı ağdaki uyuyan bilgisayarı telefondan aç. Bilgisayarın ağdan uyandırmayı desteklemesi gerekir.</p><p class="pk">Android'den</p></div>
+</div></div></div></section>
 
-<!-- 4. KISILIKLER: kaydirdikca renk ve isim degisir -->
-<section class="scene scene-persona" id="kisilikler" data-scene="persona" style="--h:360vh">
-  <div class="pin">
-    <canvas class="orb orb-persona" id="orbPersona" aria-hidden="true"></canvas>
-    <div class="persona-stack" aria-live="polite">
-      <p class="kicker" data-i18n="p.kicker">Üç kişilik, tek asistan</p>
-      <h2 class="p-name" id="pName">Atlas</h2>
-      <p class="p-trait" id="pTrait"></p>
-      <blockquote class="p-quote" id="pQuote"></blockquote>
-      <div class="persona-tabs" role="tablist" aria-label="Kişilikler">
-        <button role="tab" class="ptab" data-i="0" aria-selected="true">Atlas</button>
-        <button role="tab" class="ptab" data-i="1" aria-selected="false">Lumi</button>
-        <button role="tab" class="ptab" data-i="2" aria-selected="false">Onyx</button>
-      </div>
-    </div>
-  </div>
-</section>
+<style>
+.studio{background:#efe7d8;color:#1c1720;overflow:hidden}.studio .lead{color:#5a5160}.studio .note{color:#665d6b}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin:48px calc(-1*max(5vw,16px)) 0;padding:0 max(5vw,16px) 8px;scroll-padding:0 max(5vw,16px);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail article{flex:none;width:min(86vw,780px);scroll-snap-align:start;border-radius:30px;padding:clamp(24px,3.4vw,44px);display:flex;flex-direction:column;min-height:560px;color:#fff}
+.rail article>p{margin-top:10px;max-width:50ch;line-height:1.5}
+.rail .v{flex:1;display:grid;place-items:center;margin-top:26px}.rail svg{width:100%;height:auto;max-height:340px}
+.arr{display:flex;gap:10px;margin-top:24px}.arr button{width:50px;height:50px;border-radius:50%;border:0;background:#1c1720;color:#fff;font-size:22px;line-height:1}
+#snake{width:min(100%,300px);aspect-ratio:1;border-radius:18px;background:#0a0713;display:block;touch-action:manipulation}
+.pad{display:grid;grid-template-columns:repeat(4,54px);gap:8px;margin-top:14px}.pad button{height:50px;border-radius:14px;border:0;background:#ffffff26;color:#fff;font-size:20px}
+.game{display:grid;justify-items:center}.game p{font-weight:600;margin-bottom:10px}
+</style>
+<section class="band studio" id="studio"><div class="in"><h2>Bir cümle yaz, bitmiş işi al.</h2><p class="lead">Lyra Studio sunum, belge, uygulama ve oyun üretir. Beğenmediğin yeri yine cümleyle değiştirirsin.</p>
+<div class="rail" id="rail" tabindex="0" aria-label="Lyra Studio örnekleri">
+<article style="background:radial-gradient(90% 80% at 80% 100%,#d9794f,#8c3f2b 55%,#6d2c1e)"><h3>Sunum</h3><p>Kapak, içerik, grafik, konuşmacı notları. PowerPoint dosyası olarak iner, metinleri sonradan düzenleyebilirsin.</p><div class="v"><svg viewBox="0 0 640 330" role="img" aria-label="Üç slaytlık örnek sunum"><g transform="rotate(-6 200 180)"><rect x="24" y="84" width="330" height="186" rx="10" fill="#f0dfc0"/><path d="M54 232v-54M94 232v-84M134 232v-42M174 232v-106M214 232v-74" stroke="#c8693f" stroke-width="24"/><path d="M250 136h74M250 158h74M250 180h50" stroke="#8a775b" stroke-width="8"/></g><g transform="rotate(5 450 180)"><rect x="290" y="78" width="330" height="186" rx="10" fill="#214957"/><circle cx="540" cy="168" r="54" fill="none" stroke="#8fd0d8" stroke-width="22" stroke-dasharray="230 110"/><path d="M320 126h130M320 152h110M320 178h124" stroke="#cfe8ea" stroke-width="9"/></g><g><rect x="130" y="50" width="390" height="220" rx="12" fill="#15121f"/><circle cx="430" cy="128" r="54" fill="#f2b263"/><circle cx="412" cy="112" r="54" fill="#15121f" opacity=".25"/><path d="M130 224q110-60 210-20t180-26v80a12 12 0 0 1-12 12H142a12 12 0 0 1-12-12z" fill="#7b4fa0"/><text x="160" y="120" font-size="38" font-weight="600" fill="#fff" font-family="Outfit,sans-serif">Uzayda</text><text x="160" y="160" font-size="38" font-weight="600" fill="#fff" font-family="Outfit,sans-serif">bir gün</text></g></svg></div></article>
+<article style="background:radial-gradient(90% 80% at 50% 90%,#5b3f9c,#2b2447 60%,#1b1631)"><h3>Oyun</h3><p>"Neon ışıklı yılan oyunu yap" gibi yaz. İşte bu cümleyle isteyebileceğin türden bir oyun, dene.</p><div class="v"><div class="game"><p id="sc">Başlamak için bir yöne bas</p><canvas id="snake" width="600" height="600" aria-label="Örnek yılan oyunu"></canvas><div class="pad" id="pad"><button aria-label="Sol">←</button><button aria-label="Yukarı">↑</button><button aria-label="Aşağı">↓</button><button aria-label="Sağ">→</button></div></div></div></article>
+<article style="background:radial-gradient(90% 80% at 30% 100%,#3f8f8c,#1f4a50 60%,#133237)"><h3>Belge</h3><p>Rapor, araştırma ya da iş planı. Başlıkları, tablosu ve kaynakça düzeniyle PDF olarak hazır.</p><div class="v"><svg viewBox="0 0 640 330" role="img" aria-label="Örnek rapor sayfaları"><rect x="330" y="34" width="220" height="296" rx="6" fill="#d5dfdc" transform="rotate(5 440 180)"/><rect x="170" y="18" width="230" height="312" rx="6" fill="#fff"/><text x="194" y="62" font-size="21" font-weight="600" fill="#17292c" font-family="Outfit,sans-serif">Elektrikli araçlar</text><path d="M194 84h180M194 100h166M194 116h176" stroke="#b4c2c2" stroke-width="6"/><path d="M194 220q36-14 60-34t58-18 62-32" fill="none" stroke="#d2713f" stroke-width="6"/><path d="M194 142v82h180" stroke="#7f9191" stroke-width="3" fill="none"/><path d="M194 250h180M194 272h180M194 294h180M254 240v64M314 240v64" stroke="#c9d4d3" stroke-width="3"/></svg></div></article>
+<article style="background:radial-gradient(90% 80% at 70% 100%,#b35a80,#5a2f52 60%,#3c1d37)"><h3>Uygulama</h3><p>Hesap makinesi, sayaç, alışkanlık takibi. Lyra yazar, sen hemen açıp kullanırsın.</p><div class="v"><svg viewBox="0 0 640 330" role="img" aria-label="Örnek zamanlayıcı uygulaması"><rect x="130" y="14" width="380" height="316" rx="26" fill="#1b1019"/><circle cx="320" cy="144" r="92" fill="none" stroke="#4c2f45" stroke-width="16"/><circle cx="320" cy="144" r="92" fill="none" stroke="#ffa3b5" stroke-width="16" stroke-linecap="round" stroke-dasharray="390 578" transform="rotate(-90 320 144)"/><text x="320" y="160" text-anchor="middle" font-size="48" font-weight="500" fill="#fff" font-family="Outfit,sans-serif">16:52</text><rect x="236" y="262" width="168" height="44" rx="22" fill="#ffa3b5"/><text x="320" y="290" text-anchor="middle" font-size="17" font-weight="700" fill="#2b1424" font-family="Manrope,sans-serif">Duraklat</text></svg></div></article>
+</div><div class="arr"><button id="pv" aria-label="Önceki">‹</button><button id="nx" aria-label="Sonraki">›</button></div><p class="note">Buradaki görseller ve oyun bu sayfa için hazırlanmış örneklerdir.</p></div></section>
 
-<!-- 5. OZELLIKLER: bento -->
-<section class="sec" id="ozellikler">
-  <div class="wrap">
-    <h2 class="big" data-i18n="f.title">Küçük bir telefonda<br>koca bir asistan.</h2>
-    <div class="bento">
-      <article class="tile t-wide reveal">
-        <div class="ticker" aria-hidden="true"><span>USD/TRY</span><span>EUR/TRY</span><span>GR ALTIN</span><span>BTC</span><span>☁ 18°</span><span>USD/TRY</span><span>EUR/TRY</span><span>GR ALTIN</span><span>BTC</span><span>☁ 18°</span></div>
-        <h3 data-i18n="f.live.t">Canlı veriler</h3>
-        <p data-i18n="f.live.d">Döviz, gram altın, kripto, hava durumu ve günün başlıkları. "Dolar kaç?" demen yeter.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.wake.t">"Hey Lyra"</h3>
-        <p data-i18n="f.wake.d">Ekrana dokunmadan uyandır. İstersen iki kez alkışla. (Android)</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.voice.t">Doğal sesler</h3>
-        <p data-i18n="f.voice.d">Gemini, ElevenLabs ya da telefonun kendi sesi. Uzun cevapları da sonuna kadar okur.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.cam.t">Kamera ve fotoğraf</h3>
-        <p data-i18n="f.cam.d">Fotoğraf çek ya da galeriden seç, "Bu ne?" diye sor.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.do.t">Telefon işleri</h3>
-        <p data-i18n="f.do.d">Arama, SMS, WhatsApp, alarm, zamanlayıcı, takvim, YouTube, müzik.</p>
-      </article>
-      <article class="tile t-wide reveal">
-        <div class="swatches" aria-hidden="true"><i style="--c:#35C9E6"></i><i style="--c:#FFB547"></i><i style="--c:#FF5A5F"></i><i style="--c:#3DFFB0"></i><i style="--c:#B48CFF"></i><i style="--c:#FF2BD6"></i><i style="--c:#2BA8FF"></i><i style="--c:#FF8A3D"></i><i style="--c:#FFB8A0"></i><i style="--c:#7C5CFF"></i><i style="--c:#FF5A1F"></i><i style="--c:#00FF66"></i><i style="--c:#E8F6FF"></i><i style="--c:#BFC7D1"></i><i style="--c:#FFC64D"></i></div>
-        <h3 data-i18n="f.theme.t">15 renk teması</h3>
-        <p data-i18n="f.theme.d">Atlas mavisinden Lav turuncusuna. Orb, ekran ve vurgular seçtiğin renge bürünür.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.lang.t">Türkçe ve İngilizce</h3>
-        <p data-i18n="f.lang.d">Ayarlardan tek dokunuşla dil değişir, kişilikler iki dilde de konuşur.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.tab.t">Tablet için hazır</h3>
-        <p data-i18n="f.tab.d">Galaxy Tab gibi geniş ekranlarda iki bölmeli düzen.</p>
-      </article>
-      <article class="tile reveal">
-        <h3 data-i18n="f.upd.t">Kendini günceller</h3>
-        <p data-i18n="f.upd.d">Yeni sürüm çıkınca uygulama haber verir, tek dokunuşla kurar.</p>
-      </article>
-    </div>
-  </div>
-</section>
+<style>
+.kod{background:radial-gradient(50% 50% at 24% 68%,#1f5a45a0,transparent)}.kod .g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;margin-top:56px}
+.term{transform:perspective(1300px) rotateY(calc((1 - var(--k,1))*24deg)) rotateX(calc((1 - var(--k,1))*9deg));box-shadow:0 60px 120px -40px #2fae7f66;background:#0d0b12;border:1px solid #38323f;border-radius:22px;padding:22px;font-size:15px;line-height:1.75}
+.term pre{margin:0 0 18px;font:14px/1.9 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}.term i{font-style:normal;display:block;padding:0 10px;border-radius:6px}
+.term .x{background:#5a1f26;color:#ffc9cb}.term .y{background:#1e4634;color:#c5f3d6}
+.term p{color:#cfc9d3;border-top:1px solid var(--line);padding:9px 10px}.term p:last-child{color:#fff;font-weight:700}
+.kod ol{list-style:none;margin:0;padding:0;display:grid;gap:26px}.kod li,.term p{transition:opacity .4s,transform .4s}.kod li.off,.term p.off{opacity:.42}.kod li:not(.off) h3{color:#8fe3bd}.term p::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#57d39d;margin-right:12px}.term p.off::before{background:#554e5d}.kod li p{color:var(--soft);margin-top:4px}
+@media(max-width:820px){.kod .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band kod"><div class="in"><h2>Kodu yazar, çalıştırır, hatasını kendi bulur.</h2><p class="lead">Lyra Kod, seçtiğin proje klasöründe adım adım çalışan bir yardımcı. Windows uygulamasında.</p>
+<div class="g"><div class="term" id="term" role="img" aria-label="Lyra Kod toplama hatasını düzeltip testleri geçiriyor"><pre><i>function topla(a, b) {</i><i class="x">-  return a - b;</i><i class="y">+  return a + b;</i><i>}</i></pre><p>Proje okundu</p><p>Test çalıştı, 1 hata bulundu</p><p>calc.js düzeltildi</p><p>Bütün testler geçti</p></div>
+<ol id="stp"><li><h3>Önce okur</h3><p>Klasör yapısına ve ilgili dosyalara bakar, projede arama yapar.</p></li><li><h3>Sonra yazar</h3><p>Yeni dosya oluşturur ya da yalnızca gereken satırı değiştirir.</p></li><li><h3>Çalıştırıp görür</h3><p>Testi ya da programı çalıştırır. Hata çıkarsa okuyup düzeltir.</p></li><li><h3>Silmeden sorar</h3><p>Onay verirsen dosya Geri Dönüşüm Kutusu'na gider.</p></li></ol></div></div></section>
 
-<!-- 5b. PAKETLER -->
-<section class="sec sec-plans" id="paketler">
-  <div class="wrap">
-    <h2 class="big" data-i18n="pl.title">Sana uyan gücü seç.</h2>
-    <p class="sub" data-i18n="pl.sub">Ücretsiz başla. Daha çok konuşmak, daha derin düşünmek ve bilgisayarını yönetmek istediğinde bir üst pakete geç.</p>
-    <div class="seg pl-seg" role="tablist" aria-label="Dönem">
-      <button role="tab" data-period="month" aria-selected="true" data-i18n="pl.month">Aylık</button>
-      <button role="tab" data-period="year" aria-selected="false" data-i18n="pl.year">Yıllık · 2 ay bedava</button>
-    </div>
-    <div class="plans" id="plans"></div>
-    <p class="fine pl-foot" data-i18n="pl.foot">Satın alma çok yakında açılıyor. Bir kodun varsa uygulamada Paketim ▸ Kodum var bölümüne gir. Fiyatlara KDV dahildir. Yıllık paketler 10 ay fiyatına 12 ay.</p>
-  </div>
-</section>
+<style>
+.day{position:relative;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 78%);transition:--s1 1.1s,--s2 1.1s,--sc 1.1s;--s1:#28416e;--s2:#e0a07a}
+.day .in{position:relative;z-index:1}.day .lead{color:#f3eef0}
+.sun{position:absolute;width:clamp(120px,17vw,230px);aspect-ratio:1;border-radius:50%;left:var(--sx,14%);top:var(--sy,58%);background:var(--sc,#ffdf9e);transition:left 1.1s,top 1.1s}.sun::before{content:'';position:absolute;inset:-160%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sc) 60%,transparent),transparent)}.sun::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,var(--sc) 62%)}
+.str{position:absolute;inset:0;opacity:var(--n,0);transition:opacity 1.1s;background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(2px 2px at 160px 70px,#dfe4ff,transparent),radial-gradient(1px 1px at 220px 170px,#fff,transparent);background-size:240px 200px}
+.cld{position:absolute;top:16%;left:0;width:100%;height:36%;overflow:visible;opacity:calc(.34 - var(--n,0)*.3);animation:dr 60s linear infinite alternate;transition:opacity 1.1s}@keyframes dr{from{transform:translateX(14%)}to{transform:translateX(34%)}}
+.day .hill path:first-child{opacity:.8}@media(max-width:820px){.sun{width:104px;top:-26px;left:72%}}.hill{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:32%;overflow:visible}
+.day .pill{margin-top:44px}.day .pill button{border-color:#ffffff8c;background:#0b091466}.day .pill [aria-pressed=true]{background:#fff}
+.push{background:#141019;border-radius:30px;padding:clamp(24px,3.4vw,40px);margin-top:26px;max-width:760px;min-height:250px}
+.push b{font:500 clamp(24px,3vw,36px)/1.15 Outfit,sans-serif;display:block;margin-bottom:12px}.push p{color:#ddd7df;font-size:18px}.push .pk{font-size:15px;color:#ecc062;margin-top:18px}
+</style>
+<section class="band day" id="day"><div class="str"></div><div class="sun"></div><svg class="cld" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="url(#cl)"><path d="M640 120q10-40 60-36 24-40 70-22 44-22 66 18 50-2 54 40z" opacity=".5"/><path d="M930 220q8-26 40-24 18-28 50-14 34-14 46 14 34 0 38 24z" opacity=".4"/></g></svg><svg class="hill" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170q200-150 430-50t430-60 340 60v180H0z" fill="#1d1a30" opacity=".6"/><path d="M0 230q260-120 560-30t640-50v150H0z" fill="#0e0b17"/></svg><div class="in"><h2>Lyra ile bir gün.</h2><p class="lead">Lyra Sentry arka planda bekler, gerekince haber verir. Gerisi için seslenmen yeter.</p><div class="pill" id="hrs" role="group" aria-label="Saat"></div><div class="push" id="push"></div><p class="note" style="color:#e9e3ea">Örnek bir gün. İçerik senin takvimine ve ayarlarına göre değişir.</p></div></section>
 
-<!-- 6. INDIR -->
-<section class="sec sec-dl" id="indir">
-  <div class="wrap">
-    <h2 class="big" data-i18n="dl.title">Hemen başla.</h2>
-    <p class="sub" data-i18n="dl.sub">Hangi cihazı kullanıyorsun? Ona göre anlatalım.</p>
-    <div class="seg" role="tablist" aria-label="Cihaz">
-      <button role="tab" data-plat="samsung" aria-selected="true">Samsung</button>
-      <button role="tab" data-plat="android" aria-selected="false" data-i18n="seg.android">Diğer Android</button>
-      <button role="tab" data-plat="iphone" aria-selected="false">iPhone / iPad</button>
-      <button role="tab" data-plat="pc" aria-selected="false" data-i18n="seg.pc">Bilgisayar</button>
-    </div>
+<style>
+@property --e{syntax:'<color>';inherits:true;initial-value:#3be0c8}
+.brain{--e:#3be0c8;transition:--e .7s;padding-inline:0;padding-bottom:clamp(70px,9vw,120px);background:radial-gradient(70% 46% at 50% 52%,color-mix(in srgb,var(--e) 20%,transparent),transparent);overflow:hidden}
+.brain>.mid{padding-inline:max(5vw,16px)}
+.core{position:relative;height:min(76vh,680px);margin-top:-10px}.core canvas{position:absolute;inset:0;width:100%;height:100%}
+.nm{position:absolute;inset:auto 16px 0;text-align:center;pointer-events:none}
+.nm b{display:block;font:500 clamp(70px,14vw,176px)/.95 Outfit,sans-serif;letter-spacing:-.04em;color:#fff;text-shadow:0 0 60px color-mix(in srgb,var(--e) 80%,transparent)}
+.nm b.sw{animation:nm .6s cubic-bezier(.2,.8,.2,1)}@keyframes nm{from{opacity:0;transform:translateY(34px) scale(.86)}}
+.nm span{display:block;font-size:clamp(18px,2vw,23px);color:#e4dfe7;margin-top:12px;min-height:3em}
+.ctl{max-width:860px;margin:0 auto;padding:0 max(5vw,20px)}
+.sld{position:relative;height:74px;margin:0 24px}.sld input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;touch-action:pan-y;z-index:2}
+.trk{position:absolute;left:0;right:0;top:32px;height:10px;border-radius:5px;background:#ffffff1c;overflow:hidden}.trk i{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--v,.25)*100%) 0 0);background:linear-gradient(90deg,#5cc8ff,#3be0c8 25%,#9d7bff 50%,#ff6fd8 75%,#ffc857)}
+.dots{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:space-between}.dots i{width:6px;height:6px;border-radius:50%;background:#ffffffb0}
+.th{position:absolute;top:37px;left:calc(var(--v,.25)*100%);width:0;height:0}.th::before{content:'';position:absolute;inset:-60px;background:radial-gradient(closest-side,color-mix(in srgb,var(--e) 65%,transparent),transparent)}
+.th::after{content:'';position:absolute;inset:-21px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 22%,var(--e) 62%,color-mix(in srgb,var(--e) 55%,#000));box-shadow:0 0 0 5px #08070b,0 0 0 6.5px color-mix(in srgb,var(--e) 70%,transparent)}
+.sld.snap .th,.sld.snap .trk i{transition:left .45s cubic-bezier(.2,1.2,.4,1),clip-path .45s cubic-bezier(.2,1.2,.4,1)}.sld:focus-within .th::after{outline:2px solid #fff;outline-offset:9px}
+.lab{display:flex;justify-content:space-between;font-size:15px;color:#a9a2af;margin:0 24px}.lab button{background:none;border:0;padding:8px 0;min-height:44px;width:64px;margin:0 -29px;color:inherit;font-size:clamp(13px,1.5vw,16px)}.lab button[aria-pressed=true]{color:#fff;font-weight:700}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;border-radius:34px;background:#ffffff0f;padding:6px;position:relative}
+.mods button{background:none;border:0;border-radius:28px;padding:16px 8px;display:grid;justify-items:center;gap:9px;font:500 clamp(16px,2vw,21px)/1 Outfit,sans-serif;color:#c9c3ce;transition:background .3s}
+.mods button::before{content:'';width:var(--z);height:var(--z);border-radius:50%;margin:calc((34px - var(--z))/2);background:radial-gradient(circle at 38% 32%,#fff,var(--m) 48%,color-mix(in srgb,var(--m) 30%,#000));box-shadow:0 0 22px color-mix(in srgb,var(--m) 60%,transparent)}
+.mods [aria-pressed=true]{background:#ffffff1f;color:#fff}
+.why{text-align:center;color:var(--soft);margin-top:22px;min-height:3.2em}
+</style>
+<section class="band brain" id="brain"><div class="mid"><h2>Ne kadar düşüneceğini sen seç.</h2><p class="lead">Çubuğu kaydır, düşüncenin büyüdüğünü gör. İstersen otomatik bırak, Lyra soruya göre karar versin.</p></div>
+<div class="core"><canvas id="mind" aria-hidden="true"></canvas><div class="nm"><b id="en">Orta</b><span id="ed"></span></div></div>
+<div class="ctl"><div class="sld snap" id="sld"><div class="trk"><i></i></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><div class="th"></div><input id="er" type="range" min="0" max="4" step="0.01" value="1" aria-label="Çalışma eforu"></div><div class="lab" id="lab"></div><div class="mods" id="mods" role="group" aria-label="Model"></div><p class="why" id="eo" aria-live="polite"></p></div></section>
 
-    <div class="plat" data-plat-panel="samsung android" id="android">
-      <div class="plat-main">
-        <a class="btn btn-big btn-block" id="apkBtn" href="https://github.com/Ahmetkeless/Lyra/releases/latest/download/Lyra.apk">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
-          <span><b data-i18n="dl.apk">Lyra.apk'yı indir</b><small id="relMeta" data-i18n="dl.loading">Sürüm bilgisi alınıyor…</small></span>
-        </a>
-        <p class="fine" data-i18n="dl.req">Android 14 ve üstü. Play Store gerekmez. Ücretsiz.</p>
-        <div class="more">
-          <a href="https://github.com/Ahmetkeless/Lyra/releases" rel="noopener" data-i18n="dl.all">Tüm sürümler ve notlar</a>
-          <a href="#notlar" data-i18n="dl.notes">Bu sürümde neler var</a>
-        </div>
-      </div>
-      <ol class="steps" data-only="samsung">
-        <li><b data-i18n="ss1.t">İndir.</b> <span data-i18n="ss1.d">Tuşa bas. İndirme bitince bildirimdeki "Lyra.apk"ya dokun ya da Dosyalarım ▸ İndirilenler'den aç.</span></li>
-        <li><b data-i18n="ss2.t">Bir kez izin ver.</b> <span data-i18n="ss2.d">"Bilinmeyen uygulamaları yükle" ekranı açılır. Tarayıcın için (Samsung Internet ya da Chrome) anahtarı aç, geri dön.</span></li>
-        <li><b data-i18n="ss3.t">Yükle.</b> <span data-i18n="ss3.d">"Yükle"ye bas. Play Protect "uygulama taranmadı" derse "Ayrıntılar ▸ Yine de yükle"yi seç. Mağaza dışındaki her uygulamada bu uyarı çıkar.</span></li>
-        <li><b data-i18n="ss4.t">Aç ve tanış.</b> <span data-i18n="ss4.d">Dilini, adını ve kişiliğini seç. Mikrofon iznini ver. Hepsi bu.</span></li>
-      </ol>
-      <ol class="steps" data-only="android" hidden>
-        <li><b data-i18n="as1.t">İndir.</b> <span data-i18n="as1.d">Tuşa bas, indirme bitince dosyayı aç.</span></li>
-        <li><b data-i18n="as2.t">İzin ver.</b> <span data-i18n="as2.d">Telefon "bu kaynaktan uygulama yüklemeye izin ver" diye sorar. Tarayıcın için izni aç. (Xiaomi, Oppo gibi telefonlarda menü adı biraz farklı olabilir.)</span></li>
-        <li><b data-i18n="as3.t">Yükle ve aç.</b> <span data-i18n="as3.d">Play Protect uyarısında "Yine de yükle". Sonra Lyra'yı aç, kurulum rehberi seni karşılar.</span></li>
-      </ol>
-    </div>
+<style>
+.look{transition:--p .8s,--q .8s;background:radial-gradient(56% 60% at 80% 58%,color-mix(in srgb,var(--p) 34%,transparent),transparent),radial-gradient(50% 50% at 8% 96%,color-mix(in srgb,var(--q) 24%,transparent),transparent),var(--up)}
+.look .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(36px,7vw,110px);align-items:center;margin-top:44px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:20px 10px}
+.sw button{background:none;border:0;padding:6px 0;font-size:14px;color:var(--soft);line-height:1.3}
+.sw button:hover i{transform:scale(1.12)}.sw i{transition:transform .25s;display:block;width:58px;height:58px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,var(--p) 50%,var(--q) 50%)}
+.sw [aria-pressed=true]{color:var(--ink)}.sw [aria-pressed=true] i{box-shadow:0 0 0 4px var(--up),0 0 0 6px var(--ink)}
+.skin{border-radius:46px;border:9px solid #2a2530;height:560px;padding:26px 18px 18px;display:flex;flex-direction:column;align-items:center;transition:background .5s;background:var(--g)}
+.skin .o{width:170px;aspect-ratio:1;border-radius:50%;margin:auto;position:relative;border:3px solid var(--p);box-shadow:0 0 70px color-mix(in srgb,var(--p) 50%,transparent);background:radial-gradient(circle,#fff 0,var(--p) 14%,color-mix(in srgb,var(--q) 40%,transparent) 42%,transparent 68%)}
+.skin .o::before,.skin .o::after{content:'';position:absolute;inset:-26px;border-radius:50%;border:2px solid transparent;border-top-color:var(--q);animation:sp 7s linear infinite}.skin .o::after{inset:-46px;border-top-color:transparent;border-left-color:var(--p);animation-duration:11s;animation-direction:reverse}@keyframes sp{to{transform:rotate(1turn)}}.skin b{font:500 24px Outfit,sans-serif;margin-bottom:22px}.skin div:last-child{width:100%;border-radius:26px;background:var(--n);padding:13px 18px;color:#cfcad3;font-size:15px}
+@media(max-width:820px){.look .g{grid-template-columns:minmax(0,1fr)}.skin{width:100%;max-width:340px;margin:auto;height:480px}}
+</style>
+<section class="band look" id="look"><div class="in"><h2>Rengini sen belirle.</h2><p class="lead">On beş renk var. Dokun, telefonda nasıl durduğunu gör. Ultra Altın, Ultra paketine özel.</p><div class="g"><div class="sw" id="sw" role="group" aria-label="Tema"></div><div class="skin" id="skin"><div class="o"></div><b>Merhaba</b><div>Lyra'ya yaz ya da konuş</div></div></div></div></section>
 
-    <div class="plat" data-plat-panel="iphone" id="iphone" hidden>
-      <div class="plat-main">
-        <a class="btn btn-big btn-block" href="app.html">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
-          <span><b data-i18n="ios.open">Lyra'yı Safari'de aç</b><small data-i18n="ios.small">Web uygulaması · kurulum gerekmez</small></span>
-        </a>
-        <p class="fine" data-i18n="ios.req">iOS 16.4 ve üstü önerilir. Safari kullan; Chrome'da ana ekrana eklenmez.</p>
-      </div>
-      <ol class="steps">
-        <li><b data-i18n="is1.t">Safari'de aç.</b> <span data-i18n="is1.d">Bu sayfayı Safari'de aç, yukarıdaki tuşa dokun.</span></li>
-        <li><b data-i18n="is2.t">Paylaş ▸ Ana Ekrana Ekle.</b> <span data-i18n="is2.d">Alttaki kare-ok simgesine dokun, listeyi aşağı kaydır, "Ana Ekrana Ekle" ▸ "Ekle".</span></li>
-        <li><b data-i18n="is3.t">Simgeden aç.</b> <span data-i18n="is3.d">Lyra ana ekranda uygulama gibi durur ve tam ekran açılır. Mikrofon iznine "İzin ver" de.</span></li>
-      </ol>
-      <p class="note" data-i18n="ios.note">Yeni web sürümü: dört model, düşünme seviyeleri, Google ile giriş, paketler, Kullanım ekranı ve Windows bilgisayarını uzaktan yönetme. Kendini günceller; yeni sürüm gelince haber verir. Apple izin vermediği için iPhone'da "Hey Lyra" ile uyandırma ve kendi başına arama yapma yok.</p>
-    </div>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:56px}
+.tiles article{grid-column:span 2;background:var(--c);color:var(--f,#fff);border-radius:30px;padding:30px 28px;min-height:330px;display:flex;flex-direction:column}
+.tiles .w{grid-column:span 3}.bars{margin-top:auto;height:120px;display:flex;align-items:center;justify-content:space-between}.bars i{width:3.2%;max-width:14px;height:100%;border-radius:8px;background:#1b140a;transform:scaleY(.2);animation:br 1.5s ease-in-out infinite alternate}@keyframes br{to{transform:scaleY(var(--h))}}.scan{animation:sc 2.6s ease-in-out infinite alternate}@keyframes sc{from{transform:translateY(12px)}to{transform:translateY(104px)}}.rip circle{animation:rp 2.6s ease-out infinite;transform-origin:150px 60px}.rip circle+circle{animation-delay:1.3s}@keyframes rp{from{transform:scale(.55);opacity:1}to{transform:scale(1.6);opacity:0}}.ln{stroke-dasharray:420;animation:ln 5s ease-in-out infinite}@keyframes ln{0%{stroke-dashoffset:420}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}.fl{animation:fl 3s ease-in-out infinite alternate}.fl+.fl{animation-delay:-1.5s}@keyframes fl{from{transform:translateY(-5px)}to{transform:translateY(6px)}}.tiles p{margin-top:10px;line-height:1.5}.tiles svg{margin-top:auto;width:100%;height:120px}
+@media(max-width:900px){.tiles article{grid-column:span 3}}@media(max-width:560px){.tiles article,.tiles .w{grid-column:span 6;min-height:290px}}
+</style>
+<section class="band"><div class="in"><h2>Küçük şeyler de düşünüldü.</h2><div class="tiles">
+<article class="w" style="--c:linear-gradient(150deg,#ffe0a0,#ecc062 45%,#d08f3a);--f:#1b140a"><h3>"Hey Lyra"</h3><p>Ekrana dokunmadan uyandır ya da iki kez alkışla. Android'de, sen açarsan çalışır.</p><div class="bars" id="bars" aria-hidden="true"></div></article>
+<article class="w" style="--c:radial-gradient(90% 90% at 50% 110%,#4f9a96,#2c5a66 60%,#1c3f49)"><h3>Kamerayla görür</h3><p>Faturayı okur, bitkiyi tanır, ödevdeki soruyu açıklar. Galeriden fotoğraf da seçebilirsin.</p><svg viewBox="0 0 400 120" aria-hidden="true"><path d="M200 116V52" stroke="#17353d" stroke-width="7"/><path d="M200 70q-70 6-78-46 70-8 78 46zM200 58q60-2 64-46-62-4-64 46zM200 96q48 4 58-34-54-4-58 34z" fill="#9fd08c"/><path d="M96 34V8h30M304 34V8h-30M96 88v26h30M304 88v26h-30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="scan" d="M104 0h192" stroke="#ecc062" stroke-width="4" stroke-linecap="round"/></svg></article>
+<article style="--c:radial-gradient(100% 90% at 80% 110%,#7a63b8,#3b3350 65%)"><h3>Seni hatırlar</h3><p>"Kahvemi şekersiz içerim, bunu hatırla" de. Listeyi görebilir, istediğini silebilirsin.</p><svg viewBox="0 0 300 120" aria-hidden="true"><g class="fl"><rect x="10" y="12" width="200" height="40" rx="20" fill="#6d609030"/><rect x="10" y="12" width="200" height="40" rx="20" fill="#6d6090"/><path d="M34 32h130" stroke="#2b2440" stroke-width="7" stroke-linecap="round"/></g><g class="fl"><rect x="70" y="66" width="220" height="40" rx="20" fill="#cbbcf0"/><path d="M96 86h150" stroke="#2b2440" stroke-width="7" stroke-linecap="round"/></g></svg></article>
+<article style="--c:radial-gradient(90% 80% at 50% 90%,#d8714e,#7c3f36 60%,#5a2a26)"><h3>Canlı sohbet</h3><p>Telefonla konuşur gibi konuş. Beklemeden araya girebilirsin, Lyra durup seni dinler.</p><svg viewBox="0 0 300 120" aria-hidden="true"><circle cx="150" cy="60" r="22" fill="#fff"/><g class="rip" fill="none" stroke="#ffc3a8" stroke-width="5"><circle cx="150" cy="60" r="38"/><circle cx="150" cy="60" r="54" opacity=".6"/></g></svg></article>
+<article style="--c:#e9e3d6;--f:#1c1720"><h3>Güncel bilgi</h3><p>Kur, gram altın, kripto, hava ve haber için o an internete bakar.</p><svg viewBox="0 0 300 120" aria-hidden="true"><path class="ln" d="M8 98q40-6 62-30t54 6 60-34 54-4 54-28" fill="none" stroke="#b5522f" stroke-width="8" stroke-linecap="round"/></svg></article>
+</div></div></section>
 
-    <div class="plat" data-plat-panel="pc" id="pc" hidden>
-      <div class="plat-main">
-        <a class="btn btn-big btn-block" id="winBtn" href="https://github.com/Ahmetkeless/Lyra/releases/download/masaustu/Lyra-Setup.exe">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
-          <span><b data-i18n="win.dl">Windows için indir</b><small id="winMeta" data-i18n="win.small">Lyra Masaüstü · Windows 10 ve 11</small></span>
-        </a>
-        <p class="fine" data-i18n="win.req">Tam ekran ve pencerede çalışır. Ctrl+Space ile her yerden açılır, telefonundan yönetilebilir.</p>
-        <div class="more">
-          <a href="app.html" data-i18n="win.mac">Mac'te ya da tarayıcıda kullan</a>
-          <a href="#" id="qrToggle" data-i18n="win.qr">Telefona indirmek için QR</a>
-        </div>
-        <img class="qr" id="qrImg" src="qr.svg" alt="Bu sayfanın QR kodu" width="160" height="160" hidden>
-      </div>
-      <ol class="steps">
-        <li><b data-i18n="ws1.t">İndir ve aç.</b> <span data-i18n="ws1.d">Tarayıcı "yaygın indirilen bir dosya değil" derse ⋯ ▸ Sakla ▸ Yine de sakla de. Lyra yeni olduğu için bu uyarı çıkar.</span></li>
-        <li><b data-i18n="ws2.t">Kur.</b> <span data-i18n="ws2.d">Mavi Windows penceresi çıkarsa "Ek bilgi ▸ Yine de çalıştır"a bas. Kurulum bir dakika sürmez.</span></li>
-        <li><b data-i18n="ws3.t">Giriş yap.</b> <span data-i18n="ws3.d">Paketim ▸ Google ile giriş yap. Telefonundaki paketin bilgisayarda da açılır.</span></li>
-        <li><b data-i18n="ws4.t">Telefondan yönet.</b> <span data-i18n="ws4.d">Telefondaki Lyra'da Bilgisayarım ekranından ya da "bilgisayarımda Spotify'ı aç" diyerek kontrol et.</span></li>
-      </ol>
-    </div>
+<style>
+.cmd{background:var(--up)}
+.find{width:100%;margin-top:36px;min-height:64px;border-radius:32px;border:1px solid #4a4352;background:#08070b;padding:0 26px;font-size:19px}
+.find::placeholder{color:#a29ba8}.cmd .pill{margin:18px 0 26px}
+#cmds{list-style:none;margin:0;padding:0;columns:3 280px;column-gap:44px}
+#cmds li{break-inside:avoid;border-bottom:1px solid var(--line);padding:12px 0;line-height:1.4}
+#more{margin-top:26px}#none{color:var(--soft)}
+</style>
+<section class="band cmd" id="komutlar"><div class="in"><h2>Bunları söyleyebilirsin.</h2><input class="find" id="find" type="search" placeholder="Ara: alarm, dolar, Spotify…" aria-label="Komutlarda ara"><div class="pill" id="cats" role="group" aria-label="Kategori"></div><ul id="cmds"></ul><p id="none" hidden>Bu listede yok, ama Lyra'ya kendi cümlenle yine de sorabilirsin.</p><button class="btn q" id="more">Hepsini göster</button></div></section>
 
-    <div class="notes" id="notlar">
-      <h3 data-i18n="notes.title">Bu sürümde neler var</h3>
-      <div id="relNotes" class="rel-notes"><p class="fine" data-i18n="notes.loading">Sürüm notları alınıyor…</p></div>
-    </div>
-  </div>
-</section>
+<style>
+.data{background:#f3eee4;color:#1b1720}.data .lead,.data .fine{color:#57505c}
+.prom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;margin:48px 0 20px}.prom p{color:#57505c;margin-top:8px}
+.flow{display:grid;grid-template-columns:auto minmax(20px,1fr) auto minmax(20px,1fr) auto;align-items:center;margin-top:56px}
+.flow div{width:clamp(90px,17vw,190px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;font:500 clamp(14px,2vw,22px)/1.15 Outfit,sans-serif;color:#fff;background:#1b1720}.flow div:first-child{background:radial-gradient(circle at 36% 30%,#ffe7b4,#e0a94a 60%,#b97c28);color:#1b1720}.flow small{font:clamp(13px,1.3vw,15px)/1.3 Manrope,sans-serif;opacity:.86;margin-top:4px}
+.flow i{height:4px;background:repeating-linear-gradient(90deg,#b8aa8c 0 10px,transparent 10px 22px);animation:fw 1s linear infinite}@keyframes fw{to{background-position:22px 0}}
+.data table{width:100%;border-collapse:collapse;margin-top:44px}
+.data th{font-weight:600;font-size:15px;color:#57505c}.data th,.data td{text-align:left;vertical-align:top;padding:17px 20px 17px 0;border-bottom:1px solid #cfc7b8}
+.data td:first-child{font-weight:700;width:29%}.fine{font-size:15px;margin-top:24px;max-width:70ch;color:var(--soft)}.data a{font-weight:700;color:inherit}
+@media(max-width:700px){.prom{grid-template-columns:minmax(0,1fr)}.data thead{display:none}.data tr{display:block;padding:16px 0;border-bottom:1px solid #cfc7b8}.data td{display:block;border:0;padding:2px 0}.data td:first-child{width:auto;font-size:18px}.data td[data-l]::before{content:attr(data-l) ": ";color:#57505c}}
+</style>
+<section class="band data" id="veriler"><div class="in"><h2>Verilerin nereye gidiyor?</h2><p class="lead">Süslemeden, tek tabloda.</p>
+<div class="prom"><div><h3>Reklam yok</h3><p>Reklam göstermiyoruz, verini satmıyoruz.</p></div><div><h3>Önce onayın</h3><p>Lyra'nın hazırladığı arama ve mesaj, sen ekranda onaylamadan gitmez.</p></div><div><h3>İzinler sende</h3><p>Mikrofon, kamera, konum. Vermediğin iznin özelliği çalışmaz, gerisi çalışır.</p></div></div>
+<div class="flow" role="img" aria-label="Sorun cihazından Lyra sunucusuna, oradan Google'a gider"><div>Cihazın<small>sohbetler burada kalır</small></div><i></i><div>Lyra<small>iletir</small></div><i></i><div>Google<small>cevabı üretir</small></div></div>
+<table><thead><tr><th>Ne</th><th>Nerede</th><th>Neden ve ne kadar</th></tr></thead><tbody id="data"></tbody></table>
+<p class="fine">Google ve Cloudflare'in sunucuları yurt dışındadır. Lyra'ya kimlik, banka ya da sağlık bilgisi yazmamanı öneririz. Ayrıntılar <a href="privacy.html">gizlilik politikasında</a>.</p></div></section>
 
-<!-- 7. KARSILASTIRMA -->
-<section class="sec">
-  <div class="wrap">
-    <h2 class="big" data-i18n="m.title">Hangi cihazda ne var.</h2>
-    <div class="matrix-wrap reveal">
-      <table class="matrix">
-        <thead><tr><th scope="col"><span class="sr" data-i18n="m.feature">Özellik</span></th><th scope="col">Android</th><th scope="col">iPhone</th><th scope="col" data-i18n="m.pc">Bilgisayar</th></tr></thead>
-        <tbody id="matrix"></tbody>
-      </table>
-    </div>
-    <p class="fine legend"><span class="y">●</span> <span data-i18n="m.yes">tam</span> &nbsp; <span class="h">◐</span> <span data-i18n="m.half">Lyra hazırlar, sen onaylarsın</span> &nbsp; <span class="n">○</span> <span data-i18n="m.no">yok</span></p>
-  </div>
-</section>
+<style>
+.term2{margin:32px 0 38px}
+#plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.po{width:92px;height:92px;display:grid;place-items:center;position:relative;margin:0 0 22px -6px}.po::before{content:'';width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,var(--m) 46%,color-mix(in srgb,var(--m) 30%,#000));box-shadow:0 0 calc(var(--z)*.9) color-mix(in srgb,var(--m) 65%,transparent)}.po i{position:absolute;inset:calc(var(--j)*9px);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--m) 34%,transparent);border-top-color:#fff;animation:sp calc(5s + var(--j)*3s) linear infinite}
+#plans article{padding:28px 18px 28px 0}#plans article+article{padding-left:18px;border-left:1px solid var(--line)}
+#plans .pr{font:500 clamp(23px,2.3vw,30px)/1.1 Outfit,sans-serif;margin:14px 0 2px;white-space:nowrap}#plans .u{color:var(--soft);font-size:14px}
+#plans .d{font-size:15px;line-height:1.45;color:#d6d0d8;margin-top:16px}#plans .top h3{color:var(--a)}
+.cmp{overflow-x:auto;margin-top:60px}.cmp table{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{padding:15px 10px;border-bottom:1px solid var(--line);text-align:center;font-size:16px}.cmp th{font:500 18px Outfit,sans-serif}
+.cmp :is(th,td):first-child{text-align:left;padding-left:0;color:var(--soft);width:30%;font:16px/1.4 Manrope,sans-serif}
+.cmp i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--a)}.cmp i.h{background:linear-gradient(90deg,var(--a) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--a)}
+@media(max-width:600px){.cmp th,.cmp td{padding:13px 2px;font-size:14px}.cmp th{font-size:13.5px}.cmp :is(th,td):first-child{font-size:14px;width:29%}}
+@media(max-width:1000px){#plans{grid-template-columns:minmax(0,1fr)}#plans article,#plans article+article{padding:22px 0;border-left:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:92px minmax(0,1fr) auto;column-gap:14px;align-content:center}#plans h3,#plans .d{grid-column:2}#plans .po{grid-column:1;grid-row:1/4;margin:0}#plans .d{margin-top:6px}#plans .pr{grid-column:3;grid-row:1;margin:0}#plans .u{grid-column:3;grid-row:2;text-align:right}}
+</style>
+<section class="band" id="paketler"><div class="in"><h2>Ücretsiz başla. Yetmezse büyüt.</h2><div class="pill term2" role="group" aria-label="Dönem"><button id="mo" aria-pressed="true">Aylık</button><button id="yr" aria-pressed="false">Yıllık (Pro ve Elit), 2 ay bedava</button></div><div id="plans"></div><div class="cmp" tabindex="0" aria-label="Paket karşılaştırması"><table id="pt"></table></div><p class="fine">Satın alma henüz açık değil. Kodun varsa uygulamada Paketim, Kodum var bölümüne gir. Fiyatlara KDV dahildir. Mesaj sayıları yaklaşıktır: Orta eforda kısa mesajlara göre hesaplandı ve bütün modeller aynı haktan harcar. Uzun mesaj ve yüksek efor daha çok harcar. Günlük hak gece yarısı yenilenir.</p></div></section>
 
-<!-- 8. GIZLILIK -->
-<section class="sec">
-  <div class="wrap privacy reveal">
-    <h2 class="big" data-i18n="pv.title">Konuşmaların sende kalır.</h2>
-    <div class="pv-grid">
-      <div><h3 data-i18n="pv.1t">Telefonunda saklanır</h3><p data-i18n="pv.1">Sohbetlerin, notların, kişilerin ve ayarların yalnızca cihazında durur.</p></div>
-      <div><h3 data-i18n="pv.2t">Sunucu kayıt tutmaz</h3><p data-i18n="pv.2">Sorduğun şey cevap için Google Gemini'ye gider. Lyra'nın sunucusu içeriği saklamaz, yalnızca günlük hak sayacı tutar.</p></div>
-      <div><h3 data-i18n="pv.3t">Reklam yok</h3><p data-i18n="pv.3">Ücretsiz kullanım için hesap gerekmez. Paketler için Google ile giriş yeter. Reklam göstermez, verini satmaz.</p></div>
-    </div>
-    <p class="links"><a href="privacy.html" data-i18n="pv.privacy">Gizlilik politikası</a><a href="terms.html" data-i18n="pv.terms">Kullanım şartları</a></p>
-  </div>
-</section>
+<section class="band" style="background:var(--up)"><div class="in"><h2>Hangi cihazda ne var?</h2><div class="cmp" tabindex="0" aria-label="Cihaz karşılaştırması"><table id="dt"></table></div><p class="fine"><span class="cmp" style="display:inline;margin:0"><i></i></span> tam &nbsp; <span class="cmp" style="display:inline;margin:0"><i class="h"></i></span> Lyra hazırlar, son adımı sen yaparsın &nbsp; – yok. iPhone'daki eksikler, Apple'ın web uygulamalarına izin vermediği işlerdir.</p></div></section>
 
-<!-- 9. SSS -->
-<section class="sec" id="sss">
-  <div class="wrap">
-    <h2 class="big" data-i18n="faq.title">Sık sorulanlar.</h2>
-    <div class="faq" id="faq"></div>
-  </div>
-</section>
+<style>
+.tabs{margin:36px 0 40px}
+.dl{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(30px,6vw,90px)}
+.dl ol{margin:0;padding:0 0 0 26px;display:grid;gap:20px}.dl li::marker{color:var(--a);font-weight:700}.dl li b{display:block;font-size:19px}.dl li span{color:var(--soft)}
+.qr{background:#fff;border-radius:20px;padding:12px;width:170px;margin-top:30px}.qr svg{display:block;width:100%;height:auto}
+@media(max-width:820px){.dl{grid-template-columns:minmax(0,1fr)}.qr{display:none}.dl .qn{display:none}}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:22px 0;font:500 21px/1.35 Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::-webkit-details-marker{display:none}summary::after{content:'+';color:var(--a);font-size:26px;line-height:1}[open]>summary::after{content:'\2212'}details p{color:var(--soft);padding:0 0 24px;max-width:64ch}
+.fix{margin-top:80px}.fix h3{margin-bottom:14px}
+.faq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+@media(max-width:820px){.faq .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="indir"><div class="in"><h2>Cihazını seç, birkaç dakikada kur.</h2><div class="pill tabs" id="tabs" role="group" aria-label="Cihaz"></div><div class="dl"><div><div id="dlb"></div><div class="qr"><svg role="img" aria-label="Site QR kodu" height="31mm" version="1.1" viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest"><path d="M1,1H2V2H1zM2,1H3V2H2zM3,1H4V2H3zM4,1H5V2H4zM5,1H6V2H5zM6,1H7V2H6zM7,1H8V2H7zM11,1H12V2H11zM13,1H14V2H13zM14,1H15V2H14zM17,1H18V2H17zM20,1H21V2H20zM21,1H22V2H21zM23,1H24V2H23zM24,1H25V2H24zM25,1H26V2H25zM26,1H27V2H26zM27,1H28V2H27zM28,1H29V2H28zM29,1H30V2H29zM1,2H2V3H1zM7,2H8V3H7zM16,2H17V3H16zM17,2H18V3H17zM21,2H22V3H21zM23,2H24V3H23zM29,2H30V3H29zM1,3H2V4H1zM3,3H4V4H3zM4,3H5V4H4zM5,3H6V4H5zM7,3H8V4H7zM9,3H10V4H9zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM15,3H16V4H15zM19,3H20V4H19zM23,3H24V4H23zM25,3H26V4H25zM26,3H27V4H26zM27,3H28V4H27zM29,3H30V4H29zM1,4H2V5H1zM3,4H4V5H3zM4,4H5V5H4zM5,4H6V5H5zM7,4H8V5H7zM9,4H10V5H9zM12,4H13V5H12zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM18,4H19V5H18zM20,4H21V5H20zM23,4H24V5H23zM25,4H26V5H25zM26,4H27V5H26zM27,4H28V5H27zM29,4H30V5H29zM1,5H2V6H1zM3,5H4V6H3zM4,5H5V6H4zM5,5H6V6H5zM7,5H8V6H7zM9,5H10V6H9zM10,5H11V6H10zM11,5H12V6H11zM14,5H15V6H14zM18,5H19V6H18zM19,5H20V6H19zM20,5H21V6H20zM21,5H22V6H21zM23,5H24V6H23zM25,5H26V6H25zM26,5H27V6H26zM27,5H28V6H27zM29,5H30V6H29zM1,6H2V7H1zM7,6H8V7H7zM9,6H10V7H9zM11,6H12V7H11zM14,6H15V7H14zM15,6H16V7H15zM16,6H17V7H16zM17,6H18V7H17zM19,6H20V7H19zM21,6H22V7H21zM23,6H24V7H23zM29,6H30V7H29zM1,7H2V8H1zM2,7H3V8H2zM3,7H4V8H3zM4,7H5V8H4zM5,7H6V8H5zM6,7H7V8H6zM7,7H8V8H7zM9,7H10V8H9zM11,7H12V8H11zM13,7H14V8H13zM15,7H16V8H15zM17,7H18V8H17zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM24,7H25V8H24zM25,7H26V8H25zM26,7H27V8H26zM27,7H28V8H27zM28,7H29V8H28zM29,7H30V8H29zM9,8H10V9H9zM10,8H11V9H10zM12,8H13V9H12zM13,8H14V9H13zM17,8H18V9H17zM19,8H20V9H19zM20,8H21V9H20zM21,8H22V9H21zM1,9H2V10H1zM3,9H4V10H3zM4,9H5V10H4zM5,9H6V10H5zM6,9H7V10H6zM7,9H8V10H7zM13,9H14V10H13zM14,9H15V10H14zM15,9H16V10H15zM18,9H19V10H18zM23,9H24V10H23zM24,9H25V10H24zM25,9H26V10H25zM26,9H27V10H26zM27,9H28V10H27zM1,10H2V11H1zM2,10H3V11H2zM3,10H4V11H3zM4,10H5V11H4zM5,10H6V11H5zM10,10H11V11H10zM20,10H21V11H20zM21,10H22V11H21zM23,10H24V11H23zM24,10H25V11H24zM25,10H26V11H25zM29,10H30V11H29zM4,11H5V12H4zM6,11H7V12H6zM7,11H8V12H7zM8,11H9V12H8zM9,11H10V12H9zM11,11H12V12H11zM13,11H14V12H13zM15,11H16V12H15zM16,11H17V12H16zM17,11H18V12H17zM24,11H25V12H24zM25,11H26V12H25zM1,12H2V13H1zM3,12H4V13H3zM6,12H7V13H6zM10,12H11V13H10zM11,12H12V13H11zM16,12H17V13H16zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM24,12H25V13H24zM25,12H26V13H25zM26,12H27V13H26zM28,12H29V13H28zM2,13H3V14H2zM3,13H4V14H3zM4,13H5V14H4zM5,13H6V14H5zM7,13H8V14H7zM8,13H9V14H8zM9,13H10V14H9zM10,13H11V14H10zM11,13H12V14H11zM12,13H13V14H12zM13,13H14V14H13zM14,13H15V14H14zM15,13H16V14H15zM16,13H17V14H16zM18,13H19V14H18zM20,13H21V14H20zM26,13H27V14H26zM27,13H28V14H27zM1,14H2V15H1zM3,14H4V15H3zM8,14H9V15H8zM10,14H11V15H10zM11,14H12V15H11zM13,14H14V15H13zM14,14H15V15H14zM17,14H18V15H17zM19,14H20V15H19zM20,14H21V15H20zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM29,14H30V15H29zM1,15H2V16H1zM2,15H3V16H2zM3,15H4V16H3zM4,15H5V16H4zM6,15H7V16H6zM7,15H8V16H7zM16,15H17V16H16zM18,15H19V16H18zM19,15H20V16H19zM21,15H22V16H21zM22,15H23V16H22zM23,15H24V16H23zM24,15H25V16H24zM25,15H26V16H25zM26,15H27V16H26zM27,15H28V16H27zM2,16H3V17H2zM6,16H7V17H6zM12,16H13V17H12zM15,16H16V17H15zM19,16H20V17H19zM20,16H21V17H20zM23,16H24V17H23zM24,16H25V17H24zM28,16H29V17H28zM2,17H3V18H2zM3,17H4V18H3zM4,17H5V18H4zM5,17H6V18H5zM7,17H8V18H7zM8,17H9V18H8zM9,17H10V18H9zM11,17H12V18H11zM12,17H13V18H12zM13,17H14V18H13zM14,17H15V18H14zM15,17H16V18H15zM16,17H17V18H16zM17,17H18V18H17zM18,17H19V18H18zM19,17H20V18H19zM21,17H22V18H21zM26,17H27V18H26zM27,17H28V18H27zM1,18H2V19H1zM3,18H4V19H3zM4,18H5V19H4zM6,18H7V19H6zM8,18H9V19H8zM9,18H10V19H9zM10,18H11V19H10zM11,18H12V19H11zM15,18H16V19H15zM17,18H18V19H17zM18,18H19V19H18zM19,18H20V19H19zM20,18H21V19H20zM21,18H22V19H21zM22,18H23V19H22zM23,18H24V19H23zM24,18H25V19H24zM25,18H26V19H25zM27,18H28V19H27zM29,18H30V19H29zM1,19H2V20H1zM3,19H4V20H3zM4,19H5V20H4zM5,19H6V20H5zM6,19H7V20H6zM7,19H8V20H7zM8,19H9V20H8zM12,19H13V20H12zM14,19H15V20H14zM16,19H17V20H16zM17,19H18V20H17zM18,19H19V20H18zM21,19H22V20H21zM25,19H26V20H25zM27,19H28V20H27zM1,20H2V21H1zM3,20H4V21H3zM4,20H5V21H4zM13,20H14V21H13zM16,20H17V21H16zM19,20H20V21H19zM20,20H21V21H20zM28,20H29V21H28zM1,21H2V22H1zM3,21H4V22H3zM4,21H5V22H4zM5,21H6V22H5zM6,21H7V22H6zM7,21H8V22H7zM8,21H9V22H8zM9,21H10V22H9zM10,21H11V22H10zM11,21H12V22H11zM12,21H13V22H12zM17,21H18V22H17zM18,21H19V22H18zM21,21H22V22H21zM22,21H23V22H22zM23,21H24V22H23zM24,21H25V22H24zM25,21H26V22H25zM27,21H28V22H27zM28,21H29V22H28zM29,21H30V22H29zM9,22H10V23H9zM11,22H12V23H11zM12,22H13V23H12zM13,22H14V23H13zM14,22H15V23H14zM17,22H18V23H17zM18,22H19V23H18zM19,22H20V23H19zM20,22H21V23H20zM21,22H22V23H21zM25,22H26V23H25zM26,22H27V23H26zM27,22H28V23H27zM28,22H29V23H28zM29,22H30V23H29zM1,23H2V24H1zM2,23H3V24H2zM3,23H4V24H3zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM7,23H8V24H7zM11,23H12V24H11zM14,23H15V24H14zM15,23H16V24H15zM16,23H17V24H16zM19,23H20V24H19zM20,23H21V24H20zM21,23H22V24H21zM23,23H24V24H23zM25,23H26V24H25zM26,23H27V24H26zM27,23H28V24H27zM1,24H2V25H1zM7,24H8V25H7zM9,24H10V25H9zM10,24H11V25H10zM11,24H12V25H11zM12,24H13V25H12zM13,24H14V25H13zM14,24H15V25H14zM16,24H17V25H16zM17,24H18V25H17zM20,24H21V25H20zM21,24H22V25H21zM25,24H26V25H25zM1,25H2V26H1zM3,25H4V26H3zM4,25H5V26H4zM5,25H6V26H5zM7,25H8V26H7zM9,25H10V26H9zM10,25H11V26H10zM15,25H16V26H15zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM25,25H26V26H25zM27,25H28V26H27zM28,25H29V26H28zM29,25H30V26H29zM1,26H2V27H1zM3,26H4V27H3zM4,26H5V27H4zM5,26H6V27H5zM7,26H8V27H7zM9,26H10V27H9zM11,26H12V27H11zM13,26H14V27H13zM16,26H17V27H16zM17,26H18V27H17zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM1,27H2V28H1zM3,27H4V28H3zM4,27H5V28H4zM5,27H6V28H5zM7,27H8V28H7zM9,27H10V28H9zM10,27H11V28H10zM12,27H13V28H12zM13,27H14V28H13zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM20,27H21V28H20zM22,27H23V28H22zM23,27H24V28H23zM24,27H25V28H24zM25,27H26V28H25zM26,27H27V28H26zM27,27H28V28H27zM28,27H29V28H28zM1,28H2V29H1zM7,28H8V29H7zM10,28H11V29H10zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM17,28H18V29H17zM21,28H22V29H21zM23,28H24V29H23zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM1,29H2V30H1zM2,29H3V30H2zM3,29H4V30H3zM4,29H5V30H4zM5,29H6V30H5zM6,29H7V30H6zM7,29H8V30H7zM9,29H10V30H9zM11,29H12V30H11zM12,29H13V30H12zM18,29H19V30H18zM19,29H20V30H19zM20,29H21V30H20zM22,29H23V30H22zM25,29H26V30H25zM27,29H28V30H27z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNTI2YjU2ZC1mOWJhLTRiODQtOGVjOC1iZjg2OWU4MTQ3MzYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCPCeVdbyVPoNs2cITL3NScAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0ZDRkYTJlOC1hMzM3LTQwMmQtOGVhMS0wNDU4NjVhMWUzZDhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoAp+l/+aLYoH0WBQorkZ3bAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggHDVuQiMwKkm6pLFpraK2fNBi9RumlewnGO21p2VtDnGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaO8qei8a755HtS5nCNHXb3EAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEHnZBa+2p8RGZKSJRh9ZJAIcSO4Gm797wNTAWKxoq0pZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRoUZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ1MjZiNTZkLWY5YmEtNGI4NC04ZWM4LWJmODY5ZTgxNDczNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIxOWIyNjAxLTRjOTMtNDY3NC05MGNlLTBkZDcxOWYxMzc3M3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAcNW5CIzAqSbqksWmtorZ80GL1G6aV7CcY7bWnZW0OcaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggPm+1+A/cly3MMdJAPqT4NoKOMB5ukorisGur3bJuyFeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgguVCl3Qomerxl/kyTD3F97qI2aM6gw0RFuUpq7JDnwUl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPYhXQ/WAsyW3/3WxxgUTQgbCHcnQJYAy0Ruag2cq+8SdeuQVSTSdicBUnd1P9aNDwSUFi1+3ZywBuThLebMkDM=</c2pa:manifest></metadata></svg></div><p class="fine qn">Telefonunun kamerasıyla okut, bu site telefonda açılsın.</p></div><ol id="dls"></ol></div><div class="fix"><h3>Takılırsan</h3><div id="fix"></div></div></div></section>
 
-<!-- 10. ILETISIM -->
-<section class="sec contact" id="iletisim">
-  <div class="wrap contact-in reveal">
-    <div>
-      <h2 class="big" data-i18n="c.title">Geliştiriciye ulaş.</h2>
-      <p class="sub" data-i18n="c.sub">Hata mı buldun, bir fikrin mi var, kod ya da iş birliği hakkında mı konuşmak istiyorsun? Yaz, okuyorum.</p>
-      <p class="fine" data-i18n="c.closed">Lyra'nın kaynak kodu şimdilik kapalı. Kodla ilgili sorular ve iş birliği için de buradan yazabilirsin.</p>
-    </div>
-    <div class="contact-box">
-      <div class="mailrow" id="mailRow" hidden>
-        <span class="mail" id="mail"></span>
-        <button class="btn btn-soft btn-sm" type="button" id="copyMail" data-i18n="c.copy">Kopyala</button>
-      </div>
-      <a class="btn btn-big btn-block" href="https://github.com/Ahmetkeless/Lyra/issues/new" rel="noopener">
-        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
-        <span><b data-i18n="c.issue">Mesaj bırak</b><small data-i18n="c.issueSmall">GitHub üzerinden · hata, öneri, iş birliği</small></span>
-      </a>
-      <p class="fine" data-i18n="c.gh">Yazmak için ücretsiz bir GitHub hesabı gerekir. Mesajın herkese açık görünür; kişisel bilgi yazma.</p>
-    </div>
-  </div>
-</section>
+<section class="band faq" id="sss" style="background:var(--up)"><div class="in"><h2>Sorular</h2><div id="faq"></div></div></section>
 
-</main>
+<style>
+.end{position:relative;overflow:hidden;text-align:center;min-height:min(92vh,820px);padding-top:clamp(110px,18vh,190px);background:radial-gradient(70% 60% at 50% 100%,color-mix(in srgb,var(--a) 46%,transparent),transparent),radial-gradient(1.5px 1.5px at 30px 40px,#fff9,transparent),radial-gradient(1px 1px at 170px 130px,#fff8,transparent),radial-gradient(1px 1px at 260px 60px,#fff9,transparent),#08070b;background-size:auto,300px 210px,300px 210px,300px 210px,auto}
+.end>*{position:relative;z-index:1}.end h2{font-size:clamp(44px,8vw,104px)}.end .btn{margin-top:38px}
+.pln{position:absolute!important;z-index:0!important;left:50%;top:62%;width:max(190vw,1500px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 50% 0,#2a2018,#0b090e 26%);box-shadow:0 -3px 0 #fff6df,0 -8px 34px var(--a),0 -30px 140px color-mix(in srgb,var(--a) 70%,transparent)}
+.end::after{content:'';position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#08070b)}
+.flr{position:absolute!important;z-index:0!important;left:50%;top:62%;width:min(90vw,900px);height:260px;margin:-130px 0 0 calc(min(90vw,900px)/-2);background:radial-gradient(closest-side,#fffaf0,color-mix(in srgb,var(--a) 60%,transparent) 14%,transparent);animation:brh 5s ease-in-out infinite alternate}@keyframes brh{from{transform:scale(.8,.7);opacity:.7}to{transform:none}}
+footer{padding:64px max(5vw,16px) 48px}footer .in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:34px}
+footer b{font:500 34px Outfit,sans-serif}footer h3{font-size:17px;margin-bottom:8px}footer a{display:block;color:var(--soft);text-decoration:none;padding:9px 0;font-size:15px}footer a:hover{color:var(--ink)}footer p{color:var(--soft);font-size:15px;max-width:32ch;margin-top:10px}
+@media(max-width:760px){footer .in{grid-template-columns:1fr 1fr}footer .in>:first-child{grid-column:span 2}}
+</style>
+<section class="band end"><div class="flr"></div><div class="pln"></div><h2>Merhaba de, gerisi kolay.</h2><a class="btn" id="main2" href="#indir">Lyra'yı indir</a></section>
+<footer><div class="in"><div><b>Lyra</b><p>Türkçe konuşan kişisel asistan. Android, Windows ve tarayıcıda.</p></div>
+<div><h3>Keşfet</h3><a href="#konus">Konuş</a><a href="#bilgisayar">Bilgisayarım</a><a href="#studio">Studio</a><a href="#komutlar">Komutlar</a></div>
+<div><h3>Kullan</h3><a href="#indir">İndir</a><a href="#paketler">Paketler</a><a href="#sss">Sorular</a><a href="https://github.com/Ahmetkeless/Lyra/releases">Sürüm notları</a></div>
+<div><h3>Güven</h3><a href="#veriler">Verilerin</a><a href="privacy.html">Gizlilik politikası</a><a href="terms.html">Kullanım şartları</a><a href="https://github.com/Ahmetkeless/Lyra/issues">Geliştiriciye yaz</a></div></div></footer>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <span class="brand"><span class="brand-dot" aria-hidden="true"></span>Lyra</span>
-    <span class="fine" id="footVer"></span>
-    <a href="privacy.html" data-i18n="pv.privacy">Gizlilik politikası</a>
-    <a href="terms.html" data-i18n="pv.terms">Kullanım şartları</a>
-    <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
-  </div>
-</footer>
-
-<script src="site.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const press=(box,b)=>[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+const pick=(id,arr,html,fn,on=0)=>{const b=$(id);b.innerHTML=arr.map((a,i)=>`<button aria-pressed="${i===on}"${html(a,i)[1]||''}>${html(a,i)[0]}</button>`).join('');b.onclick=e=>{const t=e.target.closest('button');if(t){press(b,t);fn([...b.children].indexOf(t))}}};
+// ---- konuşma
+const HEX=['#ecc062','#ff9bb0','#ff6a55'],RGB=[[236,192,98],[255,155,176],[255,106,85]];
+let q=0,accent=-1;
+const T=[['Yarın yedide uyandır.','Alarmı 07:00\'ye kurdum. İyi geceler.'],
+['Yarın hava nasıl?','Parçalı bulutlu, en yüksek 14 derece. Akşam yağmur bekleniyor.'],
+['Anneme geliyorum yaz.','Mesaj hazır: "Geliyorum." Göndereyim mi?'],
+['Bilgisayarda Spotify\'ı aç.','Spotify açıldı.'],
+['Fotosentezi kısaca anlat.','Bitki, güneş ışığıyla su ve karbondioksitten şeker üretir. Yan ürünü oksijendir.']];
+const pair=(i,n)=>`<p class="me ${n}">${T[i][0]}</p><p class="ly ${n}">${T[i][1]}</p>`;
+const say=()=>{$('chat').innerHTML=pair((q+T.length-1)%T.length,'')+pair(q,'new')};
+pick('asks',T,t=>[t[0]],i=>{q=i;say()});say();
+// ---- cümle
+$('say').innerHTML=$('say').textContent.split(' ').map(w=>`<span${rm?' class="on"':''}>${w}</span>`).join(' ');const words=[...$('say').children];
+// ---- gün
+const H=[['08:00','Günaydın. İşte sabah özetin.','İstanbul 9 derece, öğleden sonra yağmur. Bugün iki toplantın var, ilki 11:00\'de. Öne çıkan haberler ve takip ettiğin piyasalar da burada.','Lyra Sentry, Elit ve üstü','#28416e','#e0a07a','#ffdf9e',70,58],
+['10:50','10 dakika sonra toplantın var.','Aynı saate ikinci bir toplantı düşmüş. Çakışmayı çözmek için 14:30 uygun görünüyor.','Lyra Sentry, Elit ve üstü','#3a76b0','#a9cfe0','#fff3c9',74,34],
+['13:10','"Bu faturada ne yazıyor?"','Fotoğrafını çek, Lyra okusun: son ödeme günü, tutar ve geçen aya göre fark.','Bütün paketlerde','#2f6b9c','#bfdde2','#fffbe6',78,10],
+['16:30','Gram altın hareketlendi.','Belirlediğin yüzdenin üzerine çıkınca haber verir. Gece sessiz saatlerinde yalnızca çok büyük harekette seslenir.','Lyra Sentry, Elit ve üstü','#4d6aa3','#e8b98a','#ffd58a',81,30],
+['19:20','"Bilgisayarda müziği aç, sesi kıs."','Sen mutfaktayken masandaki bilgisayar dinler. Telefona söylemen yeter.','Elit ve üstü','#3a2c5c','#c0605c','#ff9f73',84,60],
+['23:30','"Bilgisayarı kapat, yedide uyandır."','İki iş, tek cümle. Bilgisayar kapanır, telefonun alarmı kurulur.','Bilgisayarı kapatma Max ve Ultra\'da','#090a1c','#2a2850','#e8e6f5',74,12]];
+const hour=i=>{const h=H[i],s=$('day').style;$('push').innerHTML=`<b>${h[1]}</b><p>${h[2]}</p><p class="pk">${h[3]}</p>`;s.setProperty('--s1',h[4]);s.setProperty('--s2',h[5]);s.setProperty('--sc',h[6]);s.setProperty('--sx',h[7]+'%');s.setProperty('--sy',h[8]+'%');s.setProperty('--n',[0,0,0,0,.45,1][i])};
+let hi=0,auto=!rm,dv=false;pick('hrs',H,h=>[h[0]],i=>{auto=false;hour(i)});hour(0);
+const dio=new IntersectionObserver(e=>dv=e[0].isIntersecting,{threshold:.5});dio.observe($('day'));if(!rm)setInterval(()=>{if(auto&&dv&&!document.hidden){hi=(hi+1)%H.length;press($('hrs'),$('hrs').children[hi]);hour(hi)}},5200);
+// ---- modeller ve efor
+const M=[['Lite','En hızlı ve en hafif. Kısa sorular için.','Ücretsiz','#7fd6ff'],['Nova','Dengeli. Günlük sohbet ve görseller.','Ücretsiz','#3be0c8'],['Orion','Güçlü. Ödev, uzun yazı, kod.','Elit ve üstü','#b48cff'],['Elysium','En güçlüsü. Zor problemler ve analiz.','Max ve Ultra','#ffc857']];
+const E=[['Flash','Anında cevap verir.','Bütün paketlerde','#5cc8ff'],['Orta','Kısa düşünür. Günlük işler için.','Bütün paketlerde','#3be0c8'],['Yüksek','Daha derin ve dikkatli düşünür.','Bütün paketlerde','#9d7bff'],['Hyper','Uzun düşünür, ayrıntılı analiz yapar.','Pro ve üstü','#ff6fd8'],['Quantum','Elindeki en derin düşünme. Cevap biraz bekletir.','Max ve Ultra','#ffc857']];
+let mo=1,ev=1,ei=-1,pulse=0;const sld=$('sld');
+const eff=v=>{ev=v;const i=Math.round(v),e=E[i],b=$('brain').style;b.setProperty('--v',v/4);if(i!==ei){ei=i;pulse=1;b.setProperty('--e',e[3]);const n=$('en');n.textContent=e[0];n.classList.remove('sw');void n.offsetWidth;n.classList.add('sw');$('ed').textContent=e[1];press($('lab'),$('lab').children[i])}
+$('er').setAttribute('aria-valuetext',e[0]);$('eo').innerHTML=`<b>${M[mo][0]}</b>: ${M[mo][1]} ${M[mo][2]==='Ücretsiz'?'Bütün paketlerde':M[mo][2]}.<br>${e[0]} eforu: ${e[2]}.`};
+const snapTo=v=>{sld.classList.add('snap');$('er').value=v;eff(v)};
+pick('lab',E,e=>[e[0]],i=>snapTo(i),1);pick('mods',M,(m,i)=>[m[0],` style="--m:${m[3]};--z:${[16,22,28,34][i]}px"`],i=>{mo=i;pulse=1;eff(ev)},1);
+$('er').oninput=e=>{sld.classList.remove('snap');eff(+e.target.value)};$('er').onchange=e=>snapTo(Math.round(e.target.value));
+$('er').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();snapTo(cl(Math.round(ev)+d,0,4))}};eff(1);
+{const c=$('mind'),x=c.getContext('2d'),MX=1100,hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),EC=E.map(e=>hx(e[3])),MC=M.map(m=>hx(m[3]));let W=0,H=0,on=false,v=1,a=0,last=0,k=1,cc=[...EC[1]],mc=[...MC[1]];
+const pt=Array.from({length:MX},(_,i)=>{const y=1-2*((i*.7548777+.5)%1),r=Math.sqrt(1-y*y),h=6.28318*((i*.5698403+.5)%1);return[Math.cos(h)*r,y,Math.sin(h)*r,Math.abs(Math.sin(i*127.1)*43758.5)%1]});
+const size=()=>{const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);draw(last)};
+const at=(A,f)=>{const i=Math.min(3,f|0),t=f-i;return A[i]+(A[i+1]-A[i])*t};
+const draw=ms=>{const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;const t=ms/1000;v+=(ev-v)*(rm?1:.09);k+=(mo-k)*(rm?1:.08);pulse*=rm?0:.95;a+=dt*at([1.5,.55,.42,.34,.28],v);
+const g=EC[Math.round(ev)];cc=cc.map((q,i)=>q+(g[i]-q)*(rm?1:.08));mc=mc.map((q,i)=>q+(MC[mo][i]-q)*(rm?1:.08));const C=(o,w=0)=>`rgba(${cc.map(q=>q+(255-q)*w|0).join()},${o})`,D=(o,w=0)=>`rgba(${mc.map(q=>q+(255-q)*w|0).join()},${o})`;
+const X=W/2,Y=H*.41,R=Math.min(H*.3,W*.3)*(1+v*.05+pulse*.06),n=at([120,280,480,760,MX],v)|0;
+x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+let q=x.createRadialGradient(X,Y,0,X,Y,R*2.1);q.addColorStop(0,C(.34+pulse*.3));q.addColorStop(.35,C(.12));q.addColorStop(1,C(0));x.fillStyle=q;x.fillRect(0,0,W,H);
+// hızlı ışık çizgileri: efor azaldıkça belirgin
+const f=cl(1.6-v);if(f>.02)for(let i=0;i<34;i++){const s=pt[i*7],z=(t*(1.1+s[3])+s[3]*7)%1,an=i*2.4,r0=R*(.5+z*2.6),l=R*.45*z;x.strokeStyle=C(f*(1-z)*.9,.3);x.lineWidth=1+z*2;x.beginPath();x.moveTo(X+Math.cos(an)*r0,Y+Math.sin(an)*r0*.7);x.lineTo(X+Math.cos(an)*(r0+l),Y+Math.sin(an)*(r0+l)*.7);x.stroke()}
+// düşünce kabuğu
+const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(.38),sb=Math.sin(.38),amp=.05+v*.055,P=[];
+for(let i=0;i<n;i++){const p=pt[i],w=1+amp*Math.sin(p[0]*4+t*1.5)*Math.cos(p[1]*5-t*1.1)+(p[3]>.86?v*.13:0);let x1=p[0]*ca-p[2]*sa,z1=p[0]*sa+p[2]*ca,y1=p[1]*cb-z1*sb;z1=p[1]*sb+z1*cb;const s=1/(1.9-z1*.62)*1.75,px=X+x1*R*w*s,py=Y+y1*R*w*s,o=.16+.84*(z1+1)/2,tw=.65+.35*Math.sin(t*3+i);if(i<150)P.push([px,py,z1]);const d=(.8+1.7*o)*(p[3]>.9?1.6:1);x.fillStyle=p[3]>.72?D(o*tw,.3):C(o*tw,.12);x.fillRect(px-d/2,py-d/2,d,d)}
+// bağlantılar
+const lk=cl(v-.4)*.5;if(lk>.02){x.lineWidth=1;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const u=P[i],w=P[j];if(u[2]<-.1||w[2]<-.1)continue;const dx=u[0]-w[0],dy=u[1]-w[1],dd=dx*dx+dy*dy,mx=R*R*.085;if(dd<mx){const fl=.35+.65*Math.max(0,Math.sin(t*2.4+i*1.7+j));x.strokeStyle=C(lk*(1-dd/mx)*fl,.25);x.beginPath();x.moveTo(u[0],u[1]);x.lineTo(w[0],w[1]);x.stroke()}}}
+// yörüngeler: her efor bir halka ekler
+for(let i=0;i<4;i++){const o=cl(v-i);if(o<.02)continue;x.save();x.translate(X,Y);x.rotate(-.5+i*.82+t*.06);const rr=R*(1.32+i*.15)*(.8+.2*o);x.strokeStyle=C(.3*o,.2);x.lineWidth=1.2;x.beginPath();x.ellipse(0,0,rr,rr*.3,0,0,7);x.stroke();const h=t*(1.2-i*.16)+i*2;for(let s=0;s<40;s++){const an=h-s*.02;x.fillStyle=C(o*.8*(1-s/40),.65);x.beginPath();x.arc(Math.cos(an)*rr,Math.sin(an)*rr*.3,(1-s/40)*(3+i*.4)+.4,0,7);x.fill()}x.restore()}
+// çekirdek: modelle büyür
+const kr=R*(.26+k*.085)*(1+.05*Math.sin(t*2.2)+pulse*.35);q=x.createRadialGradient(X,Y,0,X,Y,kr*2);q.addColorStop(0,'#fff');q.addColorStop(.14,D(1,.75));q.addColorStop(.38,D(.62,.1));q.addColorStop(1,D(0));x.fillStyle=q;x.beginPath();x.arc(X,Y,kr*2,0,7);x.fill();
+if(pulse>.02){x.strokeStyle=C(pulse*.8,.4);x.lineWidth=2+pulse*3;x.beginPath();x.arc(X,Y,R*(.6+(1-pulse)*2.2),0,7);x.stroke()}
+const zz=cl(v-3);if(zz>.02){q=x.createLinearGradient(X-R*2.6,0,X+R*2.6,0);q.addColorStop(0,C(0));q.addColorStop(.5,C(.85*zz,.6));q.addColorStop(1,C(0));x.fillStyle=q;const hh=2+Math.sin(t*3);x.fillRect(X-R*2.6,Y-hh/2,R*5.2,hh)}};
+const mr=new ResizeObserver(size);mr.observe(c);const mi=new IntersectionObserver(e=>on=e[0].isIntersecting);mi.observe(c);
+if(rm){$('brain').addEventListener('input',()=>draw(0));$('brain').addEventListener('click',()=>draw(0))}else{const lp=ms=>{if(on&&!document.hidden)draw(ms);requestAnimationFrame(lp)};requestAnimationFrame(lp)}}
+// ---- renkler (uygulamadaki gerçek renkler)
+const C=[['Lyra','E9B45C','7AA8FF','0F0C0D','1E1813'],['Grafit','C9CED6','8B94A3','0E0D11','1B1B1F'],['Kar','F2F5FA','B9C7DC','0F0E12','1F1F23'],['Kum','E2C9A6','B99B78','0F0D10','1E1A1A'],['Gece Mavisi','8FB0F5','5B76C4','0C0C12','161822'],['Buz Mavisi','35C9E6','7AA8FF','090D12','0C1A21'],['Zümrüt','3DFFB0','2BC4FF','0A0E10','0D201C'],['Mor Gece','B48CFF','FF6FD8','0D0B12','191423'],['Okyanus','2BA8FF','2BFFD9','090C12','0C1723'],['Mercan','FF5A5F','FF8A5C','0F090E','210F13'],['Kehribar','FFB547','FF6B9A','0F0C0D','211811'],['Gül Altın','FFB8A0','FFD27A','0F0C0F','21191A'],['Orman','7DDC6B','D9F27A','0C0D0E','141C15'],['Nebula','7C5CFF','2BE0FF','0B0A12','141023'],['Ultra Altın','FFC857','FFE9B0','0F0D0D','211A13']];
+const skin=i=>['p','q','g','n'].forEach((k,j)=>$('look').style.setProperty('--'+k,'#'+C[i][j+1]));
+pick('sw',C,c=>[`<i></i>${c[0]}`,` style="--p:#${c[1]};--q:#${c[2]}"`],skin,0);skin(0);
+$('bars').innerHTML=Array.from({length:19},(_,i)=>`<i style="--h:${(.25+.7*Math.abs(Math.sin(i*1.3+.6))*(1-Math.abs(i-9)/13)).toFixed(2)};animation-delay:-${(i*.37%1.5).toFixed(2)}s"></i>`).join('');
+// ---- komutlar
+const K={Günlük:['Yarın 7\'de uyandır','10 dakika sayaç kur','Cuma 15:00 dişçi randevusu ekle','Bugün takvimimde ne var?','Not al: süt, ekmek, yumurta','Notlarımı oku','Sabah özetimi anlat','Bunu hatırla: kahvemi şekersiz içerim','Benim hakkımda ne biliyorsun?','Bana bir fıkra anlat'],
+Bilgi:['Dolar kaç?','Gram altın ne kadar?','Bitcoin kaç dolar?','Yarın İstanbul\'da hava nasıl?','Bugünün haberlerini özetle','Bu cümleyi İngilizceye çevir','Bana fotosentezi basitçe anlat','İki telefonu karşılaştır'],
+İletişim:['Annemi ara','Ali\'ye WhatsApp\'tan geliyorum yaz','Babama SMS gönder: yoldayım','Bu mesajı daha kibar yaz'],
+Telefon:['Feneri aç','Şarjım kaç?','Neredeyim?','Yakındaki eczaneler','Eve yol tarifi aç','Kamerayı aç'],
+Müzik:['Spotify\'da sakin bir şeyler çal','YouTube\'da tarif videosu aç','Sıradaki şarkıya geç'],
+Kamera:['Bu bitki ne?','Bu faturayı oku','Bu soruyu adım adım açıkla','Buzdolabımdakilerle ne pişirebilirim?'],
+Bilgisayar:['Bilgisayarımda Spotify\'ı aç','Bilgisayarın sesini yüzde 30 yap','Bilgisayarın parlaklığını kıs','Bilgisayarı kilitle','Bilgisayarın pili kaç?','Ekranımı göster','Bilgisayarı uyku moduna al','Bilgisayarı kapat'],
+Studio:['Uzay hakkında 10 slaytlık sunum hazırla','Neon ışıklı yılan oyunu yap','Hesap makinesi uygulaması yap','Pomodoro zamanlayıcı yap','Elektrikli araçlar hakkında 5 sayfalık rapor yaz','3. slaydı kısalt']};
+const all=Object.entries(K).flatMap(([k,v])=>v.map(t=>[k,t])),low=s=>s.toLocaleLowerCase('tr'),CK=['Hepsi',...Object.keys(K)];let cat='Hepsi',full=false;
+const list=()=>{const f=low($('find').value.trim()),r=all.filter(([k,t])=>(cat==='Hepsi'||k===cat)&&low(k+' '+t).includes(f)),cut=!full&&r.length>18;$('cmds').innerHTML=(cut?r.filter((_,i)=>i%3===0):r).map(x=>`<li>${x[1]}</li>`).join('');$('none').hidden=!!r.length;$('more').hidden=!cut;$('more').textContent=`${r.length} komutun hepsini göster`};
+$('more').onclick=()=>{full=true;list()};$('find').oninput=list;pick('cats',CK,k=>[k],i=>{cat=CK[i];list()});list();
+// ---- veriler
+$('data').innerHTML=[['Sohbetlerin, notların, ayarların','Cihazında','Sen silene kadar durur'],
+['Sorduğun soru, sesin, fotoğrafın','Lyra sunucusundan geçip Google\'a','Cevap üretmek için. Lyra sunucusu sohbetini saklamaz'],
+['Seslendirilen cevap','Google Cloud','Okumak için. 200 karaktere kadar olan sesler 30 güne kadar önbellekte kalabilir'],
+['Görev sırasında ekran, Lyra Kod\'un okuduğu dosyalar','Lyra sunucusundan geçip Google\'a','Yalnızca sen görev verdiğinde, işi yapabilmek için'],
+['Sabah özeti için takvimin ve e-posta bildirimlerin','Lyra sunucusundan geçip Google\'a','Sentry açıkken, özeti yazmak için. E-posta kısmını ayrıca kapatabilirsin'],
+['Canlı izlenen bilgisayar ekranı','Lyra sunucusundan geçer','Sana iletmek için. Diske yazılmaz, son kare kısa süre bellekte durabilir'],
+['E-posta, paket, cihaz adları','Lyra sunucusunda','Yalnızca Google ile giriş yaparsan, hesabını silene kadar'],
+['Rutinlerin ve son bilgisayar görevinin özeti','Lyra sunucusunda','Telefonuna sonucu bildirmek için, sen silene ya da hesabını kapatana kadar'],
+['Studio\'da paylaştığın iş','Lyra sunucusunda','Yalnızca paylaş dersen. Bağlantısı olan herkes 90 gün boyunca açabilir'],
+['Hata bildirimin','Lyra sunucusunda','Yazdığın metin, sürüm ve cihaz modeli. Sorunu çözmek için'],
+['Kullanım sayısı','Lyra sunucusunda','Günlük ve haftalık hakkını hesaplamak için'],
+['Konum','Hava durumu servisi Open-Meteo\'ya','Yalnızca sen açarsan']].map(r=>`<tr><td>${r[0]}</td><td data-l="Nerede">${r[1]}</td><td data-l="Neden">${r[2]}</td></tr>`).join('');
+// ---- paketler
+const P=[['Ücretsiz',0,'Tanımak ve günlük sorular için.',0],['Pro',199.99,'Aynı modeller, 2,5 kat mesaj ve Hyper düşünme.',1999.9],['Elit',349.99,'Orion, Sentry ve bilgisayara komut gelir.',3499.9],['Max',599.99,'Elysium, Quantum ve canlı ekran.',0],['Ultra',899.99,'En geniş kullanım, yenilikler önce sana.',0]];
+const tl=v=>v.toLocaleString('tr-TR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' TL';
+const plans=y=>{$('plans').innerHTML=P.map((k,i)=>`<article${i===4?' class="top"':''}><div class="po" style="--m:${['#b9b3bd','#7fd6ff','#b48cff','#ff8f6b','#ffc857'][i]};--z:${[20,26,30,34,40][i]}px">${Array.from({length:i},(_,j)=>`<i style="--j:${2-j*.9}"></i>`).slice(0,3).join('')}</div><h3>${k[0]}</h3><p class="pr">${tl(y&&k[3]?k[3]:k[1])}</p><p class="u">${k[1]?(y?(k[3]?'yılda':'ayda, yalnızca aylık'):'ayda'):'her zaman'}</p><p class="d">${k[2]}</p></article>`).join('');$('mo').setAttribute('aria-pressed',!y);$('yr').setAttribute('aria-pressed',!!y)};
+$('mo').onclick=()=>plans(0);$('yr').onclick=()=>plans(1);plans(0);
+const Y='<i role="img" aria-label="var"></i>',HF='<i class="h" role="img" aria-label="son adım sende"></i>',X='–',tab=(id,h,r)=>$(id).innerHTML=`<thead><tr><th></th>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+tab('pt',P.map(p=>p[0]),[['Lite, günde mesaj','20','50','100','150','250'],['Nova, günde mesaj','10','25','50','75','125'],['Orion, günde mesaj',X,X,'24','36','60'],['Elysium, günde mesaj',X,X,X,'12','20'],['Haftalık üst sınır, Nova mesajı olarak','25','97','195','290','485'],['Canlı konuşma, haftada dakika','5','10','20','35','45'],['Hafızadaki bilgi','30','60','100','200','300'],['Cihaz','2','3','4','4','5'],['Hyper efor',X,Y,Y,Y,Y],['Quantum efor',X,X,X,Y,Y],['Lyra Sentry',X,X,Y,Y,Y],['Bilgisayara komut',X,X,Y,Y,Y],['Canlı ekran, görev verme, Aero',X,X,X,Y,Y],['Erken erişim',X,X,X,X,Y]]);
+tab('dt',['Android','iPhone','Windows'],[['Sohbet ve sesli cevap',Y,Y,Y],['Kur, hava, haber',Y,Y,Y],['Kamerayla görme',Y,Y,Y],['Renk seçimi',Y,Y,Y],['Lyra Studio',Y,Y,Y],['Arama yapma',Y,HF,X],['SMS ve WhatsApp',Y,HF,HF],['Alarm ve zamanlayıcı',Y,HF,X],['"Hey Lyra" ve alkış',Y,X,X],['Bilgisayara uzaktan komut',Y,Y,Y],['Lyra Kod',X,X,Y],['Kendiliğinden güncelleme',Y,Y,Y]]);
+// ---- indirme
+const G='https://github.com/Ahmetkeless/Lyra/releases/',W='app.html';
+const D={Android:['Android için indir',G+'latest/download/Lyra.apk','Android 14 ve üstü. Ücretsiz.',[['İndir','Tuşa bas, bitince Lyra.apk dosyasını aç.'],['Bir kez izin ver','Telefon bilinmeyen uygulama izni ister. Tarayıcın için aç ve geri dön.'],['Yükle','Mağaza dışındaki her uygulamada Play Protect uyarısı çıkabilir. Dosyayı yalnızca bu siteden indir.'],['Tanış','Adını yaz, mikrofon iznini ver.']]],
+iPhone:['Safari\'de aç',W,'iOS 16.4 ve üstü. Kurulum gerekmez.',[['Safari\'de aç','Yukarıdaki tuşa Safari\'den dokun.'],['Ana ekrana ekle','Paylaş simgesi, sonra Ana Ekrana Ekle.'],['Simgeden başlat','Lyra tam ekran açılır. Mikrofon iznine İzin ver de.']]],
+Windows:['Windows için indir',G+'download/masaustu/Lyra-Setup.exe','Windows 10 ve 11.',[['İndir ve aç','Lyra yeni olduğu için tarayıcı ya da Windows uyarı gösterebilir. Dosyayı yalnızca bu siteden indir.'],['Kur','Kurulum birkaç adımda biter.'],['Google ile giriş yap','Telefonundaki paketin burada da açılır.'],['Çağır','Ctrl ve boşluk tuşlarıyla her yerden aç.']]],
+Mac:['Tarayıcıda aç',W,'Chrome, Edge ya da Safari.',[['Aç','Tuşa bas, Lyra tarayıcıda açılır.'],['Giriş yap','Google hesabınla paketin gelir.']]]},DK=Object.keys(D);
+const ua=navigator.userAgent,dev=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)||(/Linux/.test(ua)&&navigator.maxTouchPoints>0)?'Android':/Macintosh/.test(ua)?'Mac':'Windows';
+const show=i=>{const d=D[DK[i]];$('dlb').innerHTML=`<a class="btn" href="${d[1]}">${d[0]}</a><p class="fine">${d[2]}</p>`;$('dls').innerHTML=d[3].map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')};
+pick('tabs',DK,k=>[k],show,DK.indexOf(dev));show(DK.indexOf(dev));$('main').textContent=$('main2').textContent=D[dev][0];
+const qa=(id,a)=>$(id).innerHTML=a.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+qa('fix',[['"Uygulama yüklenmedi" diyor','Android sürümün 14\'ten eski olabilir. Ayarlar, Telefon hakkında, Yazılım bilgileri\'nden bak. Daha eski telefonda tarayıcı sürümünü kullanabilirsin.'],
+['Lyra beni duymuyor','Telefonun Ayarlar, Uygulamalar, Lyra, İzinler bölümünde mikrofonun açık olduğuna bak. Başka bir uygulama mikrofonu kullanıyorsa kapat.'],
+['"Hey Lyra" bazen uyanmıyor','Pil tasarrufu Lyra\'yı uyutmuş olabilir. Lyra\'nın pil ayarını Kısıtlanmamış yap.'],
+['Bilgisayarım telefonda görünmüyor','İki cihazda da aynı Google hesabıyla giriş yap ve bilgisayarda Lyra\'nın açık olduğundan emin ol.'],
+['Bilgisayar uyanmıyor','Telefon ve bilgisayar aynı ağda olmalı. Bilgisayarda ağdan uyandırma ayarı kapalı olabilir, bazı modeller Wi‑Fi üzerinden uyanmayı hiç desteklemez.']]);
+qa('faq',[['Ücretli mi?','Ücretsiz paketle başlarsın, hakkın kendiliğinden yenilenir. Daha çok kullanım ve ek özellikler için dört paket var. Satın alma henüz açılmadı.'],
+['Neden Play Store\'da değil?','Mağazaya hazırlanıyor. Şimdilik doğrudan buradan indiriyorsun, bu yüzden telefonun uyarı gösterebilir.'],
+['Lyra telefonumu kendi başına kullanır mı?','Lyra\'nın hazırladığı arama ve mesajda önce onayını ister. İzinleri sen verirsin.'],
+['Hangi yapay zekâyı kullanıyor?','Google\'ın Gemini modellerini. Lyra araçlarını ve telefonla bilgisayar bağlantısını bunun üzerine kurar.'],
+['Yanlış cevap verebilir mi?','Evet. Yapay zekâ hata yapabilir. Sağlık, para ve hukuk gibi önemli konularda cevabı mutlaka başka bir kaynaktan doğrula.'],
+['Kimler kullanabilir?','18 yaş ve üstü. Kullandığımız Google yapay zekâ hizmetinin koşulları bunu istiyor.'],
+['Hesap açmam şart mı?','Ücretsiz kullanım için hayır. Paketler ve bilgisayar kontrolü için Google ile giriş gerekir.'],
+['Bilgisayarımı başkası yönetebilir mi?','Komutlar yalnızca senin hesabınla giriş yapılmış cihazlardan gelir. Google hesabında iki adımlı doğrulamayı açmanı öneririz.'],
+['İngilizce konuşuyor mu?','Evet, dili ayarlardan değiştirebilirsin.'],
+['İnternetsiz çalışır mı?','Hayır, cevaplar internetten gelir.'],
+['Nasıl güncellenir?','Yeni sürüm çıkınca Lyra haber verir. Güncelleyince sohbetlerin ve ayarların kalır.'],
+['Hesabımı nasıl silerim?','Uygulamada Paketim bölümünden Hesabımı sil. Sunucudaki hesap verilerin de silinir.']]);
+// ---- studio kaydırma
+const rail=$('rail'),step=d=>rail.scrollBy({left:d*(rail.children[0].offsetWidth+20),behavior:rm?'auto':'smooth'});$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+// ---- yılan
+{const c=$('snake'),x=c.getContext('2d'),n=15,z=40;let s,d,nd,f,pt,tm=0,best=0;
+const food=()=>{do f=[Math.random()*n|0,Math.random()*n|0];while(s.some(p=>p[0]===f[0]&&p[1]===f[1]))};
+const paint=()=>{x.fillStyle='#0a0713';x.fillRect(0,0,600,600);x.fillStyle='#ffffff12';for(let i=0;i<n*n;i++){x.beginPath();x.arc(i%n*z+20,(i/n|0)*z+20,2,0,7);x.fill()}
+x.fillStyle='#ff7fb2';x.beginPath();x.arc(f[0]*z+20,f[1]*z+20,14,0,7);x.fill();s.forEach((p,i)=>{x.fillStyle=i?`hsl(${165+i*5} 75% 60%)`:'#fff';x.beginPath();x.roundRect(p[0]*z+3,p[1]*z+3,34,34,11);x.fill()})};
+const init=()=>{s=[[7,7],[6,7],[5,7]];d=nd=[1,0];pt=0;food();paint()};
+const stop=t=>{clearInterval(tm);tm=0;$('sc').textContent=t};
+const run=()=>{d=nd;const h=[(s[0][0]+d[0]+n)%n,(s[0][1]+d[1]+n)%n];if(s.some(p=>p[0]===h[0]&&p[1]===h[1])){best=Math.max(best,pt);stop(`Bitti: ${pt} puan. En iyi: ${best}`);return}
+s.unshift(h);if(h[0]===f[0]&&h[1]===f[1]){pt++;food()}else s.pop();$('sc').textContent=pt+' puan';paint()};
+const go=v=>{if(!tm){init();if(v[0]===-1)s.reverse();nd=d=v;tm=setInterval(run,170);return}if(v[0]!==-d[0]||v[1]!==-d[1])nd=v};
+const V=[[-1,0],[0,-1],[0,1],[1,0]];$('pad').onclick=e=>{const b=e.target.closest('button');b&&go(V[[...$('pad').children].indexOf(b)])};
+addEventListener('keydown',e=>{const i=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);if(tm&&i>=0){e.preventDefault();go(V[i])}});
+const gio=new IntersectionObserver(e=>{if(!e[0].isIntersecting&&tm)stop('Durdu. Yeniden başlamak için bas')});gio.observe(c);init()}
+// ---- gökyüzü ve küre
+const c=$('sky'),x=c.getContext('2d');let WW=0,HH=0,vis=true,pos=0,col=[...RGB[0]];const wt=[1,0,0];
+const glc=$('gl'),G3=(()=>{const g=glc.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!g)return null;
+const V='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',F=`precision highp float;uniform vec2 r;uniform vec4 o;uniform vec3 c,d;uniform float t,s,b;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float m(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}
+void main(){vec2 f=gl_FragCoord.xy,u=f/r.y,q=(f-o.xy)/o.z;float l=length(q),A=atan(q.y,q.x);
+vec2 w=u*2.1+vec2(t*.012,-s*.42);float a=m(w),e=m(w*1.7+a*2.2+t*.02);
+vec3 k=vec3(.031,.027,.043)+c*pow(e,3.2)*1.15*exp(-l*.3)+d*pow(a,3.5)*.8*exp(-l*.22);
+float y=n(vec2(A*3.2+t*.05,t*.12))*.6+n(vec2(A*9.-t*.07,t*.2))*.4;y=mix(y,n(vec2(-A*3.2+2.,t*.12)),smoothstep(2.7,3.14,abs(A)));
+k+=c*(.62*exp(-max(l-1.,0.)*3.6)+pow(y,2.6)*1.25*exp(-max(l-1.,0.)*1.05))*b*step(1.,l);
+if(l<1.){float z=sqrt(1.-l*l);vec2 g=q/(.55+z);float th=t*.16+(1.-l)*2.4,C=cos(th),S=sin(th);g=mat2(C,-S,S,C)*g;
+float p1=m(g*2.3+t*.1),p2=m(g*3.1+p1*2.6-t*.13),fl=pow(p2,2.4)*2.6*smoothstep(1.,.15,l);
+float co=exp(-l*l*(9.-2.*sin(t*1.6)))*b;vec3 i=vec3(.02,.018,.03)+c*fl*(.35+.9*exp(-l*1.7))+d*pow(p1,3.)*.7*(1.-l)+mix(c,vec3(1.),.55)*co*1.25+vec3(1.)*exp(-l*l*52.)*b;
+i+=c*pow(l,7.)*.75+vec3(1.)*pow(max(dot(normalize(vec3(q,z)),normalize(vec3(-.5,.62,.6))),0.),26.)*.2;k=mix(k,i,smoothstep(1.,.985,l));}
+float fx=exp(-abs(q.y)*34.)*exp(-abs(q.x)*.62)*.5*b;k+=mix(c,vec3(1.),.35)*fx;
+k+=(h(f+fract(t)*61.)-.5)*.018;k=k/(1.+max(k-.75,0.)*.55);gl_FragColor=vec4(k,1.);}`;
+const pr=g.createProgram();for(const[ty,sr]of[[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,F]]){const q=g.createShader(ty);g.shaderSource(q,sr);g.compileShader(q);if(!g.getShaderParameter(q,g.COMPILE_STATUS)){console.warn(g.getShaderInfoLog(q));return null}g.attachShader(pr,q)}
+g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(pr,0,'p');g.linkProgram(pr);g.useProgram(pr);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+const L={};for(const k of'rocdtsb')L[k]=g.getUniformLocation(pr,k);let ok=true;glc.addEventListener('webglcontextlost',()=>{ok=false;glc.style.display='none'});
+return{on:()=>ok,q:.6,draw(X,Y,R,t,b){const w=Math.max(2,WW*this.q|0),h=Math.max(2,HH*this.q|0);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h;g.viewport(0,0,w,h)}const k=w/WW;g.uniform2f(L.r,w,h);g.uniform4f(L.o,X*k,h-Y*k,R*k,0);g.uniform3f(L.c,...col.map((v,i)=>v/255*(1+wt[0]*[.06,-.08,-.24][i])));g.uniform3f(L.d,...sec.map(v=>v/255));g.uniform1f(L.t,t);g.uniform1f(L.s,pos);g.uniform1f(L.b,b);g.drawArrays(g.TRIANGLES,0,3)}}})();
+const SEC=[[70,110,190],[190,90,220],[150,30,70]];let sec=[...SEC[0]],px=0,py=0,mx=0,my=0,t0=0;
+if(!rm)addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2},{passive:true});
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,stars=Array.from({length:170},()=>[rnd(),rnd(),rnd()]),dia=Array.from({length:9},()=>[rnd()*6.28,1.05+rnd()*.5,rnd()]);
+const rgba=(a,m=0)=>`rgba(${col.map(v=>Math.round(v+(255-v)*m)).join()},${a})`;
+const target=()=>cl(-$('stage').getBoundingClientRect().top/innerHeight,0,3);
+const size=()=>{const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,r.width>900?1.5:2);WW=r.width;HH=r.height;c.width=WW*d;c.height=HH*d;x.setTransform(d,0,0,d,0,0);draw(0)};
+const draw=t=>{const bi=rm?1:cl((t-t0)/1.7),bo=1-Math.pow(1-bi,4),fr=pos%1,sw=Math.sin(Math.PI*fr),b0=Math.min(HH*.19,WW*.32),R=b0*(1+Math.min(pos,1)*.06+sw*.95)*(.25+.75*bo),X=WW/2+px*16,Y=HH*((WW>820?.29:.31)+sw*.18)+py*10,gl=G3&&G3.on(),g=(r0,r1,...st)=>{const k=x.createRadialGradient(X,Y,r0,X,Y,r1);st.forEach(([o,v])=>k.addColorStop(o,v));return k};
+x.clearRect(0,0,WW,HH);if(gl)G3.draw(X,Y,R,t+20,1+(1-bo)*2.2-sw*.42);else{x.fillStyle=g(0,R*3.4,[0,rgba(.24)],[.42,rgba(.08)],[1,rgba(0)]);x.fillRect(0,0,WW,HH)}
+stars.forEach(([a,b,k])=>{const y=((b-pos*.22*(.3+k))%1+1)%1*HH,lo=y>HH*.6;x.globalAlpha=(lo?.1:.3)+(lo?.12:.5)*Math.abs(Math.sin(t*.6*k+k*9));x.fillStyle='#fff';x.beginPath();x.arc(a*WW,y,.5+k*1.1,0,7);x.fill()});x.globalAlpha=1;
+const orb=(a0,a1)=>{x.save();x.translate(X,Y);x.rotate(-.36+pos*.5);x.beginPath();x.ellipse(0,0,R*1.52,R*.46,0,a0,a1);x.strokeStyle='rgba(130,196,202,.5)';x.lineWidth=2;x.stroke();x.restore()};orb(Math.PI,2*Math.PI);
+x.lineCap='round';
+for(let i=0;i<14;i++){const an=i/14*6.283+t*.05+pos*.6,co=Math.cos(an),si=Math.sin(an),big=i%7===1;
+if(wt[0]>.02){const l=R*(big?.3:i%3?.12:.2);x.strokeStyle=rgba((big?.8:.45)*wt[0]);x.lineWidth=big?3:2;x.beginPath();x.moveTo(X+co*R*1.07,Y+si*R*1.07);x.lineTo(X+co*(R*1.07+l),Y+si*(R*1.07+l));x.stroke()}
+if(wt[1]>.02){const bo=1.16+.05*Math.sin(t*2+i);x.fillStyle=rgba(.75*wt[1],i%2?.35:0);x.beginPath();x.arc(X+co*R*bo,Y+si*R*bo,R*(i%2?.035:.065),0,7);x.fill()}
+if(wt[2]>.02){const l=i%2?.16:.34,w=.05;x.fillStyle=rgba((i%2?.5:.85)*wt[2]);x.beginPath();x.moveTo(X+Math.cos(an-w)*R*1.05,Y+Math.sin(an-w)*R*1.05);x.lineTo(X+Math.cos(an+.1)*R*(1.05+l),Y+Math.sin(an+.1)*R*(1.05+l));x.lineTo(X+Math.cos(an+w)*R*1.05,Y+Math.sin(an+w)*R*1.05);x.fill()}}
+if(!gl){x.beginPath();x.arc(X,Y,R,0,7);const b=x.createRadialGradient(X-R*.4,Y-R*.5,0,X,Y,R*1.1);b.addColorStop(0,'#2b2530');b.addColorStop(.55,'#100e15');b.addColorStop(1,'#050407');x.fillStyle=b;x.fill();
+const p=.54+.04*Math.sin(t*1.6)+sw*.2;x.save();x.clip();x.fillStyle=g(0,R*p*1.25,[0,'#fff'],[.09,rgba(1,.7)],[.3,rgba(.85)],[.65,rgba(.26)],[1,rgba(0)]);x.fillRect(X-R,Y-R,2*R,2*R);x.restore()}
+x.strokeStyle=rgba(.78,.15);x.lineWidth=Math.max(3,R*.016);x.beginPath();x.arc(X,Y,R,0,7);x.stroke();
+const h=t*.35-2.2+pos*2;x.strokeStyle='#fff';x.lineWidth=Math.max(4,R*.026);x.beginPath();x.arc(X,Y,R,h,h+.62);x.stroke();orb(0,Math.PI);
+dia.forEach(([a,r,k])=>{const an=a+t*.08,px=X+Math.cos(an)*R*r,py=Y+Math.sin(an)*R*r*.75,z=3+k*5;x.fillStyle=`rgba(255,250,240,${.45+.45*Math.sin(t+k*8)})`;x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z*.55,py);x.lineTo(px,py+z);x.lineTo(px-z*.55,py);x.fill()})};
+// ---- kaydırma sahneleri
+const persona=()=>{const p=target();return p<.5?0:Math.round(p)-1},inStage=()=>$('stage').getBoundingClientRect().bottom>innerHeight*.45;
+const tick=()=>{const a=inStage()?persona():0;if(a!==accent){accent=a;root.style.setProperty('--a',HEX[a])}
+if(!rm){const r=$('say').getBoundingClientRect(),k=cl((innerHeight*.88-r.top)/(r.height+innerHeight*.35));words.forEach((w,i)=>w.classList.toggle('on',i<k*words.length*1.05))}
+const b=$('pc').getBoundingClientRect(),k=rm?1:cl(-b.top/(b.height-innerHeight)),e=cl((k-.12)/.55),z=e*e*(3-2*e),s=$('pin').style,end=innerWidth<=820?.72:.5;
+const kr=$('term').getBoundingClientRect(),kk=rm?1:cl((innerHeight*1.02-kr.top)/(innerHeight*.62));$('term').style.setProperty('--k',cl(kk*1.3));[...$('stp').children].forEach((l,i)=>l.classList.toggle('off',kk<.35+i*.2));[...$('term').querySelectorAll('p')].forEach((l,i)=>l.classList.toggle('off',kk<.35+i*.2));
+s.setProperty('--z',rm?0:k);s.setProperty('--r',rm?0:Math.sin(Math.PI*z)*26);s.setProperty('--s',1-z*(1-end));s.setProperty('--t',cl(1-z*2.4));s.setProperty('--b',cl(z*2.4-1.4));
+if(rm){pos=0;wt[0]=1;col=[...RGB[accent]];draw(0)}};
+let queued=false;addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;tick()})}},{passive:true});addEventListener('resize',tick);
+const ro=new ResizeObserver(size);ro.observe(c);const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(c);tick();
+if(!rm){let slow=0,pm=0;const loop=ms=>{if(!t0)t0=ms/1000;const gap=ms-pm;pm=ms;if(vis&&G3&&gap<200){slow=slow*.95+gap*.05;if(slow>24&&G3.q>.3){G3.q=Math.max(.3,G3.q-.1);slow=16}}if(vis&&!document.hidden){const a=persona();pos+=(target()-pos)*.14;px+=(mx-px)*.05;py+=(my-py)*.05;sec=sec.map((v,i)=>v+(SEC[a][i]-v)*.06);col=col.map((v,i)=>v+(RGB[a][i]-v)*.08);wt.forEach((v,i)=>wt[i]=v+((i===a)-v)*.09);draw(ms/1000)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
 </body>
 </html>

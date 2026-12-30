@@ -5,12 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-tr="Gizlilik politikası | Lyra" data-en="Privacy policy | Lyra">Gizlilik politikası | Lyra</title>
 <meta name="description" data-tr="Lyra gizlilik politikası." data-en="Lyra privacy policy." content="Lyra gizlilik politikası.">
-<meta name="theme-color" content="#0e0b1a">
+<meta name="theme-color" content="#08070b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Onest:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="legal.css">
 <script>(function(){var d=document.documentElement;try{var l=localStorage.getItem('lyra.lang');if(l==='en'){d.setAttribute('data-l','en');d.lang='en'}}catch(e){}})();</script>
 </head>
@@ -18,98 +15,126 @@
 <a class="skip" href="#main"><span lang="tr">İçeriğe geç</span><span lang="en">Skip to content</span></a>
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html" aria-label="Lyra"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 3.5a12.5 12.5 0 0 1 11.2 7"/><path d="M28.5 18a12.5 12.5 0 0 1-9 9.8"/><path d="M12.5 28.2A12.5 12.5 0 0 1 3.7 14"/><path d="M16 9a7 7 0 0 1 6.4 4.2"/><path d="M9.2 20.8A7 7 0 0 1 9 12"/><circle cx="16" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg><span>Lyra</span></a>
-<nav class="nav" aria-label="Ana menü"><a href="index.html#ozellikler"><span lang="tr">Özellikler</span><span lang="en">Features</span></a><a href="index.html#kisilikler"><span lang="tr">Kişilikler</span><span lang="en">Personalities</span></a><a href="index.html#indir"><span lang="tr">İndir</span><span lang="en">Download</span></a><a href="index.html#sss"><span lang="tr">SSS</span><span lang="en">FAQ</span></a></nav>
+<nav class="nav" aria-label="Ana menü"><a href="index.html#bilgisayar"><span lang="tr">Bilgisayarım</span><span lang="en">My computer</span></a><a href="index.html#paketler"><span lang="tr">Paketler</span><span lang="en">Plans</span></a><a href="index.html#indir"><span lang="tr">İndir</span><span lang="en">Download</span></a><a href="index.html#sss"><span lang="tr">SSS</span><span lang="en">FAQ</span></a></nav>
 <div class="top-actions">
 <div class="langsw" role="group" aria-label="Dil / Language"><button type="button" data-l="tr" aria-pressed="true">TR</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
 <a class="btn solid sm" href="index.html#indir"><span lang="tr">İndir</span><span lang="en">Download</span></a>
 </div></div></header>
 <main id="main" class="doc"><div class="wrap">
 <h1 class="display"><span lang="tr">Gizlilik politikası</span><span lang="en">Privacy policy</span></h1>
-<p class="upd"><span lang="tr">Son güncelleme: 17 Aralık 2026</span><span lang="en">Last updated: December 17, 2026</span></p>
+<p class="upd"><span lang="tr">Son güncelleme: 30 Aralık 2026</span><span lang="en">Last updated: December 30, 2026</span></p>
 <div lang="tr">
 <h2>1. Lyra nedir?</h2>
-<p>Lyra, Android uygulaması ve web sürümüyle sunulan kişisel bir yapay zekâ asistanıdır. Bu sayfa, Lyra’yı kullanırken hangi verilerin nereye gittiğini ve nerede saklandığını anlatır.</p>
+<p>Lyra; Android uygulaması, Windows uygulaması ve tarayıcı sürümüyle sunulan kişisel bir yapay zekâ asistanıdır. Bu sayfa, Lyra’yı kullanırken hangi verilerin nereye gittiğini ve nerede saklandığını anlatır.</p>
 <h2>2. Hangi veriler, nereye gönderilir?</h2>
 <ul>
-<li><strong>Yazdığın metin, söylediğin söz ve eklediğin görseller.</strong> Konuşman, metne çevrilmek ve cevap üretilmek üzere ses kaydı olarak; yazdıkların ve eklediğin fotoğraf, görsel ya da kamera karesi ise doğrudan cevap üretmek için <strong>Google Gemini API</strong>’ye gönderilir. Bu istekler Lyra’nın sunucusu (bir Cloudflare Worker aracı sunucusu) üzerinden geçer.</li>
-<li><strong>Lyra’nın aracı sunucusu içeriği kaydetmez.</strong> Yalnızca kötüye kullanımı sınırlamak için rastgele üretilmiş bir cihaz kimliğini ve istek sayısını işler. Barındırma sağlayıcısı Cloudflare, altyapı gereği standart ağ kayıtlarını kendi politikasına göre tutabilir.</li>
-<li><strong>Kendi Gemini anahtarını girersen</strong> istekler aracı sunucuya uğramadan doğrudan Google’a gider ve Google’ın şartları geçerli olur.</li>
-<li><strong>Google ve ücretsiz katman.</strong> Gemini API’nin ücretsiz kullanımında Google, gönderilen içeriği ürünlerini geliştirmek için kullanabilir. Bu yüzden kişisel, okul, sağlık, finans ya da kimlik bilgilerini yazma.</li>
-<li><strong>ElevenLabs.</strong> Yalnızca Ayarlar’dan kendi ElevenLabs anahtarını girersen, seslendirilecek cevap metni seslendirme için ElevenLabs’a gönderilir.</li>
-<li><strong>Canlı veriler.</strong> Döviz kuru için open.er-api.com, altın ve kripto için CoinGecko, hava durumu için Open-Meteo kullanılır. Bu istekler cihazından doğrudan bu servislere gider ve IP adresin onlara görünür.</li>
-<li><strong>Konum.</strong> Yalnızca sen açarsan kullanılır. Hava durumu için konum koordinatları Open-Meteo’ya gönderilir.</li>
+<li><strong>Yazdığın metin, söylediğin söz ve eklediğin görseller.</strong> Yazın, ses kaydın, fotoğrafın ya da kamera karen, cevap üretilmesi için Lyra’nın sunucusu (Cloudflare üzerinde çalışan bir aracı) üzerinden <strong>Google’ın Gemini hizmetine</strong> gönderilir. Lyra’nın sunucusu bu içeriği saklamaz.</li>
+<li><strong>Seslendirilen cevap.</strong> Cevabın metni, sese çevrilmesi için Google’a gönderilir. 200 karaktere kadar olan seslendirmeler, tekrar üretilmesin diye 30 güne kadar önbellekte kalabilir.</li>
+<li><strong>Google ve ücretsiz katman.</strong> Gemini’nin ücretsiz kullanımında Google, gönderilen içeriği ürünlerini geliştirmek için kullanabilir. Bu yüzden kimlik, okul, sağlık, banka ya da başka hassas bilgilerini yazma.</li>
+<li><strong>Kendi anahtarın.</strong> Kendi Gemini anahtarını girersen Lite ve Nova istekleri Lyra’nın sunucusuna uğramadan doğrudan Google’a gider ve Google’ın şartları geçerli olur. Kendi ElevenLabs anahtarını girersen seslendirilecek metin ElevenLabs’a gönderilir.</li>
+<li><strong>Claude.</strong> Lyra Studio’da Claude sana açıksa ve onu seçersen, o projenin metni ve dosyaları işlenmek üzere Anthropic’e gönderilir.</li>
+<li><strong>Canlı veriler.</strong> Döviz için open.er-api.com, altın ve kripto için CoinGecko, hava durumu için Open-Meteo kullanılır. Bu istekler cihazından doğrudan gider ve IP adresin bu servislere görünür.</li>
+<li><strong>Konum.</strong> Yalnızca sen açarsan kullanılır. Hava durumu için koordinatların Open-Meteo’ya gönderilir.</li>
 </ul>
 <h2>3. Cihazında saklananlar</h2>
-<p>Kişiler, notlar, sohbet geçmişi, tercihlerin ve girdiğin anahtarlar yalnızca cihazında saklanır: Android’de uygulamanın kendi depolama alanında, web sürümünde tarayıcının depolama alanında. Lyra hesabı yoktur ve bu bilgiler Lyra’nın sunucusuna yüklenmez.</p>
-<h2>4. İzinler ve nedenleri</h2>
+<p>Sohbet geçmişin, notların, Lyra’nın hatırladığı bilgiler, elle eklediğin kişiler, tercihlerin ve girdiğin anahtarlar cihazında saklanır: uygulamalarda uygulamanın kendi alanında, tarayıcı sürümünde tarayıcının alanında. Bunlar Lyra’nın sunucusunda saklanmaz. Lyra’nın hatırladığı bilgiler, sana uygun cevap verebilmesi için sorunla birlikte Google’a gidebilir.</p>
+<h2>4. Hesabın ve sunucuda saklananlar</h2>
+<p>Ücretsiz kullanım için hesap gerekmez; bu durumda yalnızca rastgele üretilmiş bir cihaz kimliği ve kullanım sayıları işlenir. Google ile giriş yaparsan Lyra’nın sunucusunda şunlar tutulur:</p>
 <ul>
-<li><strong>Mikrofon:</strong> sesle konuşmak için.</li>
+<li><strong>Hesap:</strong> e-posta adresin, paketin ve giriş yaptığın cihazların adları. Şifren Lyra’ya hiç gelmez.</li>
+<li><strong>Kullanım:</strong> günlük ve haftalık hakkını hesaplamak için sayılar. Mesajlarının içeriği tutulmaz.</li>
+<li><strong>Rutinler:</strong> kurduğun rutinlerin adı, saati ve görev metni.</li>
+<li><strong>Son bilgisayar görevi:</strong> telefonuna sonucu bildirmek için son görevin kısa metni ve özeti. Yeni görev eskisinin yerine geçer.</li>
+<li><strong>Studio paylaşımları:</strong> yalnızca paylaşmayı seçersen. Bağlantıyı bilen herkes, 90 gün boyunca açabilir.</li>
+<li><strong>Hata bildirimlerin:</strong> yazdığın metin, Lyra sürümü, cihaz modeli ve eklersen çökme kaydı.</li>
+</ul>
+<h2>5. Bilgisayar kontrolü</h2>
+<ul>
+<li>Telefondan verdiğin komut, aynı hesapla giriş yapılmış bilgisayarına Lyra’nın sunucusu üzerinden iletilir.</li>
+<li>Canlı izlediğin ekran sunucudan geçer ama diske yazılmaz; son kare kısa süre bellekte durabilir.</li>
+<li>Lyra’ya bilgisayarda bir görev verdiğinde, işi yapabilmesi için ekranın ya da pencere bilgileri Google’a gönderilir. Lyra Kod’da ise yardımcının okuduğu proje dosyaları gönderilir.</li>
+</ul>
+<h2>6. Lyra Sentry</h2>
+<p>Sentry’yi açarsan sabah özetini yazmak için bugünün takvimi ve şehrin Google’a gönderilir. Android’de e-posta seçeneğini de açarsan, e-posta uygulamalarının bildirimlerindeki yalnızca gönderen ve konu bilgisi cihazında 24 saat tutulur ve özete eklenir. E-postalarının içeriği okunmaz. İkisini de istediğin an kapatabilirsin.</p>
+<h2>7. İzinler ve nedenleri</h2>
+<ul>
+<li><strong>Mikrofon:</strong> sesle konuşmak ve açarsan “Hey Lyra” için.</li>
 <li><strong>Kamera:</strong> fotoğraf çekmek ve görüntülü konuşma için.</li>
-<li><strong>Konum:</strong> hava durumu için, isteğe bağlı.</li>
-<li><strong>Kişiler, telefon ve mesaj (Android):</strong> “Ayşe’yi ara” ya da “mesaj gönder” gibi komutlar için. Web sürümü rehberini okuyamaz; kişileri sen uygulamaya eklersin.</li>
-<li><strong>Arka planda çalışan servis ve ekran üstünde gösterim (Android):</strong> yalnızca “Hey Lyra” ve çift alkışla uyandırmayı açarsan.</li>
+<li><strong>Konum:</strong> hava durumu ve yakındaki yerler için, isteğe bağlı.</li>
+<li><strong>Kişiler, telefon ve SMS (Android):</strong> “Ayşe’yi ara” ya da “mesaj gönder” gibi komutlar için.</li>
+<li><strong>Takvim ve bildirimler (Android):</strong> randevuların, hatırlatmalar ve Sentry için.</li>
+<li><strong>Arka planda çalışma ve ekran üstünde gösterim (Android):</strong> yalnızca uyandırmayı açarsan.</li>
 </ul>
 <p>İzinlerin hiçbiri zorunlu değildir; vermezsen yalnızca ilgili özellik çalışmaz.</p>
-<h2>5. Çocuklar</h2>
-<p>Lyra 18 yaşın altındakiler için tasarlanmamıştır. Gemini anahtarı almak da 18 yaş ve üzeri hesaplar için açıktır. 18 yaşından küçükler Lyra’yı kullanmamalıdır.</p>
-<h2>6. Verilerini silme</h2>
-<p>Ayarlar’dan sohbet geçmişini, notlarını, kişilerini ve anahtarlarını istediğin zaman silebilirsin. Uygulamayı kaldırmak (ya da web sürümünde tarayıcı verilerini temizlemek) cihazdaki tüm Lyra verilerini siler. Lyra’nın sunucusunda içeriğin tutulmadığı için silinecek bir hesap verisi yoktur. Google’a gönderilen içerik için Google’ın kendi politikaları geçerlidir.</p>
-<h2>Hesap, paketler ve bilgisayar kontrolü</h2>
-<ul>
-<li><strong>Google ile giriş (isteğe bağlı).</strong> Paket kullanmak için Google ile giriş yaparsan, paketini hesabına bağlamak için <strong>e-posta adresin</strong>, paket bilgin ve oturum açtığın <strong>cihazların adları</strong> Lyra sunucusunda tutulur. Şifren Lyra'ya hiç gelmez.</li>
-<li><strong>Kullanım sayımı.</strong> Oturum ve haftalık kullanımı ölçmek için yalnızca sayılar tutulur; mesaj içeriği tutulmaz.</li>
-<li><strong>Bilgisayar kontrolü.</strong> Telefondan bilgisayarına komut gönderdiğinde komut, aynı hesaptaki bilgisayarına Lyra sunucusu üzerinden iletilir ve saklanmaz. Ekran görüntüsü istersen görüntü yalnızca telefonuna gönderilir.</li>
-<li><strong>Satış ve reklam yok.</strong> Verilerin satılmaz, reklam ya da profil çıkarmak için kullanılmaz.</li>
-<li><strong>Hesabı silme.</strong> Uygulamada Paketim ▸ Hesabımı sil ile hesabını ve sunucudaki tüm hesap verilerini silebilirsin.</li>
-</ul>
-<h2>7. Güvenlik</h2>
-<p>Bağlantıların şifrelidir (HTTPS). Anahtarların yalnızca cihazında durur. Yine de hiçbir sistem tamamen risksiz değildir; hassas bilgileri yazmamanı öneririz.</p>
-<h2>8. Değişiklikler</h2>
-<p>Bu politikayı güncellersek bu sayfadaki tarihi değiştiririz. Önemli değişiklikleri uygulamada da duyururuz.</p>
-<h2>9. İletişim</h2>
-<p>Sorular için: <a href="https://github.com/Ahmetkeless/Lyra/issues/new">GitHub</a></p></div>
+<h2>8. Satış ve reklam yok</h2>
+<p>Verilerin satılmaz, reklam göstermek ya da profil çıkarmak için kullanılmaz.</p>
+<h2>9. Yurt dışına aktarım</h2>
+<p>Google, Cloudflare ve yukarıda adı geçen diğer hizmetlerin sunucuları yurt dışında olabilir. Lyra’yı kullandığında yukarıda anlatılan veriler bu hizmetlere aktarılır. Cloudflare, altyapı gereği standart ağ kayıtlarını kendi politikasına göre tutabilir.</p>
+<h2>10. Verilerini görme ve silme</h2>
+<p>Android uygulamasında Ayarlar, Verilerim bölümünden sunucuda hesabına ait ne olduğunu görebilir ve kopyalayabilirsin. Hesabını silince hesabın, paketin, cihazların, rutinlerin, paylaştığın bağlantılar, kullanım sayıların ve hesabınla gönderdiğin hata bildirimleri de silinir. Cihazındaki verileri Ayarlar’dan silebilir ya da uygulamayı kaldırabilirsin; tarayıcı sürümünde site verilerini temizlemen yeterlidir.</p>
+<p>6698 sayılı Kişisel Verilerin Korunması Kanunu’na göre verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme hakkın vardır. Google’a gönderilen içerik için Google’ın kendi politikaları geçerlidir.</p>
+<h2>11. Yaş sınırı</h2>
+<p>Lyra 18 yaş ve üzeri içindir. 18 yaşından küçükler Lyra’yı kullanmamalıdır.</p>
+<h2>12. Güvenlik</h2>
+<p>Bağlantılar şifrelidir (HTTPS). Yine de hiçbir sistem tamamen risksiz değildir; hassas bilgileri yazmamanı ve Google hesabında iki adımlı doğrulamayı açmanı öneririz.</p>
+<h2>13. Değişiklikler ve iletişim</h2>
+<p>Bu politikayı güncellersek bu sayfadaki tarihi değiştiririz. Önemli değişiklikleri uygulamada da duyururuz. Sorular için: <a href="https://github.com/Ahmetkeless/Lyra/issues/new">GitHub</a>. Orada yazdıkların herkese açıktır, kişisel bilgi yazma.</p></div>
 <div lang="en">
 <h2>1. What is Lyra?</h2>
-<p>Lyra is a personal AI assistant offered as an Android app and a web version. This page explains what data goes where when you use Lyra, and where it is stored.</p>
+<p>Lyra is a personal AI assistant offered as an Android app, a Windows app and a browser version. This page explains what data goes where when you use Lyra, and where it is stored.</p>
 <h2>2. What data is sent, and where?</h2>
 <ul>
-<li><strong>What you type, say and attach.</strong> Your speech is sent as an audio recording to be turned into text and to produce an answer; the text you type and any photo, image or camera frame you attach are sent to the <strong>Google Gemini API</strong> to produce an answer. These requests pass through Lyra’s server (a Cloudflare Worker proxy).</li>
-<li><strong>Lyra’s proxy does not store your content.</strong> It only processes a randomly generated device ID and a request count, to limit abuse. Cloudflare, the hosting provider, may keep standard network logs under its own policy.</li>
-<li><strong>If you enter your own Gemini key,</strong> requests go straight to Google without passing through the proxy, and Google’s terms apply.</li>
-<li><strong>Google and the free tier.</strong> On the free Gemini API tier, Google may use submitted content to improve its products. So do not type personal, school, health, financial or identity details.</li>
-<li><strong>ElevenLabs.</strong> Only if you enter your own ElevenLabs key in Settings, the text of the reply to be spoken is sent to ElevenLabs for voice generation.</li>
-<li><strong>Live data.</strong> Exchange rates come from open.er-api.com, gold and crypto from CoinGecko, and weather from Open-Meteo. These requests go from your device straight to those services, and they can see your IP address.</li>
-<li><strong>Location.</strong> Used only if you turn it on. For weather, the coordinates are sent to Open-Meteo.</li>
+<li><strong>What you type, say and attach.</strong> Your text, voice recording, photo or camera frame is sent through Lyra’s server (a proxy running on Cloudflare) to <strong>Google’s Gemini service</strong> to produce an answer. Lyra’s server does not store this content.</li>
+<li><strong>Spoken replies.</strong> The text of a reply is sent to Google to be turned into speech. Audio for replies of up to 200 characters may stay in a cache for up to 30 days so it is not generated again.</li>
+<li><strong>Google and the free tier.</strong> On the free Gemini tier, Google may use submitted content to improve its products. So do not type identity, school, health, banking or other sensitive details.</li>
+<li><strong>Your own keys.</strong> If you enter your own Gemini key, Lite and Nova requests go straight to Google without passing through Lyra’s server, and Google’s terms apply. If you enter your own ElevenLabs key, the text to be spoken is sent to ElevenLabs.</li>
+<li><strong>Claude.</strong> If Claude is available to you in Lyra Studio and you choose it, that project’s text and files are sent to Anthropic for processing.</li>
+<li><strong>Live data.</strong> Exchange rates come from open.er-api.com, gold and crypto from CoinGecko, and weather from Open-Meteo. These requests go straight from your device, and those services can see your IP address.</li>
+<li><strong>Location.</strong> Used only if you turn it on. For weather, your coordinates are sent to Open-Meteo.</li>
 </ul>
 <h2>3. What stays on your device</h2>
-<p>Contacts, notes, chat history, your preferences and any keys you enter are stored only on your device: in the app’s own storage on Android, and in the browser’s storage in the web version. There is no Lyra account and none of this is uploaded to Lyra’s server.</p>
-<h2>4. Permissions and why</h2>
+<p>Your chat history, notes, things Lyra remembers, contacts you add by hand, preferences and any keys you enter are stored on your device: in the app’s own storage, or in the browser’s storage for the browser version. They are not stored on Lyra’s server. Things Lyra remembers may be sent to Google along with your question so the answer suits you.</p>
+<h2>4. Your account and what the server keeps</h2>
+<p>Free use needs no account; in that case only a randomly generated device ID and usage counts are processed. If you sign in with Google, Lyra’s server keeps:</p>
 <ul>
-<li><strong>Microphone:</strong> to talk by voice.</li>
+<li><strong>Account:</strong> your email address, your plan and the names of your signed-in devices. Your password never reaches Lyra.</li>
+<li><strong>Usage:</strong> counts used to work out your daily and weekly allowance. The content of your messages is not kept.</li>
+<li><strong>Routines:</strong> the name, time and task text of routines you create.</li>
+<li><strong>Latest computer task:</strong> a short text and summary of the latest task, so your phone can report the result. Each new task replaces the previous one.</li>
+<li><strong>Studio shares:</strong> only if you choose to share. Anyone with the link can open it for 90 days.</li>
+<li><strong>Problem reports:</strong> the text you write, the Lyra version, the device model and, if you attach it, a crash log.</li>
+</ul>
+<h2>5. Computer control</h2>
+<ul>
+<li>A command from your phone goes through Lyra’s server to your computer signed in to the same account.</li>
+<li>A screen you watch live passes through the server but is not written to disk; the latest frame may stay in memory for a short time.</li>
+<li>When you give Lyra a task on your computer, your screen or window information is sent to Google so it can do the work. In Lyra Code, the project files the helper reads are sent.</li>
+</ul>
+<h2>6. Lyra Sentry</h2>
+<p>If you turn Sentry on, today’s calendar and your city are sent to Google to write the morning brief. If you also turn on the email option on Android, only the sender and subject from your email apps’ notifications are kept on your device for 24 hours and added to the brief. The content of your emails is not read. You can turn both off at any time.</p>
+<h2>7. Permissions and why</h2>
+<ul>
+<li><strong>Microphone:</strong> to talk by voice and, if you turn it on, for “Hey Lyra”.</li>
 <li><strong>Camera:</strong> to take photos and for live video chat.</li>
-<li><strong>Location:</strong> for weather, optional.</li>
-<li><strong>Contacts, phone and messages (Android):</strong> for commands like “call Anna” or “send a message”. The web version cannot read your address book; you add people to the app yourself.</li>
-<li><strong>Background service and display over other apps (Android):</strong> only if you turn on “Hey Lyra” and double-clap wake.</li>
+<li><strong>Location:</strong> for weather and nearby places, optional.</li>
+<li><strong>Contacts, phone and SMS (Android):</strong> for commands like “call Anna” or “send a message”.</li>
+<li><strong>Calendar and notifications (Android):</strong> for your appointments, reminders and Sentry.</li>
+<li><strong>Background use and display over other apps (Android):</strong> only if you turn on wake-up.</li>
 </ul>
 <p>None of the permissions is mandatory; if you decline, only the related feature will not work.</p>
-<h2>5. Children</h2>
-<p>Lyra is not designed for people under 18. Getting a Gemini key is also limited to accounts aged 18 and over. People under 18 should not use Lyra.</p>
-<h2>6. Deleting your data</h2>
-<p>In Settings you can delete your chat history, notes, contacts and keys at any time. Uninstalling the app (or clearing browser data for the web version) removes all Lyra data on the device. Because Lyra’s server does not keep your content, there is no account data to delete. For content sent to Google, Google’s own policies apply.</p>
-<h2>Account, plans and computer control</h2>
-<ul>
-<li><strong>Google sign-in (optional).</strong> If you sign in with Google to use a plan, your <strong>email address</strong>, plan details and the <strong>names of your signed-in devices</strong> are kept on the Lyra server to link your plan. Your password never reaches Lyra.</li>
-<li><strong>Usage counting.</strong> Only counts are kept to measure session and weekly usage; message content is not.</li>
-<li><strong>Computer control.</strong> Commands you send from your phone go to your computer on the same account through the Lyra server and are not stored. If you request a screenshot, it is sent only to your phone.</li>
-<li><strong>No selling, no ads.</strong> Your data is never sold or used for ads or profiling.</li>
-<li><strong>Deleting your account.</strong> In the app, use My plan ▸ Delete account to delete your account and all account data on the server.</li>
-</ul>
-<h2>7. Security</h2>
-<p>Your connections are encrypted (HTTPS). Your keys stay on your device. Still, no system is entirely risk free, so we recommend not typing sensitive information.</p>
-<h2>8. Changes</h2>
-<p>If we update this policy we will change the date on this page, and announce important changes in the app.</p>
-<h2>9. Contact</h2>
-<p>Questions: <a href="https://github.com/Ahmetkeless/Lyra/issues/new">GitHub</a></p></div>
+<h2>8. No selling, no ads</h2>
+<p>Your data is never sold, and never used to show ads or build profiles.</p>
+<h2>9. Transfers abroad</h2>
+<p>The servers of Google, Cloudflare and the other services named above may be outside your country. When you use Lyra, the data described above is transferred to them. Cloudflare may keep standard network logs under its own policy.</p>
+<h2>10. Seeing and deleting your data</h2>
+<p>In the Android app, Settings, My data shows what the server holds for your account and lets you copy it. Deleting your account also deletes your plan, devices, routines, shared links, usage counts and the problem reports you sent while signed in. You can delete data on your device in Settings or by uninstalling the app; for the browser version, clear the site data.</p>
+<p>Under Turkey’s Personal Data Protection Law (KVKK, no. 6698) you have the right to learn whether your data is processed and to ask for it to be corrected or deleted. For content sent to Google, Google’s own policies apply.</p>
+<h2>11. Age limit</h2>
+<p>Lyra is for people aged 18 and over. People under 18 should not use Lyra.</p>
+<h2>12. Security</h2>
+<p>Connections are encrypted (HTTPS). Still, no system is entirely risk free, so we recommend not typing sensitive information and turning on two-step verification for your Google account.</p>
+<h2>13. Changes and contact</h2>
+<p>If we update this policy we will change the date on this page, and announce important changes in the app. Questions: <a href="https://github.com/Ahmetkeless/Lyra/issues/new">GitHub</a>. What you write there is public, so do not include personal details.</p></div>
 </div></main>
 <footer class="foot"><div class="wrap">
 <div><span lang="tr">© 2026 Lyra. Kişisel yapay zekâ asistanı.</span><span lang="en">© 2026 Lyra. Personal AI assistant.</span><br><span lang="tr">Yapay zekâ hata yapabilir. Önemli konularda doğrula.</span><span lang="en">AI can make mistakes. Check important things.</span></div>
