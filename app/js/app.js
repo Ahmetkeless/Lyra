@@ -1801,7 +1801,7 @@ $('#panelBody').addEventListener('click', async e => {
     return;
   }
   if (d.trial !== undefined) {
-    if (!signedIn()) { signIn(() => { if (acc.tier === 0 && !acc.trialUsed) startTrial(); }); return; }
+    if (!signedIn()) { signIn(() => { if (trialOffer()) startTrial(); else if (acc.tier === 0) toast(acc.trialUsed ? 'Deneme bu hesapta zaten kullanılmış.' : 'Ücretsiz deneme kampanyası sona erdi.'); }); return; }
     return startTrial();
   }
   if (d.devrm !== undefined) {
@@ -1859,9 +1859,13 @@ function usagePanel() {
     <p class="muted">Daha güçlü model ve daha yüksek efor her mesajda daha çok kullanım harcar.</p>`;
 }
 
+// 3 günlük deneme en son 30 Ocak 2027'de başlatılabilir (31 Ocak 00.00 İstanbul); asıl kararı sunucu verir
+const TRIAL_END = 1801342800000;
+const trialOffer = () => acc.tier === 0 && !acc.trialUsed && Date.now() < TRIAL_END;
+const trialErr = err => { const b = err.body || ''; return /trial_used/.test(b) ? 'Deneme bu hesapta zaten kullanılmış.' : /trial_device/.test(b) ? 'Deneme bu cihazda zaten kullanılmış.' : /trial_over/.test(b) ? 'Ücretsiz deneme kampanyası sona erdi.' : /trial_rate/.test(b) ? 'Bu ağdan bugün çok fazla deneme başlatıldı. Yarın yeniden dene.' : /trial_has_plan/.test(b) ? 'Zaten bir paketin var.' : errText(err); };
 async function startTrial() {
   try { const j = await postJson('/trial', {}); setAccount(j.account); setUsage(j); renderAll(); }
-  catch (err) { toast(/trial_used/.test(err.body || '') ? 'Deneme bu hesapta zaten kullanılmış.' : /trial_has_plan/.test(err.body || '') ? 'Zaten bir paketin var.' : errText(err)); }
+  catch (err) { toast(trialErr(err)); }
 }
 
 // --- Cihazlarım
@@ -1927,8 +1931,8 @@ function plansPanel() {
   const account = signedIn()
     ? `<div class="card"><div class="row"><span class="avatar">${esc((acc.email || 'L')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(acc.email)}</b><div class="muted">${acc.creator ? '★ Yapımcı · ' : ''}${TIER_NAMES[acc.tier]}${acc.trial ? ' (deneme)' : ''}${acc.tier > 0 && acc.expires && !acc.creator ? ' · ' + Math.max(0, Math.ceil((acc.expires - Date.now()) / 86400000)) + ' gün kaldı' : acc.tier > 0 ? ' · süresiz' : ''}</div></div></div></div>`
     : `<div class="card"><h4>Google ile giriş yap</h4><p style="margin-bottom:12px">Paketini bu bilgisayarda kullanmak için giriş yap. Telefonundaki oturumun açık kalır.</p><button class="btn wide" data-signin>Google ile giriş yap</button></div>`;
-  const trial = acc.tier === 0 && !acc.trialUsed
-    ? `<div class="card" style="border-color:rgba(var(--a1rgb),.4)"><h4>3 gün ücretsiz Pro</h4><p style="margin-bottom:12px">Orion'u ve yüksek hakları 3 gün dene. Her hesapta bir kez.${signedIn() ? '' : ' Önce Google ile giriş yapman istenecek.'}</p><button class="btn wide" data-trial>3 gün ücretsiz dene</button></div>` : '';
+  const trial = trialOffer()
+    ? `<div class="card" style="border-color:rgba(var(--a1rgb),.4)"><h4>3 gün ücretsiz Pro</h4><p style="margin-bottom:12px">Yüksek hakları 3 gün dene. Her hesapta ve cihazda bir kez.${signedIn() ? '' : ' Önce Google ile giriş yapman istenecek.'}</p><button class="btn wide" data-trial>3 gün ücretsiz dene</button><p class="muted" style="margin-top:10px">Başlatmak için son gün: <b>30 Ocak 2027</b></p></div>` : '';
   return `${account}${trial}
     <div class="sec">Paketler</div>
     <div class="seg"><button class="${period === 'month' ? 'on' : ''}" data-period="month">Aylık</button><button class="${period === 'year' ? 'on' : ''}" data-period="year">Yıllık · 2 ay hediye</button></div>
