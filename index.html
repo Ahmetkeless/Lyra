@@ -62,6 +62,26 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <header class="nav"><div class="in"><b>Lyra</b><a href="#konus">Konuş</a><a href="#bilgisayar">Bilgisayarım</a><a href="#studio">Studio</a><a href="#komutlar">Komutlar</a><a href="#veriler">Verilerin</a><a href="#paketler">Paketler</a><a class="get" href="#indir">İndir</a></div></header>
 
+<!-- yılbaşı: 3 Ocak 2027 00.00'da (İstanbul) kendiliğinden kaybolur; sonra bu blok, #kar ve en alttaki "yılbaşı" kodu silinebilir -->
+<style>
+.ny{position:relative;overflow:hidden;background:radial-gradient(70% 160% at 82% 100%,#2f7a63,#17493d 55%,#0e2f29);padding:0 max(5vw,16px)}.ny[hidden]{display:none}
+.ny .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,5vw,64px);align-items:end}
+.ny .t{padding:clamp(22px,3vw,38px) 0 clamp(40px,4.4vw,58px)}.ny h2{font-size:clamp(29px,4.2vw,54px);animation:none}
+.ny p{margin-top:10px;max-width:54ch;font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:#e9f2ea}.ny b{color:#ffd98a}
+.ny a{display:inline-block;margin-top:6px;padding:8px 0;color:#fff;font-weight:700;text-underline-offset:4px}
+.ny .santa{width:clamp(104px,17vw,214px);display:block;margin-bottom:-4px}
+.ny .snow{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(20px,2.6vw,34px)}
+.ny .wave{transform-origin:152px 128px;animation:wv 1.1s ease-in-out infinite alternate}@keyframes wv{from{transform:rotate(-9deg)}to{transform:rotate(15deg)}}
+#kar{position:absolute;inset:0;overflow:hidden;pointer-events:none}#kar[hidden]{display:none}
+#kar i{position:absolute;inset:-420px 0 0;animation:kr 19s linear infinite;background:radial-gradient(2.4px 2.4px at 40px 60px,#fff,transparent),radial-gradient(1.8px 1.8px at 150px 190px,#ffffffd0,transparent),radial-gradient(3px 3px at 250px 330px,#ffffffd0,transparent),radial-gradient(1.6px 1.6px at 90px 380px,#ffffffb0,transparent),radial-gradient(2.2px 2.2px at 290px 110px,#ffffffc0,transparent);background-size:320px 420px}
+#kar i+i{animation-duration:31s;opacity:.55;background-size:230px 420px}@keyframes kr{to{transform:translate3d(0,420px,0)}}
+#kar svg{position:absolute;top:clamp(70px,11%,110px);left:58%;width:clamp(170px,21vw,300px);animation:fly 26s linear infinite}
+@keyframes fly{0%{transform:translate3d(-100vw,40px,0) rotate(-5deg)}35%{transform:translate3d(-22vw,-6px,0) rotate(-1deg)}65%{transform:translate3d(48vw,-14px,0) rotate(3deg)}100%{transform:translate3d(48vw,-14px,0)}}
+</style>
+<section class="ny" id="ny" hidden><div class="in"><div class="t"><h2 id="nyh">Hoş geldin 2027!</h2><p>Cumartesi gece yarısına kadar <b>herkese 2 kat kullanım</b>. Ücretsiz, Pro ve Elit üyelere <b>Max paketi de hediye</b>.</p><a href="#sss" id="nya">Hediyemi nasıl alırım?</a></div>
+<svg class="santa" viewBox="0 0 210 200" role="img" aria-label="El sallayan Noel Baba"><path d="M36 200q0-74 70-74t70 74z" fill="#d8323c"/><path d="M94 150h24v50H94z" fill="#fff4e6"/><g class="wave"><path d="M146 146q26-10 34-42" fill="none" stroke="#d8323c" stroke-width="27" stroke-linecap="round"/><path d="M169 103l24 6" stroke="#fff4e6" stroke-width="14" stroke-linecap="round"/><path d="M174 94q-8-20 6-24 8-2 10 6 10-4 11 5 1 13-9 18z" fill="#2b2430"/></g><path d="M66 150q-26 8-32 36" fill="none" stroke="#d8323c" stroke-width="27" stroke-linecap="round"/><circle cx="106" cy="88" r="40" fill="#f6c9a4"/><path d="M62 88q-4 62 44 66 48-4 44-66-8 12-16 12-10-10-28-4-18-6-28 4-8 0-16-12z" fill="#fffaf2"/><path d="M106 101q-12-9-25 2 12 12 25 5 13 7 25-5-13-11-25-2z" fill="#efe4d6"/><path d="M98 116q8 8 16 0" fill="#a8323a"/><circle cx="106" cy="94" r="7" fill="#e99a7c"/><circle cx="80" cy="93" r="6" fill="#f0a48a"/><circle cx="132" cy="93" r="6" fill="#f0a48a"/><path d="M85 82q5-7 10 0M117 82q5-7 10 0" fill="none" stroke="#2b2430" stroke-width="3.6" stroke-linecap="round"/><path d="M66 66q6-52 52-52 38 4 54 40-14-10-26-6l2 20z" fill="#d8323c"/><rect x="58" y="56" width="96" height="19" rx="9.5" fill="#fffaf2"/><circle cx="172" cy="58" r="11" fill="#fffaf2"/></svg></div>
+<svg class="snow" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22q90-22 210-6t230 2 220-6 250 8 290-4V40z" fill="#f4f8fb"/></svg></section>
+
 <style>
 .stage{position:relative;overflow:clip}
 .skyw{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.skyw canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -77,7 +97,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .per h3{margin-top:14px;font-weight:400;color:#ddd7df}
 .per p,.per h3{text-shadow:0 0 14px #08070b,0 0 30px #08070b}.per p{max-width:44ch;margin-top:20px;font-size:clamp(18px,1.9vw,22px);line-height:1.45}
 </style>
-<div class="stage" id="stage"><div class="skyw" id="skyw" aria-hidden="true"><canvas id="gl"></canvas><canvas id="sky"></canvas></div>
+<div class="stage" id="stage"><div class="skyw" id="skyw" aria-hidden="true"><canvas id="gl"></canvas><canvas id="sky"></canvas><div id="kar" hidden><i></i><i></i><svg viewBox="0 0 270 76"><defs><g id="nd" fill="#d9a066"><path d="M0 40q2-11 14-11h20l7-13q3-5 8-3l9 4q3 3-1 5l-8 2-5 14q-3 7-9 8l9 12-3 2-13-12H16L6 60l-3-2 6-12z"/><path d="M43 14q-6-6-4-13M41 7l-5-3M48 13q0-8 5-11M50 6l6 1" fill="none" stroke="#f0d5a8" stroke-width="2.4" stroke-linecap="round"/><path d="M36 21l9 7" stroke="#d8323c" stroke-width="4"/></g></defs><path d="M66 38q80 14 150 0" fill="none" stroke="#f0d5a8" stroke-width="1.8"/><use href="#nd" x="118" y="6"/><use href="#nd" x="196" y="2"/><path d="M4 30q14 0 16 12h46q8 0 10-10l5 1q0 27-18 27H26Q8 60 4 30z" fill="#b8242f"/><path d="M8 70h62q12 0 14-10M22 60v10M56 60v10" fill="none" stroke="#ecc062" stroke-width="3.4" stroke-linecap="round"/><path d="M17 42q-7-22 8-24 14 0 12 24z" fill="#8a5a34"/><path d="M40 44q-2-22 12-22t15 22z" fill="#d8323c"/><circle cx="54" cy="17" r="8" fill="#f6c9a4"/><path d="M47 18q1 13 9 13t7-13q-8 5-16 0z" fill="#fffaf2"/><path d="M45 13q1-11 10-11-6-4-16 3l-3 5z" fill="#d8323c"/><path d="M45 13q8-5 17 0" stroke="#fffaf2" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="37" cy="10" r="3.4" fill="#fffaf2"/></svg></div></div>
 <section class="pan hero"><h1><span>Sor. Söyle.</span><span>Lyra halletsin.</span></h1><p>Türkçe konuşan kişisel asistanın. Telefonunda cevap verir, işini yapar, bilgisayarını yönetir.</p><div class="acts"><a class="btn" id="main" href="#indir">Lyra'yı indir</a><a class="btn q" href="#konus">Nasıl konuşuyor?</a></div></section>
 <section class="pan per"><h2>Dinler</h2><h3>Cümleyi sen kur, gerisini o anlar.</h3><p>"Yarın yedide uyandır, öğleden sonra dişçiye gideceğimi de hatırlat."</p></section>
 <section class="pan per"><h2>Görür</h2><h3>Kamerayı çevirmen yeter.</h3><p>"Bu faturanın son ödeme günü ne zaman?"</p></section>
@@ -326,6 +346,7 @@ footer b{font:500 34px Outfit,sans-serif}footer h3{font-size:17px;margin-bottom:
 
 <script>
 {
+const NY=()=>Date.now()<Date.parse('2027-01-03T00:00+03:00');
 const $=i=>document.getElementById(i),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const press=(box,b)=>[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
 const pick=(id,arr,html,fn,on=0)=>{const b=$(id);b.innerHTML=arr.map((a,i)=>`<button aria-pressed="${i===on}"${html(a,i)[1]||''}>${html(a,i)[0]}</button>`).join('');b.onclick=e=>{const t=e.target.closest('button');if(t){press(b,t);fn([...b.children].indexOf(t))}}};
@@ -450,7 +471,11 @@ qa('faq',[['Ücretli mi?','Ücretsiz paketle başlarsın, hakkın kendiliğinden
 ['İngilizce konuşuyor mu?','Evet, dili ayarlardan değiştirebilirsin.'],
 ['İnternetsiz çalışır mı?','Hayır, cevaplar internetten gelir.'],
 ['Nasıl güncellenir?','Yeni sürüm çıkınca Lyra haber verir. Güncelleyince sohbetlerin ve ayarların kalır.'],
+...(NY()?[['Yılbaşı hediyemi nasıl alırım?','2 kat kullanım için bir şey yapman gerekmez, kendiliğinden açık. Max hediyesi için Android ya da Windows uygulamasını güncelle, Google ile giriş yap, zile dokunup hediyeni al. İkisi de 2 Ocak Cumartesi\'yi 3 Ocak\'a bağlayan gece 00.00\'da biter, sonra kendi paketine dönersin. Hediye her hesap ve cihaz için bir kezdir ve günlük toplam bir sınırı vardır. Sınır dolarsa ertesi gün devam edersin. Ultra üyelerde yalnızca 2 kat kullanım geçerlidir.']]:[]),
 ['Hesabımı nasıl silerim?','Uygulamada Paketim bölümünden Hesabımı sil. Sunucudaki hesap verilerin de silinir.']]);
+// ---- yılbaşı
+{const q=[...$('faq').children].find(d=>/Yılbaşı/.test(d.textContent)),t=()=>{const on=NY();$('ny').hidden=$('kar').hidden=!on;if(!on)return q&&q.remove();$('nyh').textContent=Date.now()<Date.parse('2027-01-01T00:00+03:00')?'2027 geliyor, mutlu yıllar!':'Hoş geldin 2027!';setTimeout(t,30000)};if(q)$('faq').prepend(q);t();
+$('nya').onclick=e=>{if(q){e.preventDefault();q.open=true;q.scrollIntoView({behavior:rm?'auto':'smooth',block:'center'})}}}
 // ---- studio kaydırma
 const rail=$('rail'),step=d=>rail.scrollBy({left:d*(rail.children[0].offsetWidth+20),behavior:rm?'auto':'smooth'});$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 // ---- yılan
