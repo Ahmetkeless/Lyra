@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="tr" class="is-web">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lyra">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex"><meta name="description" content="Lyra, kişisel yapay zekâ asistanın.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var l=JSON.parse(localStorage.getItem('lyra.look')||'0'),p=JSON.parse(localStorage.getItem('lyra.prefs')||'{}'),t=p.theme||'device',g=t==='light'||t==='device'&&!matchMedia('(prefers-color-scheme: dark)').matches,d=document.documentElement;d.dataset.mode=g?'light':'dark';if(l&&l.light===g)d.style.setProperty('--bg',l.bg)}catch(e){}</script>
+<title>Lyra</title>
+<link rel="stylesheet" href="style.css?v=aeada5ec4a">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app" id="app">
+<main class="main" id="main">
+<header class="top">
+<button class="rbtn" id="sideOpen" title="Menü" aria-label="Menü"><svg><path d="M5 7.5h14M5 12h14M5 16.500h9"/></svg></button>
+<span class="brand-name">Lyra</span><span class="brand-27">2027</span>
+<span class="grow"></span>
+<button class="use-pill" id="usePill" aria-label="Kullanım" hidden></button>
+<button class="tbtn" id="bellBtn" title="Bildirimler" aria-label="Bildirimler"><svg><use href="#n-notices"/></svg></button>
+<button class="tbtn" id="pcBtn" title="Bilgisayarım" aria-label="Bilgisayarım"><svg><use href="#n-pc"/></svg></button>
+<button class="top-new" id="topNew"><svg><use href="#i-plus"/></svg>Yeni sohbet</button>
+</header>
+<div class="home">
+<div class="orbpane" id="orbpane"><canvas class="orb" id="orb" width="520" height="520"></canvas><p class="orb-st" id="orbSt" role="status"></p></div>
+<div class="col">
+<section class="stage" id="stage">
+<div class="hero" id="hero">
+<h1 class="greet" id="greet"></h1>
+<p class="sub" id="sub"></p>
+<div class="suggest" id="suggest"></div>
+</div>
+<div class="thread" id="thread" aria-live="polite"></div>
+</section>
+<footer class="composer-wrap">
+<div class="sheet" id="sheet">
+<div class="pick" id="mdlPick"><div class="menu" id="mdlMenu" role="dialog" aria-label="Model"></div></div>
+<div class="pick" id="effPick"><div class="menu" id="effMenu" role="dialog" aria-label="Çalışma eforu"></div></div>
+<div class="pick" id="plusPick"><div class="tiles" id="plusMenu" role="dialog" aria-label="Ekle">
+<button data-act="image" style="--d1:#7fd6ff;--d2:#6c7bff"><i><svg><use href="#n-image"/></svg></i><b>Görsel</b><small>Galeriden</small></button>
+<button data-act="photo" style="--d1:#ffc98a;--d2:#ff7e9d"><i><svg><use href="#n-camera"/></svg></i><b>Fotoğraf</b><small>Kamerayla</small></button>
+<button data-act="video" style="--d1:#8cf0c8;--d2:#35b7e6"><i><svg><use href="#n-video"/></svg></i><b>Görüntülü</b><small>Canlı göster</small></button>
+<button data-act="studio" style="--d1:#d9b3ff;--d2:#ff9bd6"><i><svg><use href="#n-studio"/></svg></i><b>Studio</b><small>Sunum, oyun</small></button>
+</div></div>
+</div>
+<div class="composer" id="composer">
+<div class="attach-row" id="attachRow"></div>
+<textarea id="input" rows="1" placeholder="Lyra'ya sor…" aria-label="Mesaj" enterkeyhint="send" autocapitalize="sentences"></textarea>
+<div class="comp-row">
+<button class="cbtn" id="plusBtn" aria-label="Ekle" aria-haspopup="true"><svg><use href="#i-plus"/></svg></button>
+<button class="chip-b" id="mdlBtn" aria-haspopup="true" aria-label="Model"></button>
+<button class="chip-b" id="effBtn" aria-haspopup="true" aria-label="Çalışma eforu"></button>
+<span class="grow"></span>
+<button class="cbtn bare" id="liveBtn" title="Canlı konuşma" aria-label="Canlı konuşma"><svg><use href="#n-live"/></svg></button>
+<button class="cbtn send" id="sendBtn" aria-label="Sesle yaz"></button>
+</div>
+</div>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="shot" accept="image/*" capture="environment" hidden>
+</footer>
+</div>
+</div>
+<div class="drop-hint" id="dropHint">Görseli buraya bırak</div>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side" aria-label="Menü">
+<div class="side-head"><canvas data-orbk="me"></canvas><span class="brand-name">Lyra</span><span class="brand-27">2027</span><span class="grow"></span><button class="rbtn" id="sideClose" aria-label="Menüyü kapat"><svg><use href="#n-close"/></svg></button></div>
+<button class="new-chat" id="newChat"><svg><use href="#i-plus"/></svg>Yeni sohbet</button>
+<label class="find"><svg><use href="#n-find"/></svg><input id="chatFind" type="search" placeholder="Sohbetlerde ara" maxlength="60" autocomplete="off"></label>
+<nav class="chats" id="chats" aria-label="Sohbetler"></nav>
+<div class="side-foot">
+<button class="account" id="accountBtn"><span class="avatar" id="avatar">L</span><span class="acc-text"><span class="acc-name" id="accName"></span><span class="acc-tier" id="accTier"></span></span></button>
+<button class="rbtn" id="settingsBtn" title="Ayarlar" aria-label="Ayarlar"><svg><use href="#n-set"/></svg></button>
+</div>
+</aside>
+<section class="panel" id="panel" aria-label="Ayarlar" hidden>
+<canvas id="snowSet" aria-hidden="true"></canvas>
+<nav class="pg-list" id="setList" aria-label="Ayarlar"></nav>
+<div class="pg" id="pgWrap"><button class="rbtn pg-back" id="panelClose" aria-label="Geri"><svg><use href="#n-back"/></svg></button><div class="panel-body" id="panelBody"></div></div>
+</section>
+<section class="livev" id="livev" aria-label="Lyra Live" hidden>
+<video id="liveCam" playsinline muted hidden></video>
+<div class="lv-top"><b>Lyra Live</b><button class="rbtn" id="liveFlip" aria-label="Kamerayı çevir" hidden><svg><use href="#n-flip"/></svg></button><button class="rbtn" id="liveMin" aria-label="Sohbete dön"><svg><use href="#n-chat"/></svg></button></div>
+<div class="lv-orb" id="lvOrb"></div>
+<p class="lv-st" id="liveText" role="status"></p>
+<div class="lv-cap"><p class="me" id="capMe"></p><p id="capAi"></p></div>
+<div class="lv-act" id="liveAct"></div>
+<div class="lv-btns"><button id="liveMute" aria-label="Mikrofonu kapat"><svg><use href="#n-wake"/></svg></button><button class="end" id="liveStop" aria-label="Bitir"><svg><use href="#n-close"/></svg></button><button id="liveVid" aria-label="Kamerayı aç"><svg><use href="#n-video"/></svg></button></div>
+</section>
+<button class="live-min" id="liveBack" hidden><i></i>Lyra Live sürüyor</button>
+</div>
+<div class="overlay" id="overlay" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-web" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0Z" /><path d="M3.9 9.4H20.1M3.9 14.6H20.1M12 3.6C8.4 7.6 8.4 16.4 12 20.4C15.6 16.4 15.6 7.6 12 3.6Z" opacity=".75"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.4 16.4V11a5.6 5.6 0 0 1 11.2 0v5.4l1.6 1.8H4.800Z" fill="currentColor" stroke="none" opacity=".24"/><path d="M6.400 16.400V11a5.600 5.600 0 0 1 11.200 0v5.400l1.600 1.800H4.800ZM10 20.800h4M12 3.400v2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" opacity="1"/><path d="M15.2,9.2A4,4 0 0 1 15.2,14.8" opacity="1"/><path d="M17.9,6.6A7.7,7.7 0 0 1 17.9,17.4" opacity="0.6"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" opacity="1"/><path d="M15.6,9.6L20.4,14.4M20.4,9.6L15.6,14.4" opacity="1"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><path d="M5.800000000000001,4.4h12.400000000000002a2.6,2.6 0 0 1 2.6,2.6v6.3999999999999995a2.6,2.6 0 0 1 -2.6,2.6h-12.400000000000002a2.6,2.6 0 0 1 -2.6,-2.6v-6.3999999999999995a2.6,2.6 0 0 1 2.6,-2.6Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M5.800000000000001,4.4h12.400000000000002a2.6,2.6 0 0 1 2.6,2.6v6.3999999999999995a2.6,2.6 0 0 1 -2.6,2.6h-12.400000000000002a2.6,2.6 0 0 1 -2.6,-2.6v-6.3999999999999995a2.6,2.6 0 0 1 2.6,-2.6Z" opacity="1"/><path d="M12,16V19.4M8.4,19.8H15.6" opacity="1"/><path d="M7,12.4L10,9.4L12.4,11.6L16.6,7.6" opacity="0.75"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12,12L12,3.6A8.4,8.4 0 0 1 19.3,16.2Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" opacity="0.45"/><path d="M12,3.6A8.4,8.4 0 0 1 19.3,16.2" opacity="1"/><path d="M12,12L16,8.2" opacity="1"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M7.4,3.8H17.6A3,3 0 0 1 20.6,6.8V15" opacity="0.5"/><path d="M6.6,6.4h8.0a3.2,3.2 0 0 1 3.2,3.2v7.799999999999999a3.2,3.2 0 0 1 -3.2,3.2h-8.0a3.2,3.2 0 0 1 -3.2,-3.2v-7.799999999999999a3.2,3.2 0 0 1 3.2,-3.2Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M6.6,6.4h8.0a3.2,3.2 0 0 1 3.2,3.2v7.799999999999999a3.2,3.2 0 0 1 -3.2,3.2h-8.0a3.2,3.2 0 0 1 -3.2,-3.2v-7.799999999999999a3.2,3.2 0 0 1 3.2,-3.2Z" opacity="1"/><path d="M4,17.6L8.2,13.2L11.2,16.2L13.2,14.4L17.4,18.4" opacity="1"/><path d="M11.4,10.6a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z" fill="currentColor" stroke="none" opacity="1"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9.5 10h5M9.5 14h5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M4,10V14M8,6.6V17.4M12,3.8V20.2M16,6.6V17.4M20,10V14" opacity="1"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z" opacity="1"/><path d="M8,10.2V7.6A4,4 0 0 1 16,7.6V10.2" opacity="1"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6,14.4A8,8 0 1 1 9.6,4.4A6.4,6.4 0 0 0 19.6,14.4Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M19.6,14.4A8,8 0 1 1 9.6,4.4A6.4,6.4 0 0 0 19.6,14.4Z" opacity="1"/><path d="M15,4.6H19L15,8.6H19" opacity="0.7"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M7.2,6.6A7.8,7.8 0 1 0 16.8,6.6" opacity="1"/><path d="M12,3.6V11.6" opacity="1"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7.4,5.2L18.6,12L7.4,18.8Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M7.4,5.2L18.6,12L7.4,18.8Z" opacity="1"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5.6,6L14,12L5.6,18Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M5.6,6L14,12L5.6,18ZM18,6V18" opacity="1"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M18.4,6L10,12L18.4,18Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M18.4,6L10,12L18.4,18ZM6,6V18" opacity="1"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.6,7.4A2.6,2.6 0 0 1 6.2,4.8H9.6L11.8,7.2H17.8A2.6,2.6 0 0 1 20.4,9.8V16.6A2.6,2.6 0 0 1 17.8,19.2H6.2A2.6,2.6 0 0 1 3.6,16.6Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M3.6,7.4A2.6,2.6 0 0 1 6.2,4.8H9.6L11.8,7.2H17.8A2.6,2.6 0 0 1 20.4,9.8V16.6A2.6,2.6 0 0 1 17.8,19.2H6.2A2.6,2.6 0 0 1 3.6,16.6Z" opacity="1"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><path d="M8.8,6h6.4a2.8,2.8 0 0 1 2.8,2.8v6.4a2.8,2.8 0 0 1 -2.8,2.8h-6.4a2.8,2.8 0 0 1 -2.8,-2.8v-6.4a2.8,2.8 0 0 1 2.8,-2.8Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M8.8,6h6.4a2.8,2.8 0 0 1 2.8,2.8v6.4a2.8,2.8 0 0 1 -2.8,2.8h-6.4a2.8,2.8 0 0 1 -2.8,-2.8v-6.4a2.8,2.8 0 0 1 2.8,-2.8Z" opacity="1"/><path d="M9.4,3.4V6M14.6,3.4V6M9.4,18V20.6M14.6,18V20.6M3.4,9.4H6M3.4,14.6H6M18,9.4H20.6M18,14.6H20.6" opacity="0.7"/><path d="M10.1,12a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" fill="currentColor" stroke="none" opacity="1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z" fill="currentColor" stroke="none" opacity="0.4"/><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z" opacity="1"/><path d="M12,3.2V5.2M12,18.8V20.8M3.2,12H5.2M18.8,12H20.8M5.8,5.8L7.2,7.2M16.8,16.8L18.2,18.2M18.2,5.8L16.8,7.2M7.2,16.8L5.8,18.2" opacity="0.8"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></symbol>
+<symbol id="i-studio" viewBox="0 0 24 24"><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z" fill="currentColor" stroke="none" opacity="0.32"/><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z" opacity="1"/><path d="M18.8,2.6000000000000005C19.0772,4.644 19.556,5.122800000000001 21.6,5.4C19.556,5.6772 19.0772,6.156000000000001 18.8,8.2C18.5228,6.156000000000001 18.044,5.6772 16.0,5.4C18.044,5.122800000000001 18.5228,4.644 18.8,2.6000000000000005Z" fill="currentColor" stroke="none" opacity="1"/><path d="M15.8,20.2C18.6,19.4 20.4,17 20.6,14.2" opacity="0.6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.6" fill="currentColor" stroke="none" opacity=".22"/><rect x="7" y="3" width="10" height="18" rx="2.6"/><path d="M10.8 18h2.4"/></symbol>
+<symbol id="n-plan" viewBox="0 0 24 24"><path d="M3.5,8.5L8,12L12,5L16,12L20.5,8.5L18.8,18.2H5.2Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M3.5,8.5L8,12L12,5L16,12L20.5,8.5L18.8,18.2H5.2Z"/><path d="M10.9,15a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-usage" viewBox="0 0 24 24"><path d="M12,12L12,3.6A8.4,8.4 0 0 1 19.3,16.2Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" opacity="0.45"/><path d="M12,3.6A8.4,8.4 0 0 1 19.3,16.2"/><path d="M12,12L16,8.2"/></symbol>
+<symbol id="n-profile" viewBox="0 0 24 24"><path d="M8.3,8.2a3.7,3.7 0 1,0 7.4,0a3.7,3.7 0 1,0 -7.4,0Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M4.8,19.6C5.6,15.9 8.5,14.2 12,14.2S18.4,15.9 19.2,19.6"/><path d="M8.3,8.2a3.7,3.7 0 1,0 7.4,0a3.7,3.7 0 1,0 -7.4,0Z"/></symbol>
+<symbol id="n-lang" viewBox="0 0 24 24"><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" fill="currentColor" stroke="none" opacity="0.16"/><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z"/><path d="M3.6,12H20.4M12,3.6C15.2,6.4 15.8,9.2 15.8,12S15.2,17.6 12,20.4C8.8,17.6 8.2,14.8 8.2,12S8.8,6.4 12,3.6Z" opacity="0.75"/></symbol>
+<symbol id="n-look" viewBox="0 0 24 24"><path d="M12,3.6A8.4,8.4 0 1 0 12,20.4C13.6,20.4 14,19.2 13.4,18.1C12.7,16.8 13.4,15.2 15,15.2H17.2A3.2,3.2 0 0 0 20.4,12C20.4,7.2 16.6,3.6 12,3.6Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M12,3.6A8.4,8.4 0 1 0 12,20.4C13.6,20.4 14,19.2 13.4,18.1C12.7,16.8 13.4,15.2 15,15.2H17.2A3.2,3.2 0 0 0 20.4,12C20.4,7.2 16.6,3.6 12,3.6Z"/><path d="M6.550000000000001,12.4a1.15,1.15 0 1,0 2.3,0a1.15,1.15 0 1,0 -2.3,0Z" fill="currentColor" stroke="none"/><path d="M8.549999999999999,8.2a1.15,1.15 0 1,0 2.3,0a1.15,1.15 0 1,0 -2.3,0Z" fill="currentColor" stroke="none" opacity="0.8"/><path d="M13.25,8a1.15,1.15 0 1,0 2.3,0a1.15,1.15 0 1,0 -2.3,0Z" fill="currentColor" stroke="none" opacity="0.6"/></symbol>
+<symbol id="n-bell" viewBox="0 0 24 24"><path d="M6.4,16.4V10.8A5.6,5.6 0 0 1 17.6,10.8V16.4L19.2,18H4.8Z" fill="currentColor" stroke="none" opacity="0.25"/><path d="M6.4,16.4V10.8A5.6,5.6 0 0 1 17.6,10.8V16.4L19.2,18H4.8Z"/><path d="M10.2,20.6H13.8"/></symbol>
+<symbol id="n-mail" viewBox="0 0 24 24"><path d="M6.2,5.4H17.8A2.8,2.8 0 0 1 20.6,8.2V15.8A2.8,2.8 0 0 1 17.8,18.6H6.2A2.8,2.8 0 0 1 3.4,15.8V8.2A2.8,2.8 0 0 1 6.2,5.4Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M6.2,5.4H17.8A2.8,2.8 0 0 1 20.6,8.2V15.8A2.8,2.8 0 0 1 17.8,18.6H6.2A2.8,2.8 0 0 1 3.4,15.8V8.2A2.8,2.8 0 0 1 6.2,5.4Z"/><path d="M4.4,7.6L12,13L19.6,7.6"/></symbol>
+<symbol id="n-call" viewBox="0 0 24 24"><path d="M7.2,3.8L9.6,8.6L7.8,10.6C8.9,13 11,15.1 13.4,16.2L15.4,14.4L20.2,16.8C20.2,19 18.6,20.4 16.6,20.2C10,19.6 4.4,14 3.8,7.4C3.6,5.4 5,3.8 7.2,3.8Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M7.2,3.8L9.6,8.6L7.8,10.6C8.9,13 11,15.1 13.4,16.2L15.4,14.4L20.2,16.8C20.2,19 18.6,20.4 16.6,20.2C10,19.6 4.4,14 3.8,7.4C3.6,5.4 5,3.8 7.2,3.8Z"/></symbol>
+<symbol id="n-calendar" viewBox="0 0 24 24"><path d="M6.6,5.2H17.4A2.8,2.8 0 0 1 20.2,8V17.4A2.8,2.8 0 0 1 17.4,20.2H6.6A2.8,2.8 0 0 1 3.8,17.4V8A2.8,2.8 0 0 1 6.6,5.2Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M6.6,5.2H17.4A2.8,2.8 0 0 1 20.2,8V17.4A2.8,2.8 0 0 1 17.4,20.2H6.6A2.8,2.8 0 0 1 3.8,17.4V8A2.8,2.8 0 0 1 6.6,5.2Z"/><path d="M4,10H20M8.4,3.4V6.6M15.6,3.4V6.6"/></symbol>
+<symbol id="n-send" viewBox="0 0 24 24"><path d="M20.4,3.8L14.2,20.2L10.8,13.4L3.8,9.8Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M20.4,3.8L14.2,20.2L10.8,13.4L3.8,9.8Z"/><path d="M20.4,3.8L10.8,13.4"/></symbol>
+<symbol id="n-perms" viewBox="0 0 24 24"><path d="M12,3.4L19,6V11.6C19,16 16,19.2 12,20.8C8,19.2 5,16 5,11.6V6Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M12,3.4L19,6V11.6C19,16 16,19.2 12,20.8C8,19.2 5,16 5,11.6V6Z"/><path d="M8.9,12L11.2,14.3L15.3,9.8"/></symbol>
+<symbol id="n-voice" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z"/><path d="M15.2,9.2A4,4 0 0 1 15.2,14.8"/><path d="M17.9,6.6A7.7,7.7 0 0 1 17.9,17.4" opacity="0.6"/></symbol>
+<symbol id="n-ai" viewBox="0 0 24 24"><path d="M11,5.0C11.7524,10.548 13.052,11.8476 18.6,12.6C13.052,13.3524 11.7524,14.652 11,20.2C10.2476,14.652 8.948,13.3524 3.4000000000000004,12.6C8.948,11.8476 10.2476,10.548 11,5.0Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M11,5.0C11.7524,10.548 13.052,11.8476 18.6,12.6C13.052,13.3524 11.7524,14.652 11,20.2C10.2476,14.652 8.948,13.3524 3.4000000000000004,12.6C8.948,11.8476 10.2476,10.548 11,5.0Z"/><path d="M18.6,2.7C18.8673,4.671 19.329,5.132700000000001 21.3,5.4C19.329,5.6673 18.8673,6.1290000000000004 18.6,8.100000000000001C18.332700000000003,6.1290000000000004 17.871000000000002,5.6673 15.900000000000002,5.4C17.871000000000002,5.132700000000001 18.332700000000003,4.671 18.6,2.7Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-keys" viewBox="0 0 24 24"><path d="M3.999999999999999,12a4.2,4.2 0 1,0 8.4,0a4.2,4.2 0 1,0 -8.4,0Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M3.999999999999999,12a4.2,4.2 0 1,0 8.4,0a4.2,4.2 0 1,0 -8.4,0Z"/><path d="M12.4,12H20.4V15.2M16.8,12V14.4"/><path d="M6.999999999999999,12a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-location" viewBox="0 0 24 24"><path d="M12,20.6C7.2,15.8 5.4,12.9 5.4,10A6.6,6.6 0 0 1 18.6,10C18.6,12.9 16.8,15.8 12,20.6Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M12,20.6C7.2,15.8 5.4,12.9 5.4,10A6.6,6.6 0 0 1 18.6,10C18.6,12.9 16.8,15.8 12,20.6Z"/><path d="M9.8,10a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-wake" viewBox="0 0 24 24"><path d="M12,3.4h0a3,3 0 0 1 3,3v4.4a3,3 0 0 1 -3,3h0a3,3 0 0 1 -3,-3v-4.4a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M12,3.4h0a3,3 0 0 1 3,3v4.4a3,3 0 0 1 -3,3h0a3,3 0 0 1 -3,-3v-4.4a3,3 0 0 1 3,-3Z"/><path d="M5.8,11.2A6.2,6.2 0 0 0 18.2,11.2M12,17.4V20.6"/><path d="M3.2,7.4V10.4M20.8,7.4V10.4" opacity="0.55"/></symbol>
+<symbol id="n-whatsapp" viewBox="0 0 24 24"><path d="M4,20L5.2,16A8.1,8.1 0 1 1 8.2,18.9Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M4,20L5.2,16A8.1,8.1 0 1 1 8.2,18.9Z"/><path d="M8.6,10.6H15.4M8.6,13.6H13" opacity="0.85"/></symbol>
+<symbol id="n-pc" viewBox="0 0 24 24"><path d="M5.800000000000001,4.4h12.400000000000002a2.6,2.6 0 0 1 2.6,2.6v6.3999999999999995a2.6,2.6 0 0 1 -2.6,2.6h-12.400000000000002a2.6,2.6 0 0 1 -2.6,-2.6v-6.3999999999999995a2.6,2.6 0 0 1 2.6,-2.6Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M5.800000000000001,4.4h12.400000000000002a2.6,2.6 0 0 1 2.6,2.6v6.3999999999999995a2.6,2.6 0 0 1 -2.6,2.6h-12.400000000000002a2.6,2.6 0 0 1 -2.6,-2.6v-6.3999999999999995a2.6,2.6 0 0 1 2.6,-2.6Z"/><path d="M12,16V19.4M8.4,19.8H15.6"/><path d="M7,12.4L10,9.4L12.4,11.6L16.6,7.6" opacity="0.75"/></symbol>
+<symbol id="n-sentry" viewBox="0 0 24 24"><path d="M12,3.2L19.4,6V11.4C19.4,16 16.4,19.2 12,20.8C7.6,19.2 4.6,16 4.6,11.4V6Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M12,3.2L19.4,6V11.4C19.4,16 16.4,19.2 12,20.8C7.6,19.2 4.6,16 4.6,11.4V6Z"/><path d="M10.5,11.6a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z" fill="currentColor" stroke="none"/><path d="M8.4,11.6A3.6,3.6 0 0 1 15.6,11.6" opacity="0.7"/></symbol>
+<symbol id="n-contacts" viewBox="0 0 24 24"><path d="M8,3.4h8a3,3 0 0 1 3,3v11.2a3,3 0 0 1 -3,3h-8a3,3 0 0 1 -3,-3v-11.2a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M8,3.4h8a3,3 0 0 1 3,3v11.2a3,3 0 0 1 -3,3h-8a3,3 0 0 1 -3,-3v-11.2a3,3 0 0 1 3,-3Z"/><path d="M9.8,10a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0Z"/><path d="M8.4,16.4C9,14.6 10.4,13.9 12,13.9S15,14.6 15.6,16.4"/><path d="M3.2,8V9.6M3.2,14.4V16" opacity="0.6"/></symbol>
+<symbol id="n-music" viewBox="0 0 24 24"><path d="M4.4,17a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M14.0,15a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M4.4,17a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0Z"/><path d="M14.0,15a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0Z"/><path d="M10,17V6.6L19.6,4.4V15M10,9.8L19.6,7.6"/></symbol>
+<symbol id="n-memory" viewBox="0 0 24 24"><path d="M12,4.4C9.4,3.2 6.6,4.8 6.6,7.4C4.4,8 3.6,10.4 4.8,12.2C3.8,14.4 5.2,16.8 7.4,17C8,19.6 10.8,20.4 12,18.6Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M12,4.4C9.4,3.2 6.6,4.8 6.6,7.4C4.4,8 3.6,10.4 4.8,12.2C3.8,14.4 5.2,16.8 7.4,17C8,19.6 10.8,20.4 12,18.6C13.2,20.4 16,19.6 16.6,17C18.8,16.8 20.2,14.4 19.2,12.2C20.4,10.4 19.6,8 17.4,7.4C17.4,4.8 14.6,3.2 12,4.4Z"/><path d="M12,4.4V18.6M12,9.4C10.6,9.4 9.6,8.8 9.2,7.8M12,13.6C13.6,13.6 14.8,12.8 15.2,11.6" opacity="0.7"/></symbol>
+<symbol id="n-notes" viewBox="0 0 24 24"><path d="M5.4,6.4A3,3 0 0 1 8.4,3.4H15L18.6,7V17.6A3,3 0 0 1 15.6,20.6H8.4A3,3 0 0 1 5.4,17.6Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M5.4,6.4A3,3 0 0 1 8.4,3.4H15L18.6,7V17.6A3,3 0 0 1 15.6,20.6H8.4A3,3 0 0 1 5.4,17.6Z"/><path d="M8.8,10.4H15.2M8.8,13.6H15.2M8.8,16.8H12.4" opacity="0.75"/></symbol>
+<symbol id="n-history" viewBox="0 0 24 24"><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" fill="currentColor" stroke="none" opacity="0.16"/><path d="M4.6,8A8.4,8.4 0 1 1 3.6,12"/><path d="M4.2,4.4V8.2H8"/><path d="M12,7.4V12L15.2,14"/></symbol>
+<symbol id="n-privacy" viewBox="0 0 24 24"><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z"/><path d="M8,10.2V7.6A4,4 0 0 1 16,7.6V10.2"/><path d="M12,14V16.6"/></symbol>
+<symbol id="n-mydata" viewBox="0 0 24 24"><path d="M4.6,6.2C4.6,4.6 8,3.4 12,3.4S19.4,4.6 19.4,6.2V17.8C19.4,19.4 16,20.6 12,20.6S4.6,19.4 4.6,17.8Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M4.6,6.2C4.6,4.6 8,3.4 12,3.4S19.4,4.6 19.4,6.2S16,9 12,9S4.6,7.8 4.6,6.2ZM4.6,6.2V17.8C4.6,19.4 8,20.6 12,20.6S19.4,19.4 19.4,17.8V6.2"/><path d="M4.6,12C4.6,13.6 8,14.8 12,14.8S19.4,13.6 19.4,12" opacity="0.7"/></symbol>
+<symbol id="n-legal" viewBox="0 0 24 24"><path d="M5,8L2.6,14A2.8,2.8 0 0 0 8.2,14ZM19,8L15.8,14A2.8,2.8 0 0 0 21.4,14Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M12,3.6V20M8,20.4H16M5.4,7.4L12,6L18.6,7.4M5.4,7.4L2.8,14A2.7,2.7 0 0 0 8,14ZM18.6,7.4L16,14A2.7,2.7 0 0 0 21.2,14Z"/></symbol>
+<symbol id="n-commands" viewBox="0 0 24 24"><path d="M6.6,4.6h10.799999999999999a3.2,3.2 0 0 1 3.2,3.2v8.4a3.2,3.2 0 0 1 -3.2,3.2h-10.799999999999999a3.2,3.2 0 0 1 -3.2,-3.2v-8.4a3.2,3.2 0 0 1 3.2,-3.2Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M6.6,4.6h10.799999999999999a3.2,3.2 0 0 1 3.2,3.2v8.4a3.2,3.2 0 0 1 -3.2,3.2h-10.799999999999999a3.2,3.2 0 0 1 -3.2,-3.2v-8.4a3.2,3.2 0 0 1 3.2,-3.2Z"/><path d="M7.4,9.4L10.2,12L7.4,14.6M12.6,14.8H16.6"/></symbol>
+<symbol id="n-report" viewBox="0 0 24 24"><path d="M12,3.8L21,19.4H3Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M10.7,4.9A1.5,1.5 0 0 1 13.3,4.9L20.8,17.8A1.5,1.5 0 0 1 19.5,20H4.5A1.5,1.5 0 0 1 3.2,17.8Z"/><path d="M12,9.4V13.4"/><path d="M11.05,16.6a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-about" viewBox="0 0 24 24"><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z"/><path d="M12,11.2V16.2"/><path d="M10.95,8a1.05,1.05 0 1,0 2.1,0a1.05,1.05 0 1,0 -2.1,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-live" viewBox="0 0 24 24"><path d="M4,10V14M8,6.6V17.4M12,3.8V20.2M16,6.6V17.4M20,10V14"/></symbol>
+<symbol id="n-studio" viewBox="0 0 24 24"><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z" fill="currentColor" stroke="none" opacity="0.32"/><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z"/><path d="M18.8,2.6000000000000005C19.0772,4.644 19.556,5.122800000000001 21.6,5.4C19.556,5.6772 19.0772,6.156000000000001 18.8,8.2C18.5228,6.156000000000001 18.044,5.6772 16.0,5.4C18.044,5.122800000000001 18.5228,4.644 18.8,2.6000000000000005Z" fill="currentColor" stroke="none"/><path d="M15.8,20.2C18.6,19.4 20.4,17 20.6,14.2" opacity="0.6"/></symbol>
+<symbol id="n-image" viewBox="0 0 24 24"><path d="M7.4,3.8H17.6A3,3 0 0 1 20.6,6.8V15" opacity="0.5"/><path d="M6.6,6.4h8.0a3.2,3.2 0 0 1 3.2,3.2v7.799999999999999a3.2,3.2 0 0 1 -3.2,3.2h-8.0a3.2,3.2 0 0 1 -3.2,-3.2v-7.799999999999999a3.2,3.2 0 0 1 3.2,-3.2Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M6.6,6.4h8.0a3.2,3.2 0 0 1 3.2,3.2v7.799999999999999a3.2,3.2 0 0 1 -3.2,3.2h-8.0a3.2,3.2 0 0 1 -3.2,-3.2v-7.799999999999999a3.2,3.2 0 0 1 3.2,-3.2Z"/><path d="M4,17.6L8.2,13.2L11.2,16.2L13.2,14.4L17.4,18.4"/><path d="M11.4,10.6a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-camera" viewBox="0 0 24 24"><path d="M3.4,9.8A3,3 0 0 1 6.4,6.8H7.2L8.6,4.6H15.4L16.8,6.8H17.6A3,3 0 0 1 20.6,9.8V16.2A3,3 0 0 1 17.6,19.2H6.4A3,3 0 0 1 3.4,16.2Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M3.4,9.8A3,3 0 0 1 6.4,6.8H7.2L8.6,4.6H15.4L16.8,6.8H17.6A3,3 0 0 1 20.6,9.8V16.2A3,3 0 0 1 17.6,19.2H6.4A3,3 0 0 1 3.4,16.2Z"/><path d="M8.5,12.8a3.5,3.5 0 1,0 7.0,0a3.5,3.5 0 1,0 -7.0,0Z"/><path d="M10.6,12.8a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z" fill="currentColor" stroke="none"/><path d="M17.6,9.6H17.7"/></symbol>
+<symbol id="n-video" viewBox="0 0 24 24"><path d="M6.199999999999999,6.2h5.8a3.4,3.4 0 0 1 3.4,3.4v4.8a3.4,3.4 0 0 1 -3.4,3.4h-5.8a3.4,3.4 0 0 1 -3.4,-3.4v-4.8a3.4,3.4 0 0 1 3.4,-3.4Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M6.199999999999999,6.2h5.8a3.4,3.4 0 0 1 3.4,3.4v4.8a3.4,3.4 0 0 1 -3.4,3.4h-5.8a3.4,3.4 0 0 1 -3.4,-3.4v-4.8a3.4,3.4 0 0 1 3.4,-3.4Z"/><path d="M15.4,10.6L19.6,7.8A1,1 0 0 1 21.2,8.6V15.4A1,1 0 0 1 19.6,16.2L15.4,13.4"/><path d="M5.8,10.2a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-aero" viewBox="0 0 24 24"><path d="M20.6,3.4L3.4,10.4L10.4,13.6L13.6,20.6Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M20.6,3.4L3.4,10.4L10.4,13.6L13.6,20.6ZM10.4,13.6L20.6,3.4"/></symbol>
+<symbol id="n-set" viewBox="0 0 24 24"><path d="M4,7.4H11M17.4,7.4H20M4,16.6H6.6M13,16.6H20"/><path d="M11.6,7.4a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M11.6,7.4a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"/><path d="M7.200000000000001,16.6a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M7.200000000000001,16.6a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z"/></symbol>
+<symbol id="n-tasks" viewBox="0 0 24 24"><path d="M3.6,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M3.6,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0ZM12,7.2V12L15.4,14"/></symbol>
+<symbol id="n-notices" viewBox="0 0 24 24"><path d="M6.4,16.4V11a5.6,5.6 0 0 1 11.2,0v5.4l1.6,1.8H4.8Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M6.4,16.4V11a5.6,5.6 0 0 1 11.2,0v5.4l1.6,1.8H4.8ZM10,20.8h4M12,3.4v2"/></symbol>
+<symbol id="n-new" viewBox="0 0 24 24"><path d="M12,4.6V19.4M4.6,12H19.4"/></symbol>
+<symbol id="n-find" viewBox="0 0 24 24"><path d="M4.3999999999999995,10.6a6.2,6.2 0 1,0 12.4,0a6.2,6.2 0 1,0 -12.4,0Z" fill="currentColor" stroke="none" opacity="0.16"/><path d="M4.3999999999999995,10.6a6.2,6.2 0 1,0 12.4,0a6.2,6.2 0 1,0 -12.4,0Z"/><path d="M15.2,15.2L20,20"/></symbol>
+<symbol id="n-close" viewBox="0 0 24 24"><path d="M6,6L18,18M18,6L6,18"/></symbol>
+<symbol id="n-back" viewBox="0 0 24 24"><path d="M14.6,5.4L8,12L14.6,18.6"/></symbol>
+<symbol id="n-next" viewBox="0 0 24 24"><path d="M9.4,5.4L16,12L9.4,18.6"/></symbol>
+<symbol id="n-check" viewBox="0 0 24 24"><path d="M5,12.6L10,17.4L19,7"/></symbol>
+<symbol id="n-mute" viewBox="0 0 24 24"><path d="M12,3.4h0a3,3 0 0 1 3,3v4.4a3,3 0 0 1 -3,3h0a3,3 0 0 1 -3,-3v-4.4a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.2"/><path d="M12,3.4h0a3,3 0 0 1 3,3v4.4a3,3 0 0 1 -3,3h0a3,3 0 0 1 -3,-3v-4.4a3,3 0 0 1 3,-3Z"/><path d="M5.8,11.2A6.2,6.2 0 0 0 18.2,11.2M12,17.4V20.6"/><path d="M4,4L20,20"/></symbol>
+<symbol id="n-chat" viewBox="0 0 24 24"><path d="M4,6.8A3,3 0 0 1 7,3.8H17A3,3 0 0 1 20,6.8V13.4A3,3 0 0 1 17,16.4H11.4L6.8,20.2V16.4A2.9,2.9 0 0 1 4,13.4Z" fill="currentColor" stroke="none" opacity="0.22"/><path d="M4,6.8A3,3 0 0 1 7,3.8H17A3,3 0 0 1 20,6.8V13.4A3,3 0 0 1 17,16.4H11.4L6.8,20.2V16.4A2.9,2.9 0 0 1 4,13.4Z"/><path d="M8.4,8.4H15.6M8.4,11.8H13" opacity="0.75"/></symbol>
+<symbol id="n-flip" viewBox="0 0 24 24"><path d="M4.4,10.4A7.8,7.8 0 0 1 18.6,8M19.6,13.6A7.8,7.8 0 0 1 5.4,16"/><path d="M19.2,4V8.4H14.8M4.8,20V15.6H9.2"/></symbol>
+<symbol id="n-shot" viewBox="0 0 24 24"><path d="M3.8,8V6.4A2.6,2.6 0 0 1 6.4,3.8H8M16,3.8H17.6A2.6,2.6 0 0 1 20.2,6.4V8M20.2,16V17.6A2.6,2.6 0 0 1 17.6,20.2H16M8,20.2H6.4A2.6,2.6 0 0 1 3.8,17.6V16"/><path d="M9.4,8.4h5.200000000000001a1.8,1.8 0 0 1 1.8,1.8v3.6a1.8,1.8 0 0 1 -1.8,1.8h-5.200000000000001a1.8,1.8 0 0 1 -1.8,-1.8v-3.6a1.8,1.8 0 0 1 1.8,-1.8Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M9.4,8.4h5.200000000000001a1.8,1.8 0 0 1 1.8,1.8v3.6a1.8,1.8 0 0 1 -1.8,1.8h-5.200000000000001a1.8,1.8 0 0 1 -1.8,-1.8v-3.6a1.8,1.8 0 0 1 1.8,-1.8Z"/></symbol>
+<symbol id="n-sys" viewBox="0 0 24 24"><path d="M8.8,6h6.4a2.8,2.8 0 0 1 2.8,2.8v6.4a2.8,2.8 0 0 1 -2.8,2.8h-6.4a2.8,2.8 0 0 1 -2.8,-2.8v-6.4a2.8,2.8 0 0 1 2.8,-2.8Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M8.8,6h6.4a2.8,2.8 0 0 1 2.8,2.8v6.4a2.8,2.8 0 0 1 -2.8,2.8h-6.4a2.8,2.8 0 0 1 -2.8,-2.8v-6.4a2.8,2.8 0 0 1 2.8,-2.8Z"/><path d="M9.4,3.4V6M14.6,3.4V6M9.4,18V20.6M14.6,18V20.6M3.4,9.4H6M3.4,14.6H6M18,9.4H20.6M18,14.6H20.6" opacity="0.7"/><path d="M10.1,12a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-play" viewBox="0 0 24 24"><path d="M7.4,5.2L18.6,12L7.4,18.8Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M7.4,5.2L18.6,12L7.4,18.8Z"/></symbol>
+<symbol id="n-prev" viewBox="0 0 24 24"><path d="M18.4,6L10,12L18.4,18Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M18.4,6L10,12L18.4,18ZM6,6V18"/></symbol>
+<symbol id="n-nxt" viewBox="0 0 24 24"><path d="M5.6,6L14,12L5.6,18Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M5.6,6L14,12L5.6,18ZM18,6V18"/></symbol>
+<symbol id="n-vmute" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z"/><path d="M15.6,9.6L20.4,14.4M20.4,9.6L15.6,14.4"/></symbol>
+<symbol id="n-lock" viewBox="0 0 24 24"><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M7.8,10.2h8.4a3,3 0 0 1 3,3v4.199999999999999a3,3 0 0 1 -3,3h-8.4a3,3 0 0 1 -3,-3v-4.199999999999999a3,3 0 0 1 3,-3Z"/><path d="M8,10.2V7.6A4,4 0 0 1 16,7.6V10.2"/></symbol>
+<symbol id="n-sleep" viewBox="0 0 24 24"><path d="M19.6,14.4A8,8 0 1 1 9.6,4.4A6.4,6.4 0 0 0 19.6,14.4Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M19.6,14.4A8,8 0 1 1 9.6,4.4A6.4,6.4 0 0 0 19.6,14.4Z"/><path d="M15,4.6H19L15,8.6H19" opacity="0.7"/></symbol>
+<symbol id="n-battery" viewBox="0 0 24 24"><path d="M5.6,7.4h10.399999999999999a2.6,2.6 0 0 1 2.6,2.6v3.999999999999999a2.6,2.6 0 0 1 -2.6,2.6h-10.399999999999999a2.6,2.6 0 0 1 -2.6,-2.6v-3.999999999999999a2.6,2.6 0 0 1 2.6,-2.6Z"/><path d="M6.4,9.6h5.6a1.2,1.2 0 0 1 1.2,1.2v2.4a1.2,1.2 0 0 1 -1.2,1.2h-5.6a1.2,1.2 0 0 1 -1.2,-1.2v-2.4a1.2,1.2 0 0 1 1.2,-1.2Z" fill="currentColor" stroke="none" opacity="0.6"/><path d="M21,10.6V13.4"/></symbol>
+<symbol id="n-folder" viewBox="0 0 24 24"><path d="M3.6,7.4A2.6,2.6 0 0 1 6.2,4.8H9.6L11.8,7.2H17.8A2.6,2.6 0 0 1 20.4,9.8V16.6A2.6,2.6 0 0 1 17.8,19.2H6.2A2.6,2.6 0 0 1 3.6,16.6Z" fill="currentColor" stroke="none" opacity="0.26"/><path d="M3.6,7.4A2.6,2.6 0 0 1 6.2,4.8H9.6L11.8,7.2H17.8A2.6,2.6 0 0 1 20.4,9.8V16.6A2.6,2.6 0 0 1 17.8,19.2H6.2A2.6,2.6 0 0 1 3.6,16.6Z"/></symbol>
+<symbol id="n-yt" viewBox="0 0 24 24"><path d="M6.8,5.8h10.4a3.8,3.8 0 0 1 3.8,3.8v4.800000000000001a3.8,3.8 0 0 1 -3.8,3.8h-10.4a3.8,3.8 0 0 1 -3.8,-3.8v-4.800000000000001a3.8,3.8 0 0 1 3.8,-3.8Z" fill="currentColor" stroke="none" opacity="0.24"/><path d="M6.8,5.8h10.4a3.8,3.8 0 0 1 3.8,3.8v4.800000000000001a3.8,3.8 0 0 1 -3.8,3.8h-10.4a3.8,3.8 0 0 1 -3.8,-3.8v-4.800000000000001a3.8,3.8 0 0 1 3.8,-3.8Z"/><path d="M10.2,9.2L15,12L10.2,14.8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="n-power" viewBox="0 0 24 24"><path d="M7.2,6.6A7.8,7.8 0 1 0 16.8,6.6"/><path d="M12,3.6V11.6"/></symbol>
+<symbol id="n-vol" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z"/><path d="M15.2,9.2A4,4 0 0 1 15.2,14.8"/></symbol>
+<symbol id="n-sun" viewBox="0 0 24 24"><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z" fill="currentColor" stroke="none" opacity="0.4"/><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z"/><path d="M12,3.2V5.2M12,18.8V20.8M3.2,12H5.2M18.8,12H20.8M5.8,5.8L7.2,7.2M16.8,16.8L18.2,18.2M18.2,5.8L16.8,7.2M7.2,16.8L5.8,18.2" opacity="0.8"/></symbol></defs></svg>
+<script type="module" src="js/lyra.js?v=aeada5ec4a"></script>
+</body>
+</html>
