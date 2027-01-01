@@ -14,9 +14,10 @@
 <meta name="robots" content="noindex"><meta name="description" content="Lyra, kişisel yapay zekâ asistanın.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var l=JSON.parse(localStorage.getItem('lyra.look')||'0'),p=JSON.parse(localStorage.getItem('lyra.prefs')||'{}'),t=p.theme||'device',g=t==='light'||t==='device'&&!matchMedia('(prefers-color-scheme: dark)').matches,d=document.documentElement;d.dataset.mode=g?'light':'dark';if(l&&l.light===g)d.style.setProperty('--bg',l.bg)}catch(e){}</script>
+<script>try{var l=JSON.parse(localStorage.getItem('lyra.look')||'0'),p=JSON.parse(localStorage.getItem('lyra.prefs')||'{}'),t=p.theme||'device',g=t==='light'||t==='device'&&!matchMedia('(prefers-color-scheme: dark)').matches,d=document.documentElement;d.dataset.mode=g?'light':'dark';if(l&&l.light===g)d.style.setProperty('--bg',l.bg)}catch(e){}document.documentElement.classList.add('pre');try{var u=navigator.userAgent;if(/iPhone|iPad|Macintosh/.test(u)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&!localStorage.getItem('lyra.insSkip')&&!/embed=/.test(location.search))document.documentElement.classList.add('prei')}catch(e){}</script>
+<style>html{background:var(--bg,#060a12)}html.pre.prei,.pre.prei body{background:#060a12!important}.pre #app,.pre #sky,.pre #snow{visibility:hidden!important}.pre body::before{content:"";position:fixed;left:50%;top:42%;width:96px;height:96px;margin:-48px;border-radius:50%;background:radial-gradient(circle,#fff,#7ee0f2 14%,#123 48%,#35c9f0 66%,transparent 71%);opacity:.75;animation:pre 1.6s ease-in-out infinite}@keyframes pre{50%{transform:scale(1.08);opacity:1}}</style>
 <title>Lyra</title>
-<link rel="stylesheet" href="style.css?v=aeada5ec4a">
+<link rel="stylesheet" href="style.css?v=317ce915a1">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -197,6 +198,6 @@
 <symbol id="n-power" viewBox="0 0 24 24"><path d="M7.2,6.6A7.8,7.8 0 1 0 16.8,6.6"/><path d="M12,3.6V11.6"/></symbol>
 <symbol id="n-vol" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z"/><path d="M15.2,9.2A4,4 0 0 1 15.2,14.8"/></symbol>
 <symbol id="n-sun" viewBox="0 0 24 24"><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z" fill="currentColor" stroke="none" opacity="0.4"/><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z"/><path d="M12,3.2V5.2M12,18.8V20.8M3.2,12H5.2M18.8,12H20.8M5.8,5.8L7.2,7.2M16.8,16.8L18.2,18.2M18.2,5.8L16.8,7.2M7.2,16.8L5.8,18.2" opacity="0.8"/></symbol></defs></svg>
-<script type="module" src="js/lyra.js?v=aeada5ec4a"></script>
+<script type="module" src="js/lyra.js?v=317ce915a1"></script>
 </body>
 </html>
