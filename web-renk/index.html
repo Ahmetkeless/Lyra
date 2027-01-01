@@ -17,7 +17,7 @@
 <script>try{var l=JSON.parse(localStorage.getItem('lyra.look')||'0'),p=JSON.parse(localStorage.getItem('lyra.prefs')||'{}'),t=p.theme||'device',g=t==='light'||t==='device'&&!matchMedia('(prefers-color-scheme: dark)').matches,d=document.documentElement;d.dataset.mode=g?'light':'dark';if(l&&l.light===g)d.style.setProperty('--bg',l.bg)}catch(e){}document.documentElement.classList.add('pre');try{var u=navigator.userAgent;if(/iPhone|iPad|Macintosh/.test(u)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&!localStorage.getItem('lyra.insSkip')&&!/embed=/.test(location.search))document.documentElement.classList.add('prei')}catch(e){}</script>
 <style>html{background:var(--bg,#060a12)}html.pre.prei,.pre.prei body{background:#060a12!important}.pre #app,.pre #sky,.pre #snow{visibility:hidden!important}.pre body::before{content:"";position:fixed;left:50%;top:42%;width:96px;height:96px;margin:-48px;border-radius:50%;background:radial-gradient(circle,#fff,#59e4fc 14%,#123 48%,#03caf5 66%,transparent 71%);opacity:.75;animation:pre 1.6s ease-in-out infinite}@keyframes pre{50%{transform:scale(1.08);opacity:1}}</style>
 <title>Lyra</title>
-<link rel="stylesheet" href="style.css?v=c30b21d2eb">
+<link rel="stylesheet" href="style.css?v=133dc40e23">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -136,6 +136,8 @@
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></symbol>
 <symbol id="i-studio" viewBox="0 0 24 24"><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z" fill="currentColor" stroke="none" opacity="0.32"/><path d="M10.6,5.000000000000001C11.3722,10.694 12.706,12.027800000000001 18.4,12.8C12.706,13.5722 11.3722,14.906 10.6,20.6C9.8278,14.906 8.494,13.5722 2.8,12.8C8.494,12.027800000000001 9.8278,10.694 10.6,5.000000000000001Z" opacity="1"/><path d="M18.8,2.6000000000000005C19.0772,4.644 19.556,5.122800000000001 21.6,5.4C19.556,5.6772 19.0772,6.156000000000001 18.8,8.2C18.5228,6.156000000000001 18.044,5.6772 16.0,5.4C18.044,5.122800000000001 18.5228,4.644 18.8,2.6000000000000005Z" fill="currentColor" stroke="none" opacity="1"/><path d="M15.8,20.2C18.6,19.4 20.4,17 20.6,14.2" opacity="0.6"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.6" fill="currentColor" stroke="none" opacity=".22"/><rect x="7" y="3" width="10" height="18" rx="2.6"/><path d="M10.8 18h2.4"/></symbol>
+<symbol id="n-account" viewBox="0 0 24 24"><path d="M3.6,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" fill="currentColor" stroke="none" opacity=".2"/><path d="M3.6,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0ZM9.3,10a2.7,2.7 0 1,0 5.4,0a2.7,2.7 0 1,0 -5.4,0ZM6.600,18.200C7.400,15.800 9.500,14.800 12,14.800S16.600,15.800 17.400,18.200"/></symbol>
+<symbol id="n-out" viewBox="0 0 24 24"><path d="M10,4.400H7A2.600,2.600 0 0 0 4.400,7V17A2.600,2.600 0 0 0 7,19.600H10M14.400,8L18.600,12L14.400,16M18.400,12H9.600"/></symbol>
 <symbol id="n-plan" viewBox="0 0 24 24"><path d="M3.5,8.5L8,12L12,5L16,12L20.5,8.5L18.8,18.2H5.2Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M3.5,8.5L8,12L12,5L16,12L20.5,8.5L18.8,18.2H5.2Z"/><path d="M10.9,15a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="n-usage" viewBox="0 0 24 24"><path d="M12,12L12,3.6A8.4,8.4 0 0 1 19.3,16.2Z" fill="currentColor" stroke="none" opacity="0.35"/><path d="M3.5999999999999996,12a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0Z" opacity="0.45"/><path d="M12,3.6A8.4,8.4 0 0 1 19.3,16.2"/><path d="M12,12L16,8.2"/></symbol>
 <symbol id="n-profile" viewBox="0 0 24 24"><path d="M8.3,8.2a3.7,3.7 0 1,0 7.4,0a3.7,3.7 0 1,0 -7.4,0Z" fill="currentColor" stroke="none" opacity="0.28"/><path d="M4.8,19.6C5.6,15.9 8.5,14.2 12,14.2S18.4,15.9 19.2,19.6"/><path d="M8.3,8.2a3.7,3.7 0 1,0 7.4,0a3.7,3.7 0 1,0 -7.4,0Z"/></symbol>
@@ -198,6 +200,6 @@
 <symbol id="n-power" viewBox="0 0 24 24"><path d="M7.2,6.6A7.8,7.8 0 1 0 16.8,6.6"/><path d="M12,3.6V11.6"/></symbol>
 <symbol id="n-vol" viewBox="0 0 24 24"><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M4,9.6H7.4L12,5.6V18.4L7.4,14.4H4Z"/><path d="M15.2,9.2A4,4 0 0 1 15.2,14.8"/></symbol>
 <symbol id="n-sun" viewBox="0 0 24 24"><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z" fill="currentColor" stroke="none" opacity="0.4"/><path d="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0Z"/><path d="M12,3.2V5.2M12,18.8V20.8M3.2,12H5.2M18.8,12H20.8M5.8,5.8L7.2,7.2M16.8,16.8L18.2,18.2M18.2,5.8L16.8,7.2M7.2,16.8L5.8,18.2" opacity="0.8"/></symbol></defs></svg>
-<script type="module" src="js/lyra.js?v=c30b21d2eb"></script>
+<script type="module" src="js/lyra.js?v=133dc40e23"></script>
 </body>
 </html>
