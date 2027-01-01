@@ -1,5 +1,5 @@
-// Lyra web 11.0.6: dosyalar cihazda durur, yeni sürüm arka planda tek parça iner
-const P='lyra-w2-',OLD=P+'aeada5ec4a',V=P+'3a38b7ad1b',CORE=['./','style.css?v=3a38b7ad1b','js/lyra.js?v=3a38b7ad1b','manifest.webmanifest','icon-180.png','icon-192.png','manifest27.webmanifest','icon27-180.png','icon27-192.png','fonts/manrope-latin-ext-wght-normal.woff2','fonts/manrope-latin-wght-normal.woff2','fonts/outfit-latin-ext-wght-normal.woff2','fonts/outfit-latin-wght-normal.woff2'];
+// Lyra web 11.0.7: dosyalar cihazda durur, yeni sürüm arka planda tek parça iner
+const P='lyra-w2-',OLD=P+'aeada5ec4a',V=P+'89dedbf2bf',CORE=['./','style.css?v=89dedbf2bf','js/lyra.js?v=89dedbf2bf','manifest.webmanifest','icon-180.png','icon-192.png','manifest27.webmanifest','icon27-180.png','icon27-192.png','fonts/manrope-latin-ext-wght-normal.woff2','fonts/manrope-latin-wght-normal.woff2','fonts/outfit-latin-ext-wght-normal.woff2','fonts/outfit-latin-wght-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 let old=false;
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
