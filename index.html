@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lyra Asistan | Türkçe yapay zekâ asistanı</title>
-<meta name="description" content="Lyra asistan, Türkçe konuşan kişisel yapay zekâ asistanı. Sorunu cevaplar, alarm kurar, mesaj hazırlar, bilgisayarını yönetir. Ücretsiz indir: Android ve Windows. iPhone'da tarayıcıdan aç.">
+<meta name="description" content="Lyra asistan, Türkçe konuşan kişisel yapay zekâ asistanı. Sorunu cevaplar, alarm kurar, mesaj hazırlar, bilgisayarını yönetir. Ücretsiz indir: Android ve Windows. iPhone, iPad ve Mac'te tarayıcıdan aç.">
 <meta name="theme-color" content="#08070b">
 <link rel="canonical" href="https://ahmetkeless.github.io/Lyra/">
 <meta property="og:type" content="website">
@@ -446,21 +446,21 @@ const Y='<i role="img" aria-label="var"></i>',HF='<i class="h" role="img" aria-l
 tab('pt',P.map(p=>p[0]),[['Lite, günde mesaj','20','50','100','150','250'],['Nova, günde mesaj','10','25','50','75','125'],['Orion, günde mesaj',X,X,'24','36','60'],['Elysium, günde mesaj',X,X,X,'12','20'],['Haftalık üst sınır, Nova mesajı olarak','25','97','195','290','485'],['Canlı konuşma, haftada dakika','5','10','20','35','45'],['Hafızadaki bilgi','30','60','100','200','300'],['Cihaz','2','3','4','4','5'],['Hyper efor',X,Y,Y,Y,Y],['Quantum efor',X,X,X,Y,Y],['Lyra Sentry',X,X,Y,Y,Y],['Bilgisayara komut',X,X,Y,Y,Y],['Canlı ekran, görev verme, Aero',X,X,X,Y,Y],['Lyra tarayıcısı',X,X,X,Y,Y],['Studio\'da Claude seçeneği',X,X,X,X,Y],['Erken erişim',X,X,X,X,Y]]);
 tab('dt',['Android','iPhone','Windows'],[['Sohbet ve sesli cevap',Y,Y,Y],['Kur, hava, haber',Y,Y,Y],['Kamerayla görme',Y,Y,Y],['Renk seçimi',Y,Y,Y],['Lyra Studio',Y,Y,Y],['Arama yapma',Y,HF,X],['SMS ve WhatsApp',Y,HF,HF],['Alarm ve zamanlayıcı',Y,HF,X],['"Hey Lyra" ve alkış',Y,X,X],['Bilgisayara uzaktan komut',Y,Y,Y],['Lyra tarayıcısı',Y,X,Y],['Lyra Kod',X,X,Y],['Kendiliğinden güncelleme',Y,Y,Y]]);
 // ---- indirme
-const G='https://github.com/Ahmetkeless/Lyra/releases/',W='app.html';
+const G='https://github.com/Ahmetkeless/Lyra/releases/',W='web/';
 const D={Android:['Android için indir',G+'latest/download/Lyra.apk','Android 14 ve üstü. Ücretsiz.',[['İndir','Tuşa bas, bitince Lyra.apk dosyasını aç.'],['Bir kez izin ver','Telefon bilinmeyen uygulama izni ister. Tarayıcın için aç ve geri dön.'],['Yükle','Mağaza dışındaki her uygulamada Play Protect uyarısı çıkabilir. Dosyayı yalnızca bu siteden indir.'],['Tanış','Adını yaz, mikrofon iznini ver.']]],
-iPhone:['Safari\'de aç',W,'iOS 16.4 ve üstü. Kurulum gerekmez.',[['Safari\'de aç','Yukarıdaki tuşa Safari\'den dokun.'],['Ana ekrana ekle','Paylaş simgesi, sonra Ana Ekrana Ekle.'],['Simgeden başlat','Lyra tam ekran açılır. Mikrofon iznine İzin ver de.']]],
+iPhone:['Safari\'de aç',W,'iPhone ve iPad. iOS 16.4 ve üstü, kurulum gerekmez.',[['Safari\'de aç','Yukarıdaki tuşa Safari\'den dokun.'],['Ana ekrana ekle','Paylaş simgesi, sonra Ana Ekrana Ekle.'],['Simgeden başlat','Lyra tam ekran açılır. Mikrofon iznine İzin ver de.']]],
 Windows:['Windows için indir',G+'download/masaustu/Lyra-Setup.exe','Windows 10 ve 11.',[['İndir ve aç','Lyra yeni olduğu için tarayıcı ya da Windows uyarı gösterebilir. Dosyayı yalnızca bu siteden indir.'],['Kur','Kurulum birkaç adımda biter.'],['Google ile giriş yap','Telefonundaki paketin burada da açılır.'],['Çağır','Ctrl ve boşluk tuşlarıyla her yerden aç.']]],
-Mac:['Tarayıcıda aç',W,'Chrome, Edge ya da Safari.',[['Aç','Tuşa bas, Lyra tarayıcıda açılır.'],['Giriş yap','Google hesabınla paketin gelir.']]]},DK=Object.keys(D);
+Mac:['Tarayıcıda aç',W,'Chrome, Edge ya da Safari.',[['Aç','Tuşa bas, Lyra tarayıcıda açılır.'],['Giriş yap','Google hesabınla paketin gelir.'],['Dock\'a ekle','İstersen Safari\'de Dosya menüsünden Dock\'a Ekle\'yi seç. Lyra kendi penceresinde açılır.']]]},DK=Object.keys(D);
 const ua=navigator.userAgent,dev=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)||(/Linux/.test(ua)&&navigator.maxTouchPoints>0)?'Android':/Macintosh/.test(ua)?'Mac':'Windows';
 const show=i=>{const d=D[DK[i]];$('dlb').innerHTML=`<a class="btn" href="${d[1]}">${d[0]}</a><p class="fine">${d[2]}</p>`;$('dls').innerHTML=d[3].map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')};
-pick('tabs',DK,k=>[k],show,DK.indexOf(dev));show(DK.indexOf(dev));$('main').textContent=$('main2').textContent=D[dev][0];
+pick('tabs',DK,k=>[k==='iPhone'?'iPhone, iPad':k],show,DK.indexOf(dev));show(DK.indexOf(dev));$('main').textContent=$('main2').textContent=D[dev][0];
 const qa=(id,a)=>$(id).innerHTML=a.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 qa('fix',[['"Uygulama yüklenmedi" diyor','Android sürümün 14\'ten eski olabilir. Ayarlar, Telefon hakkında, Yazılım bilgileri\'nden bak. Daha eski telefonda tarayıcı sürümünü kullanabilirsin.'],
 ['Lyra beni duymuyor','Telefonun Ayarlar, Uygulamalar, Lyra, İzinler bölümünde mikrofonun açık olduğuna bak. Başka bir uygulama mikrofonu kullanıyorsa kapat.'],
 ['"Hey Lyra" bazen uyanmıyor','Pil tasarrufu Lyra\'yı uyutmuş olabilir. Lyra\'nın pil ayarını Kısıtlanmamış yap.'],
 ['Bilgisayarım telefonda görünmüyor','İki cihazda da aynı Google hesabıyla giriş yap ve bilgisayarda Lyra\'nın açık olduğundan emin ol.'],
 ['Bilgisayar uyanmıyor','Telefon ve bilgisayar aynı ağda olmalı. Bilgisayarda ağdan uyandırma ayarı kapalı olabilir, bazı modeller Wi‑Fi üzerinden uyanmayı hiç desteklemez.']]);
-qa('faq',[['Lyra asistan nedir?','Türkçe konuşan kişisel bir yapay zekâ asistanı. Sorularını cevaplar, alarm kurar, mesaj hazırlar, sunum ve belge üretir, Windows bilgisayarını telefondan yönetmeni sağlar. Android ve Windows için ücretsiz indirilir, iPhone\'da tarayıcıdan açılır.'],
+qa('faq',[['Lyra asistan nedir?','Türkçe konuşan kişisel bir yapay zekâ asistanı. Sorularını cevaplar, alarm kurar, mesaj hazırlar, sunum ve belge üretir, Windows bilgisayarını telefondan yönetmeni sağlar. Android ve Windows için ücretsiz indirilir, iPhone, iPad ve Mac\'te tarayıcıdan açılır.'],
 ['Ücretli mi?','Ücretsiz paketle başlarsın, hakkın kendiliğinden yenilenir. Daha çok kullanım ve ek özellikler için dört paket var. Satın alma henüz açılmadı.'],
 ['Neden Play Store\'da değil?','Mağazaya hazırlanıyor. Şimdilik doğrudan buradan indiriyorsun, bu yüzden telefonun uyarı gösterebilir.'],
 ['Lyra telefonumu kendi başına kullanır mı?','Lyra\'nın hazırladığı arama ve mesajda önce onayını ister. İzinleri sen verirsin.'],
@@ -469,7 +469,7 @@ qa('faq',[['Lyra asistan nedir?','Türkçe konuşan kişisel bir yapay zekâ asi
 ['Kimler kullanabilir?','18 yaş ve üstü. Kullandığımız Google yapay zekâ hizmetinin koşulları bunu istiyor.'],
 ['Hesap açmam şart mı?','Ücretsiz kullanım için hayır. Paketler ve bilgisayar kontrolü için Google ile giriş gerekir.'],
 ['Bilgisayarımı başkası yönetebilir mi?','Komutlar yalnızca senin hesabınla giriş yapılmış cihazlardan gelir. Google hesabında iki adımlı doğrulamayı açmanı öneririz.'],
-['İngilizce konuşuyor mu?','Evet, dili ayarlardan değiştirebilirsin.'],
+['İngilizce konuşuyor mu?','Evet, dili ayarlardan değiştirebilirsin. iPhone, iPad ve Mac\'teki web sürümü şimdilik Türkçe.'],
 ['İnternetsiz çalışır mı?','Hayır, cevaplar internetten gelir.'],
 ['Nasıl güncellenir?','Yeni sürüm çıkınca Lyra haber verir. Güncelleyince sohbetlerin ve ayarların kalır.'],
 ...(NY()?[['Yılbaşı hediyemi nasıl alırım?','2 kat kullanım için bir şey yapman gerekmez, kendiliğinden açık. Max hediyesi için Android ya da Windows uygulamasını güncelle, Google ile giriş yap, zile dokunup hediyeni al. İkisi de 3 Ocak Pazar\'ı 4 Ocak\'a bağlayan gece 00.00\'da biter, sonra kendi paketine dönersin. Hediye her hesap ve cihaz için bir kezdir ve günlük toplam bir sınırı vardır. Sınır dolarsa ertesi gün devam edersin. Ultra üyelerde yalnızca 2 kat kullanım geçerlidir.']]:[]),
